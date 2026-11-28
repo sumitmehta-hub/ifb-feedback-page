@@ -2717,7 +2717,12 @@ window.HP = { hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: f
   function queue(g){ if(pend.indexOf(g) < 0) pend.push(g); if(pend.length === 1) requestAnimationFrame(function(){ var l = pend; pend = []; l.forEach(function(x){ if(document.contains(x)) balance(x); }); }); }
   var ro = new ResizeObserver(function(es){ es.forEach(function(e){ var g = e.target.parentNode; if(isGrid(g)) queue(g); }); });
   function scan(){ Array.prototype.forEach.call(document.querySelectorAll('.qgrid > *, .mas > *, .rowsal > *'), function(c){ if(!c._ms){ c._ms = 1; ro.observe(c); queue(c.parentNode); } }); }
-  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); scan();
+  // 28 Nov: a card's grid span fixes its box height, so content that grows inside it (By role ↔ By person, late fonts,
+  // rows loading) never resized the box and spilled over the card below. Re-balance the grid when anything inside a card changes.
+  new MutationObserver(function(ms){ scan(); ms.forEach(function(m){ var t = m.target.nodeType === 1 ? m.target : m.target.parentNode, c = t && t.closest && t.closest('.qgrid > *, .mas > *, .rowsal > *'); if(c && isGrid(c.parentNode)) queue(c.parentNode); }); })
+    .observe(document.body, { childList: true, subtree: true, characterData: true }); scan();
+  var all = function(){ Array.prototype.forEach.call(document.querySelectorAll('.qgrid, .mas, .rowsal'), queue); };
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(all); window.addEventListener('resize', all);
 })();
 
 // sidebar: drag its right edge to resize, the button in the top bar (or Ctrl/Cmd+B) hides it, like Claude (Sumit 26 Nov).
