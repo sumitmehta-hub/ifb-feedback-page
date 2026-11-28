@@ -1055,18 +1055,48 @@ function sqN(){ return SQ.data ? (SQ.data.n30 != null ? SQ.data.n30 : SQ.data.to
 function sqBadge(){ var n = sqN(), b = document.querySelector('#scl .sqn'), sc = document.getElementById('scl');
   if(sc){ if(b) b.textContent = n; else if(n){ var x = document.createElement('b'); x.className = 'sqn'; x.textContent = n; sc.appendChild(document.createTextNode(' ')); sc.appendChild(x); } }
   var w = document.getElementById('wscr'); if(w) w.innerHTML = '🧾 To screen' + (SQ.data ? ' <b>' + n + '</b>' : ''); }
-function sqPrefetch(){ if(SQ.data || SQ.loading || !S.token || !(S.ta || S.admin)) return; SQ.loading = true; post('screenq', {}).then(function(j){ SQ.loading = false; if(j && j.ok){ SQ.data = j; SQ.scope = j.scope; sqBadge(); } }).catch(function(){ SQ.loading = false; }); }
+function sqPrefetch(){ if(SQ.data || SQ.loading || !S.token || !(S.ta || S.admin)) return;
+  var c = sqRestore(); if(c){ SQ.data = c; SQ.scope = c.scope; SQ.stale = true; sqBadge(); return; }
+  SQ.loading = true; post('screenq', {}).then(function(j){ SQ.loading = false; if(j && j.ok && !SQ.data){ SQ.data = j; SQ.scope = j.scope; sqBadge(); sqSave(); } }).catch(function(){ SQ.loading = false; }); }
 function goScreen(fromRoute){ hit('screen'); SPL.done();
   S.page = 'screen'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=screen'); closeDrawer(true); drawSide();
   var main = document.getElementById('main'); main.innerHTML = jobSelect() + loading('Loading new applicants across open roles…'); bindJobSelect();
-  if(SQ.data && !SQ.stale) drawScreen(); loadScreen(false);
+  if(!SQ.data){ var c = sqRestore(SQ.scope); if(c){ SQ.data = c; SQ.scope = c.scope; SQ.stale = true; } }
+  if(SQ.data) drawScreen(); loadScreen(false);
 }
-function loadScreen(fresh){ var main = document.getElementById('main');
-  post('screenq', { scope: SQ.scope || '', fresh: !!fresh }).then(function(j){ if(S.page !== 'screen') return;
-    if(!j.ok){ main.innerHTML = jobSelect() + '<div class="card err">' + esc(j.error || 'Could not load the screening queue.') + '</div>'; bindJobSelect(); return; }
-    SQ.data = j; SQ.scope = j.scope; SQ.stale = false; drawScreen(); sqBadge(); })
-    .catch(function(e){ main.innerHTML = jobSelect() + '<div class="card err">' + esc(e.message) + '</div>'; bindJobSelect(); });
+// Fast first paint (29 Nov, Sumit): the last list is kept in this browser and shown at once; fresh data is read one role
+// at a time, 5 roles in parallel. With no saved list the rows appear as each role lands; with one, it stays on screen
+// (with "Refreshing 6 of 20 roles") and is swapped when every role is in, so the list never jumps while someone reads it.
+function sqStoreKey(){ return 'hire_sq_' + String((S.me && S.me.email) || '').toLowerCase(); }
+function sqSave(){ try{ var d = SQ.data; if(!d) return; localStorage.setItem(sqStoreKey(), JSON.stringify({ at: Date.now(), d: { ok: true, scope: d.scope, total: d.total, n7: d.n7, n30: d.n30, jobs: d.jobs, rows: d.rows.slice(0, 300), at: d.at } })); }catch(e){} }
+function sqRestore(scope){ try{ var o = JSON.parse(localStorage.getItem(sqStoreKey()) || 'null'); if(o && o.at > Date.now() - 12 * 3600000 && o.d && (!scope || o.d.scope === scope)) return o.d; }catch(e){} return null; }
+var SQ_RUN = 0;
+function loadScreen(fresh){ var main = document.getElementById('main'), run = ++SQ_RUN, live = function(){ return run === SQ_RUN && S.page === 'screen'; };
+  var fail = function(msg){ if(!live()) return; SQ.prog = null; if(SQ.data){ drawScreen(); toastMsg(msg); return; } main.innerHTML = jobSelect() + '<div class="card err">' + esc(msg) + '</div>'; bindJobSelect(); };
+  if(!SQ.data){ var c = sqRestore(SQ.scope); if(c){ SQ.data = c; SQ.scope = c.scope; SQ.stale = true; drawScreen(); } }
+  post('screenq', { scope: SQ.scope || '', list: true }).then(function(L){ if(!live()) return;
+    if(!L.ok) return fail(L.error || 'Could not load the screening queue.');
+    var keep = SQ.data && SQ.data.scope === L.scope, q = L.jobs.slice(), errs = 0, lastPaint = 0, timer = null;
+    var acc = { ok: true, scope: L.scope, total: 0, n7: 0, n30: 0, rows: [], jobs: [], at: new Date().toISOString() };
+    SQ.prog = { done: 0, of: q.length, keep: keep };
+    var paint = function(final){ if(!live()) return; clearTimeout(timer); timer = null;
+      if(!final && keep){ var h = document.getElementById('sqProg'); if(h) h.innerHTML = progTxt(); return; }
+      acc.rows.sort(function(x, y){ return String(y.Created_Time || '').localeCompare(String(x.Created_Time || '')); });
+      SQ.data = acc; SQ.scope = acc.scope; SQ.stale = false;
+      var ae = document.activeElement, aid = ae && ae.id, pos = ae && ae.selectionStart;
+      lastPaint = Date.now(); drawScreen();
+      if(aid === 'sqQ'){ var n = document.getElementById('sqQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} } } };
+    var soon = function(){ if(timer) return; timer = setTimeout(function(){ paint(false); }, Math.max(0, 700 - (Date.now() - lastPaint))); };
+    var one = function(){ var x = q.shift(); if(!x || !live()) return Promise.resolve();
+      return post('screenq', { scope: L.scope, jobId: x.id, fresh: !!fresh }).then(function(j){
+        if(j && j.ok){ acc.total += j.total; acc.n7 += j.n7; acc.n30 += j.n30; if(j.total) acc.jobs.push(j.job); Array.prototype.push.apply(acc.rows, j.rows || []); } else errs++; })
+        .catch(function(){ errs++; }).then(function(){ SQ.prog.done++; soon(); return one(); }); };
+    return Promise.all([one(), one(), one(), one(), one()]).then(function(){ if(!live()) return;
+      SQ.prog = null; paint(true); sqBadge(); sqSave();
+      if(errs) toastMsg(errs + ' role' + (errs === 1 ? '' : 's') + ' could not be read. Use Refresh to try again.'); });
+  }).catch(function(e){ fail(e.message); });
 }
+function progTxt(){ var p = SQ.prog; return p && p.done < p.of ? '<span class="spin sm" aria-hidden="true"></span> ' + (p.keep ? 'Showing your last list · refreshing' : 'Still loading') + ' roles: ' + p.done + ' of ' + p.of : ''; }
 function sqRows(){ var j = SQ.data || { rows: [] }, q = SQ.q.toLowerCase();
   var cut = SQ.age ? Date.now() - parseInt(SQ.age, 10) * 864e5 : 0;
   var rows = j.rows.filter(function(r){ return (!cut || new Date(r.Created_Time || 0).getTime() >= cut) && (!SQ.job || r.jobId === SQ.job) && (!SQ.src || (r.Source || 'None') === SQ.src) &&
@@ -1079,7 +1109,7 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
   var nSel = Object.keys(SQ.sel).filter(function(k){ return SQ.sel[k]; }).length, ro = !(S.ta);
   var recent = function(d){ if(d === 7 && j.n7 != null) return j.n7.toLocaleString('en-IN'); if(d === 30 && j.n30 != null) return j.n30.toLocaleString('en-IN'); var c = Date.now() - d * 864e5; return j.rows.filter(function(r){ return new Date(r.Created_Time || 0).getTime() >= c; }).length; };
   var h = jobSelect() + '<div class="hero"><h1>🧾 Screening</h1><div class="hint" style="margin-top:4px"><b>' + recent(7) + '</b> applied in the last 7 days, <b>' + recent(30) + '</b> in the last 30 · ' + j.total.toLocaleString('en-IN') + ' waiting in all on ' + (j.scope === 'all' ? 'all' : 'your') + ' open roles (New, Associated, Waiting for evaluation…). ' +
-    (ro ? 'View only.' : 'Qualify to move them on, or mark Not a fit with a reason. Recruit is updated the same way as Change Status.') + '</div></div>';
+    (ro ? 'View only.' : 'Qualify to move them on, or mark Not a fit with a reason. Recruit is updated the same way as Change Status.') + '</div><div class="hint" id="sqProg" aria-live="polite" style="margin-top:4px">' + progTxt() + '</div></div>';
   h += '<div class="sq-bar"><div class="seg" role="group" aria-label="Whose roles"><button data-sqs="mine" aria-pressed="' + (j.scope === 'mine') + '">My roles</button><button data-sqs="all" aria-pressed="' + (j.scope === 'all') + '">All roles</button></div>' +
     '<select id="sqJob" aria-label="Role"><option value="">All roles (' + j.total + ')</option>' + j.jobs.slice().sort(function(a, b){ return b.n - a.n; }).map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === SQ.job ? ' selected' : '') + '>' + esc(x.title) + ' (' + x.n + ')</option>'; }).join('') + '</select>' +
     '<select id="sqSrc" aria-label="Source"><option value="">Any source</option>' + Object.keys(srcs).sort().map(function(k){ return '<option' + (k === SQ.src ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
@@ -1100,6 +1130,7 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
       '<div class="sq-acts" data-step="1"><button class="btn sm primary" type="button" data-sqq="' + esc(key) + '">✅ Qualify</button><button class="btn sm" type="button" data-sqn="' + esc(key) + '">✖ Not a fit</button></div>' +
       (SQ.open === key ? '<div class="sq-why" data-step="1"><div class="sq-reasons">' + SQ_REASONS.map(function(x){ return '<button type="button" class="chip" data-sqr="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div><textarea id="sqWhy" rows="2" placeholder="Why not a fit? Saved on the candidate (Rejection Reason) and as a note."></textarea><div class="fbact"><button class="btn sm bad" type="button" data-sqgo="' + esc(key) + '">Mark not a fit</button><button class="btn sm" type="button" data-sqx="1">Cancel</button></div></div>' : '') +
       '</div>'; }).join('') + (rows.length > SQ.shown ? '<button class="btn" id="sqMore" type="button" style="margin:10px auto;display:block">Show ' + Math.min(60, rows.length - SQ.shown) + ' more of ' + (rows.length - SQ.shown) + '</button>' : '')
+    : SQ.prog && SQ.prog.done < SQ.prog.of && !SQ.prog.keep ? loading('Reading the remaining roles…')
     : '<div class="empty-ok">' + (j.total ? 'Nobody matches these filters.' : 'All clear 🎉 Nobody is waiting to be screened.') + '</div>') + '</div>';
   main.innerHTML = h; bindJobSelect();
   var find = function(key){ var p = key.split('|'); return (SQ.data.rows || []).filter(function(r){ return r.id === p[0] && r.jobId === p[1]; })[0]; };
@@ -2311,8 +2342,10 @@ function viewDash(){
   var heatCols = weeks.map(function(w, i){ var d = new Date(w); return { s: w, label: i === 7 ? 'This wk' : d.getDate() + ' ' + d.toLocaleDateString('en-IN', { month: 'short' }) }; });
   var heatOf = function(p, c){ return D.ivs.filter(function(v){ var t = tms(v.created); return v.by === p && t >= c.s && t < c.s + 7 * DAY; }); };
   var heat = heatHtml(heatPeople, heatCols, function(p, c){ return heatOf(p, c).length; }, function(p, c){ return setDrill('ht_' + heatPeople.indexOf(p) + '_' + c.s, p + ': interviews booked, week of ' + c.label, 'booked by ' + p, heatOf(p, c).sort(function(a, b){ return b.s - a.s; }).map(ivItem), '#a3166a'); });
+  // empty tables say why (Sumit 29 Nov: a bare "No data." looked broken while interviews were still loading)
+  var emptyWhy = !S.act ? (S.actErr ? 'Could not read interviews: ' + S.actErr + '. Use Refresh.' : '<span class="spin sm" aria-hidden="true"></span> Reading interviews…') : (S.onlyMine || S.viewAs ? 'Nothing in this view. Switch to All jobs or Recruiter: Everyone to see the whole team.' : 'Nothing in the last 30 days.');
   var tbl = function(id, head, body, num){ return '<div class="tblw"><table class="tbl dtbl" id="' + id + '"><thead><tr>' + head.map(function(h, i){ return '<th' + (i >= num ? ' class="n"' : '') + '>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-    (body.length ? body.map(function(r){ return '<tr>' + r.map(function(c, i){ return '<td' + (i >= num ? ' class="n"' : '') + '>' + (c && typeof c === 'object' ? (c.d && c.v !== 0 && c.v !== '0' ? '<span class="pcell" data-drill="' + c.d + '">' + esc(c.v) + '</span>' : esc(c.v)) : i === 0 ? '<b>' + esc(c) + '</b>' : esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '" class="hint">No data.</td></tr>') + '</tbody></table></div>'; };
+    (body.length ? body.map(function(r){ return '<tr>' + r.map(function(c, i){ return '<td' + (i >= num ? ' class="n"' : '') + '>' + (c && typeof c === 'object' ? (c.d && c.v !== 0 && c.v !== '0' ? '<span class="pcell" data-drill="' + c.d + '">' + esc(c.v) + '</span>' : esc(c.v)) : i === 0 ? '<b>' + esc(c) + '</b>' : esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '" class="hint">' + emptyWhy + '</td></tr>') + '</tbody></table></div>'; };
   var CARDC = { 'Screening quality': ['#b45309','🧭'], 'Candidate funnel': ['#7c6cf0','🔻'], 'Where active candidates are': ['#1d4ed8','🍩'], 'TA workload by week': ['#a3166a','🔥'], 'Interviews vs evaluations per week': ['#0f766e','📈'], 'Pass-through by round': ['#6a2bd6','🎯'], 'Interviews held per week': ['#0f766e','📈'], 'Role health': ['#c8102e','🩺'], 'TA team': ['#1d4ed8','👥'], 'Interviewer feedback pace': ['#b45309','⏱'] };
   var card = function(title, sub, body, csv){ var cc = CARDC[title] || ['#8644f0','']; return '<section class="dsec" style="--c:' + cc[0] + '"><div class="dsh"><h3><span class="ci">' + cc[1] + '</span>' + esc(title) + '</h3>' + (sub ? '<span class="hint">' + esc(sub) + '</span>' : '') + (csv ? '<button class="btn sm" data-csv="' + csv + '">⬇ Excel</button>' : '') + '</div>' + body + '</section>'; };
   var hRows = health.map(function(h){ return [h.x.title, h.x.recruiters.join(', ') || h.x.manager || '—', h.act, h.late, h.iv14, h.up, h.waiting, h.last == null ? '—' : h.last + 'd', h.open == null ? '—' : h.open + 'd', h.flag]; });
