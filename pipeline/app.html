@@ -1062,7 +1062,7 @@ function sqRows(){ var j = SQ.data || { rows: [] }, q = SQ.q.toLowerCase();
 function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; if(!main || !j || S.page !== 'screen') return;
   var rows = sqRows(), srcs = {}; j.rows.forEach(function(r){ var k = r.Source || 'None'; srcs[k] = (srcs[k] || 0) + 1; });
   var nSel = Object.keys(SQ.sel).filter(function(k){ return SQ.sel[k]; }).length, ro = !(S.ta);
-  var recent = function(d){ var c = Date.now() - d * 864e5; return j.rows.filter(function(r){ return new Date(r.Created_Time || 0).getTime() >= c; }).length; };
+  var recent = function(d){ if(d === 7 && j.n7 != null) return j.n7.toLocaleString('en-IN'); if(d === 30 && j.n30 != null) return j.n30.toLocaleString('en-IN'); var c = Date.now() - d * 864e5; return j.rows.filter(function(r){ return new Date(r.Created_Time || 0).getTime() >= c; }).length; };
   var h = jobSelect() + '<div class="hero"><h1>🧾 Screening</h1><div class="hint" style="margin-top:4px"><b>' + recent(7) + '</b> applied in the last 7 days, <b>' + recent(30) + '</b> in the last 30 · ' + j.total.toLocaleString('en-IN') + ' waiting in all on ' + (j.scope === 'all' ? 'all' : 'your') + ' open roles (New, Associated, Waiting for evaluation…). ' +
     (ro ? 'View only.' : 'Qualify to move them on, or mark Not a fit with a reason. Recruit is updated the same way as Change Status.') + '</div></div>';
   h += '<div class="sq-bar"><div class="seg" role="group" aria-label="Whose roles"><button data-sqs="mine" aria-pressed="' + (j.scope === 'mine') + '">My roles</button><button data-sqs="all" aria-pressed="' + (j.scope === 'all') + '">All roles</button></div>' +
