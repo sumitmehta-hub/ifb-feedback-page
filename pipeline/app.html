@@ -544,6 +544,14 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .myfb-form{margin:2px 0 12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--brand-ll,#faf7ff)}.myfb-form .fbform{display:flex;flex-direction:column;gap:10px}.myfb-form h4{margin:6px 0 0;font-size:13px}.myfb-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.myfb-form select,.myfb-form textarea,.myfb-form input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .myfb-q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.myfb-qt{font-size:13px}.myfb-q .myfb-qc{grid-column:1/-1}.myfb-late{padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px}
 @media (max-width:520px){.myfb-q{grid-template-columns:1fr}}
+.sq-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 10px}.sq-bar select{font:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;max-width:260px}.sq-bar .sq-q{flex:1;min-width:180px}
+.sq-bulk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:8px;font-size:13px;min-height:44px}
+.sq-list{display:flex;flex-direction:column;gap:8px}.sq-row{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.sq-row.open{border-color:var(--brand)}.sq-ck input{width:17px;height:17px}.sq-main{min-width:0}.sq-name{all:unset;cursor:pointer;font-weight:800;color:var(--ink)}.sq-name:hover{color:var(--brand);text-decoration:underline}
+.sq-meta{font-size:13px;color:var(--ink2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sq-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.sq-acts{display:flex;gap:6px}
+.sq-why{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:10px;background:var(--brand-ll,#f6f2ff)}.sq-why textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.sq-reasons{display:flex;gap:6px;flex-wrap:wrap}.sq-reasons .chip{cursor:pointer}
+.home-link .sqn{margin-left:6px;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px}
+@media (max-width:640px){.sq-row{grid-template-columns:auto auto minmax(0,1fr)}.sq-acts{grid-column:1/-1;justify-content:flex-end}}
 .us-k{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.us-cat{margin:14px 0 4px;font-size:13px}.us-row{cursor:pointer}.us-row:hover td{background:var(--brand-ll,#f6f2ff)}.us-row.none td{color:var(--ink3,#9a94ab)}.us-up{color:#15803d;font-weight:700;font-size:12px}.us-dn{color:#b42318;font-weight:700;font-size:12px}.us-det td{background:#fbfaff}.us-dl{display:grid;gap:6px}.us-dl div{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.us-dl span{color:var(--ink2);font-size:12.5px}
 .us-days{display:flex;gap:3px;align-items:flex-end;height:150px;overflow-x:auto;padding-bottom:2px}.us-d{flex:1 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}.us-d i{display:block;width:100%;max-width:26px;min-height:2px;background:#8644f0;border-radius:4px 4px 0 0}.us-d.we i{background:#c9b5f7}.us-d .us-n{font-size:11px;font-weight:700;color:var(--ink)}.us-d small{font-size:10px;color:#0f766e;min-height:12px}.us-d em{font-style:normal;font-size:10px;color:var(--ink2)}
 .us-hrs{display:flex;gap:4px;align-items:flex-end;height:100px}.us-h{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.us-h i{display:block;width:100%;max-width:28px;min-height:2px;background:#b45309;border-radius:4px 4px 0 0}.us-h em{font-style:normal;font-size:10px;color:var(--ink2)}
@@ -822,7 +830,7 @@ function drawSide(){ var qm = document.getElementById('main'); if(qm){ qm.classL
   if(!S.ta && !S.admin){ document.getElementById('sideTitle').textContent = 'Interviews'; el.innerHTML = '<button class="home-link" id="myi" aria-current="true">🎤 My interviews</button><div class="hint" style="padding:10px 12px;font-size:12.5px">Your interviews, the evaluations you owe and your availability. The pipeline and dashboard are for the TA team.</div>';
     document.getElementById('myi').onclick = function(){ goMine(); }; return; }
   var mine = list.filter(function(x){ return x.mine; }), rest = list.filter(function(x){ return !x.mine; });
-  el.innerHTML = '<button class="home-link" id="wk" aria-current="' + (S.page === 'work') + '">✅ My work</button><button class="home-link" id="dsb" aria-current="' + (S.page === 'dash') + '">📊 Hiring overview</button><button class="home-link" id="hm" aria-current="' + (S.page === 'home') + '">⌂ All jobs</button><button class="home-link" id="ivl" aria-current="' + (S.page === 'iv') + '">🗓 Interviews</button><button class="home-link" id="myi" aria-current="' + (S.page === 'mine') + '">🎤 My interviews</button>' + (isUsageAdmin() ? '<button class="home-link" id="usl" aria-current="' + (S.page === 'usage') + '">📈 Usage</button>' : '') + (list.length ? (!S.onlyMine && mine.length && rest.length ? '<div class="grp">My jobs</div>' + mine.map(item).join('') + '<div class="grp">Other jobs</div>' + rest.map(item).join('') : list.map(item).join(''))
+  el.innerHTML = '<button class="home-link" id="wk" aria-current="' + (S.page === 'work') + '">✅ My work</button><button class="home-link" id="scl" aria-current="' + (S.page === 'screen') + '">🧾 Screening' + (SQ.data && SQ.data.total ? ' <b class="sqn">' + SQ.data.total + '</b>' : '') + '</button><button class="home-link" id="dsb" aria-current="' + (S.page === 'dash') + '">📊 Hiring overview</button><button class="home-link" id="hm" aria-current="' + (S.page === 'home') + '">⌂ All jobs</button><button class="home-link" id="ivl" aria-current="' + (S.page === 'iv') + '">🗓 Interviews</button><button class="home-link" id="myi" aria-current="' + (S.page === 'mine') + '">🎤 My interviews</button>' + (isUsageAdmin() ? '<button class="home-link" id="usl" aria-current="' + (S.page === 'usage') + '">📈 Usage</button>' : '') + (list.length ? (!S.onlyMine && mine.length && rest.length ? '<div class="grp">My jobs</div>' + mine.map(item).join('') + '<div class="grp">Other jobs</div>' + rest.map(item).join('') : list.map(item).join(''))
     : '<div class="hint" style="padding:12px">' + (S.jq ? 'No jobs match.' : S.onlyMine ? 'No ' + (S.jstat === 'open' ? 'open' : S.jstat === 'hold' ? 'on-hold' : 'closed') + ' jobs where you are the recruiter or hiring manager. Try “All jobs”.' : 'No jobs here.') + '</div>');
   el.querySelectorAll('[data-j]').forEach(function(b){ b.onclick = function(){ openJob(b.dataset.j); }; var ht; b.onmouseenter = function(){ ht = setTimeout(function(){ prefetchJob(b.dataset.j); }, 120); }; b.onmouseleave = function(){ clearTimeout(ht); }; });
   if(realAdmin()){ var ppl = viewAsPeople(); if(ppl.length){ var va = document.createElement('div'); va.className = 'vas'; va.innerHTML = '<label for="vasel">🔎 Recruiter</label><select id="vasel" aria-label="Filter by recruiter"><option value="">Everyone</option>' + ppl.map(function(n){ return '<option' + (n === S.viewAs ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>';
@@ -832,6 +840,7 @@ function drawSide(){ var qm = document.getElementById('main'); if(qm){ qm.classL
   var myb = document.getElementById('myi'); if(myb) myb.onclick = function(){ goMine(); };
   var dsb = document.getElementById('dsb'); if(dsb) dsb.onclick = function(){ goDash(); };
   document.getElementById('ivl').onclick = goInterviews;
+  var scl = document.getElementById('scl'); if(scl) scl.onclick = function(){ goScreen(); };
   var usl = document.getElementById('usl'); if(usl) usl.onclick = function(){ goUsage(); };
 }
 // ---------- Recruiter filter (25 Nov, Tabir: "filter, not View as"): admins narrow jobs, My work, Interviews and the
@@ -849,9 +858,9 @@ function setViewAs(name){
 }
 function previewBanner(){ return S.viewAs ? '<div class="pvbar" role="status">🔎 Showing <b>' + esc(S.viewAs) + '</b>’s roles only. <button class="btn sm" id="pvx">Show everyone</button></div>' : ''; }
 function jobSelect(){
-  return previewBanner() + '<div class="jsel"><select id="jsel" aria-label="Choose a job"><option value="__work"' + (S.page === 'work' ? ' selected' : '') + '>✅ My work</option><option value="__dash"' + (S.page === 'dash' ? ' selected' : '') + '>📊 Hiring overview</option><option value=""' + (S.page === 'home' ? ' selected' : '') + '>⌂ All jobs</option><option value="__iv"' + (S.page === 'iv' ? ' selected' : '') + '>🗓 Interviews</option><option value="__mine"' + (S.page === 'mine' ? ' selected' : '') + '>🎤 My interviews</option>' + visibleJobs().map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === S.jobId ? ' selected' : '') + '>' + esc(x.title) + ' (' + (x.candidates || 0) + ')</option>'; }).join('') + '</select></div>';
+  return previewBanner() + '<div class="jsel"><select id="jsel" aria-label="Choose a job"><option value="__work"' + (S.page === 'work' ? ' selected' : '') + '>✅ My work</option><option value="__dash"' + (S.page === 'dash' ? ' selected' : '') + '>📊 Hiring overview</option><option value=""' + (S.page === 'home' ? ' selected' : '') + '>⌂ All jobs</option><option value="__iv"' + (S.page === 'iv' ? ' selected' : '') + '>🗓 Interviews</option><option value="__mine"' + (S.page === 'mine' ? ' selected' : '') + '>🎤 My interviews</option>' + (S.ta || S.admin ? '<option value="__screen"' + (S.page === 'screen' ? ' selected' : '') + '>🧾 Screening</option>' : '') + '' + visibleJobs().map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === S.jobId ? ' selected' : '') + '>' + esc(x.title) + ' (' + (x.candidates || 0) + ')</option>'; }).join('') + '</select></div>';
 }
-function bindJobSelect(){ var px = document.getElementById('pvx'); if(px) px.onclick = function(){ setViewAs(''); }; var s = document.getElementById('jsel'); if(s) s.onchange = function(){ if(this.value === '__iv') goInterviews(); else if(this.value === '__mine') goMine(); else if(this.value === '__work') goWork(); else if(this.value === '__dash') goDash(); else if(this.value) openJob(this.value); else goHome(); }; }
+function bindJobSelect(){ var px = document.getElementById('pvx'); if(px) px.onclick = function(){ setViewAs(''); }; var s = document.getElementById('jsel'); if(s) s.onchange = function(){ if(this.value === '__iv') goInterviews(); else if(this.value === '__mine') goMine(); else if(this.value === '__screen') goScreen(); else if(this.value === '__work') goWork(); else if(this.value === '__dash') goDash(); else if(this.value) openJob(this.value); else goHome(); }; }
 
 function loadJobs(){
   root.innerHTML = loading('Loading open jobs…');
@@ -880,6 +889,7 @@ function route(first){
   // interviewers and hiring managers outside the TA team only get My interviews (Sumit 26 Nov); the server refuses the rest
   if(!S.ta && !S.admin){ S.jobId = ''; closeDrawer(true); if(S.page !== 'mine' || first) goMine(true); return; }
   if(location.hash.indexOf('view=mine') >= 0 || (first && !job && !S.ta && !S.admin && !S.jobs.some(function(x){ return x.mine; }))){ S.jobId = ''; goMine(true); return; }
+  if(location.hash.indexOf('view=screen') >= 0){ S.jobId = ''; if(S.page !== 'screen' || first) goScreen(true); if(h.c && h.c !== S.candId) openCandidate(h.c, true); return; }
   if(location.hash.indexOf('view=usage') >= 0 && isUsageAdmin()){ S.jobId = ''; if(S.page !== 'usage' || first) goUsage(true); return; }
   if(location.hash.indexOf('view=iv') >= 0){ S.jobId = ''; if(S.page !== 'iv' || !S.ivs) goInterviews(true); if(h.c && h.c !== S.candId) openCandidate(h.c, true); else if(!h.c) closeDrawer(true); return; }
   var vw = (location.hash.match(/view=(work|dash)/) || [])[1];
@@ -1020,10 +1030,105 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
 });
 // usage: team guide link and how-to clips (26 Nov)
 document.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('a[href*="N7FLptPDC7R5KVaocSrNDM"], [data-hv]'); if(!t || !window.HP || !HP.hit) return; HP.hit(t.hasAttribute('data-hv') ? 'clip' : 'guide'); }, true);
+// ---------- 🧾 Screening queue (28 Nov, Sumit): new applicants waiting for a first look ----------
+// 200+ applicants a few days land as New / Associated and were never shown here (the job boards only load in-process
+// statuses). The server (screenq) lists them per open job; Qualify and Not a fit use the same "move" as the panel, one
+// candidate at a time, with the current status as "expect", so Recruit's own workflows and emails run as by hand.
+var SQ = { data: null, scope: '', job: '', src: '', q: '', sort: 'new', sel: {}, open: '', busy: false, shown: 60 };
+var SQ_REASONS = ['Experience does not match', 'Skills do not match', 'Location does not work', 'Notice period too long', 'Salary expectation too high', 'Duplicate profile'];
+function sqAge(iso){ if(!iso) return ''; var d = Math.floor((Date.now() - new Date(iso || 0).getTime()) / 864e5); return isNaN(d) ? '' : d <= 0 ? 'today' : d === 1 ? '1 day ago' : d + ' days ago'; }
+function sqBadge(){ var n = SQ.data ? SQ.data.total : 0, b = document.querySelector('#scl .sqn'), sc = document.getElementById('scl');
+  if(sc){ if(b) b.textContent = n; else if(n){ var x = document.createElement('b'); x.className = 'sqn'; x.textContent = n; sc.appendChild(document.createTextNode(' ')); sc.appendChild(x); } }
+  var w = document.getElementById('wscr'); if(w) w.innerHTML = '🧾 To screen' + (SQ.data ? ' <b>' + n + '</b>' : ''); }
+function sqPrefetch(){ if(SQ.data || SQ.loading || !S.token || !(S.ta || S.admin)) return; SQ.loading = true; post('screenq', {}).then(function(j){ SQ.loading = false; if(j && j.ok){ SQ.data = j; SQ.scope = j.scope; sqBadge(); } }).catch(function(){ SQ.loading = false; }); }
+function goScreen(fromRoute){ hit('screen'); SPL.done();
+  S.page = 'screen'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=screen'); closeDrawer(true); drawSide();
+  var main = document.getElementById('main'); main.innerHTML = jobSelect() + loading('Loading new applicants across open roles…'); bindJobSelect();
+  if(SQ.data && !SQ.stale) drawScreen(); loadScreen(false);
+}
+function loadScreen(fresh){ var main = document.getElementById('main');
+  post('screenq', { scope: SQ.scope || '', fresh: !!fresh }).then(function(j){ if(S.page !== 'screen') return;
+    if(!j.ok){ main.innerHTML = jobSelect() + '<div class="card err">' + esc(j.error || 'Could not load the screening queue.') + '</div>'; bindJobSelect(); return; }
+    SQ.data = j; SQ.scope = j.scope; SQ.stale = false; drawScreen(); sqBadge(); })
+    .catch(function(e){ main.innerHTML = jobSelect() + '<div class="card err">' + esc(e.message) + '</div>'; bindJobSelect(); });
+}
+function sqRows(){ var j = SQ.data || { rows: [] }, q = SQ.q.toLowerCase();
+  var rows = j.rows.filter(function(r){ return (!SQ.job || r.jobId === SQ.job) && (!SQ.src || (r.Source || 'None') === SQ.src) &&
+    (!q || [r.Full_Name, r.Current_Job_Title, r.Current_Employer, r.City, r.jobTitle].join(' ').toLowerCase().indexOf(q) >= 0); });
+  if(SQ.sort === 'old') rows = rows.slice().reverse();
+  if(SQ.sort === 'exp') rows = rows.slice().sort(function(a, b){ return (parseFloat(b.Experience_in_Years) || 0) - (parseFloat(a.Experience_in_Years) || 0); });
+  return rows; }
+function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; if(!main || !j || S.page !== 'screen') return;
+  var rows = sqRows(), srcs = {}; j.rows.forEach(function(r){ var k = r.Source || 'None'; srcs[k] = (srcs[k] || 0) + 1; });
+  var nSel = Object.keys(SQ.sel).filter(function(k){ return SQ.sel[k]; }).length, ro = !(S.ta);
+  var h = jobSelect() + '<div class="hero"><h1>🧾 Screening</h1><div class="hint" style="margin-top:4px"><b>' + j.total + '</b> new applicant' + (j.total === 1 ? '' : 's') + ' waiting for a first look on ' + (j.scope === 'all' ? 'all' : 'your') + ' open roles (New, Associated, Waiting for evaluation…). ' +
+    (ro ? 'View only.' : 'Qualify to move them on, or mark Not a fit with a reason. Recruit is updated the same way as Change Status.') + '</div></div>';
+  h += '<div class="sq-bar"><div class="seg" role="group" aria-label="Whose roles"><button data-sqs="mine" aria-pressed="' + (j.scope === 'mine') + '">My roles</button><button data-sqs="all" aria-pressed="' + (j.scope === 'all') + '">All roles</button></div>' +
+    '<select id="sqJob" aria-label="Role"><option value="">All roles (' + j.total + ')</option>' + j.jobs.slice().sort(function(a, b){ return b.n - a.n; }).map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === SQ.job ? ' selected' : '') + '>' + esc(x.title) + ' (' + x.n + ')</option>'; }).join('') + '</select>' +
+    '<select id="sqSrc" aria-label="Source"><option value="">Any source</option>' + Object.keys(srcs).sort().map(function(k){ return '<option' + (k === SQ.src ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
+    '<select id="sqSort" aria-label="Sort"><option value="new"' + (SQ.sort === 'new' ? ' selected' : '') + '>Newest first</option><option value="old"' + (SQ.sort === 'old' ? ' selected' : '') + '>Oldest first</option><option value="exp"' + (SQ.sort === 'exp' ? ' selected' : '') + '>Most experience</option></select>' +
+    '<label class="search sq-q">' + ICON_SEARCH + '<input id="sqQ" type="search" placeholder="Name, title, company, city" value="' + esc(SQ.q) + '"></label>' +
+    '<button class="btn sm" id="sqRef" type="button">↻ Refresh</button></div>';
+  h += '<div class="sq-bulk" data-step="1"><label><input type="checkbox" id="sqAll"' + (rows.length && rows.slice(0, SQ.shown).every(function(r){ return SQ.sel[r.id + '|' + r.jobId]; }) ? ' checked' : '') + '> Select shown</label>' +
+    (nSel ? '<b>' + nSel + ' selected</b><button class="btn sm primary" id="sqBQ" type="button">✅ Qualify ' + nSel + '</button><button class="btn sm bad" id="sqBN" type="button">✖ Not a fit ' + nSel + '</button><button class="btn sm" id="sqBC" type="button">Clear</button>' : '<span class="hint">Tick candidates to act on several at once.</span>') + '</div>' +
+    '<div id="sqBulkForm"></div>';
+  h += '<div class="sq-list">' + (rows.length ? rows.slice(0, SQ.shown).map(function(r){ var key = r.id + '|' + r.jobId, ex = parseFloat(r.Experience_in_Years), sc = r.Unberry_Resume_Score || r.Unberry_Assessment_Score;
+    var meta = [[r.Current_Job_Title, r.Current_Employer].filter(Boolean).join(' at '), isNaN(ex) ? '' : ex + ' yrs', r.City, r.Notice_Period ? 'Notice ' + r.Notice_Period : ''].filter(Boolean).map(esc).join(' · ');
+    return '<div class="sq-row' + (SQ.open === key ? ' open' : '') + '" data-sqk="' + esc(key) + '">' +
+      '<label class="sq-ck" data-step="1"><input type="checkbox" data-sqsel="' + esc(key) + '"' + (SQ.sel[key] ? ' checked' : '') + ' aria-label="Select ' + esc(r.Full_Name) + '"></label>' +
+      '<span class="mav" style="--c:' + hueOf(r.Full_Name || '?') + '">' + esc(initials(r.Full_Name || '?')) + '</span>' +
+      '<div class="sq-main"><button class="sq-name" type="button" data-sqopen="' + esc(key) + '">' + esc(r.Full_Name || 'Candidate') + '</button><div class="sq-meta">' + (meta || '<span class="hint">No details yet</span>') + '</div>' +
+      '<div class="sq-chips"><span class="chip br">' + esc(r.jobTitle) + '</span><span class="chip">' + esc(r.Source || 'No source') + '</span><span class="chip">' + esc(r.Candidate_Status) + '</span>' + (r.Unberry_Verdict ? '<span class="chip ' + (/reject|not/i.test(r.Unberry_Verdict) ? 'bad' : 'ok') + '">Unberry: ' + esc(r.Unberry_Verdict) + (sc ? ' ' + esc(sc) : '') + '</span>' : '') + '<span class="hint">' + esc(sqAge(r.Created_Time)) + '</span></div></div>' +
+      '<div class="sq-acts" data-step="1"><button class="btn sm primary" type="button" data-sqq="' + esc(key) + '">✅ Qualify</button><button class="btn sm" type="button" data-sqn="' + esc(key) + '">✖ Not a fit</button></div>' +
+      (SQ.open === key ? '<div class="sq-why" data-step="1"><div class="sq-reasons">' + SQ_REASONS.map(function(x){ return '<button type="button" class="chip" data-sqr="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div><textarea id="sqWhy" rows="2" placeholder="Why not a fit? Saved on the candidate (Rejection Reason) and as a note."></textarea><div class="fbact"><button class="btn sm bad" type="button" data-sqgo="' + esc(key) + '">Mark not a fit</button><button class="btn sm" type="button" data-sqx="1">Cancel</button></div></div>' : '') +
+      '</div>'; }).join('') + (rows.length > SQ.shown ? '<button class="btn" id="sqMore" type="button" style="margin:10px auto;display:block">Show ' + Math.min(60, rows.length - SQ.shown) + ' more of ' + (rows.length - SQ.shown) + '</button>' : '')
+    : '<div class="empty-ok">' + (j.total ? 'Nobody matches these filters.' : 'All clear 🎉 Nobody is waiting to be screened.') + '</div>') + '</div>';
+  main.innerHTML = h; bindJobSelect();
+  var find = function(key){ var p = key.split('|'); return (SQ.data.rows || []).filter(function(r){ return r.id === p[0] && r.jobId === p[1]; })[0]; };
+  main.querySelectorAll('[data-sqs]').forEach(function(b){ b.onclick = function(){ SQ.scope = b.dataset.sqs; SQ.job = ''; SQ.sel = {}; main.querySelector('.sq-list').innerHTML = loading('Loading…'); loadScreen(false); }; });
+  document.getElementById('sqJob').onchange = function(){ SQ.job = this.value; SQ.shown = 60; drawScreen(); };
+  document.getElementById('sqSrc').onchange = function(){ SQ.src = this.value; SQ.shown = 60; drawScreen(); };
+  document.getElementById('sqSort').onchange = function(){ SQ.sort = this.value; drawScreen(); };
+  var qi = document.getElementById('sqQ'), qt; qi.oninput = function(){ clearTimeout(qt); var v = this.value; qt = setTimeout(function(){ SQ.q = v; SQ.shown = 60; drawScreen(); var n = document.getElementById('sqQ'); if(n){ n.focus(); n.setSelectionRange(v.length, v.length); } }, 250); };
+  document.getElementById('sqRef').onclick = function(){ main.querySelector('.sq-list').innerHTML = loading('Refreshing…'); loadScreen(true); };
+  var more = document.getElementById('sqMore'); if(more) more.onclick = function(){ SQ.shown += 60; drawScreen(); };
+  var all = document.getElementById('sqAll'); if(all) all.onchange = function(){ var on = this.checked; rows.slice(0, SQ.shown).forEach(function(r){ SQ.sel[r.id + '|' + r.jobId] = on; }); drawScreen(); };
+  main.querySelectorAll('[data-sqsel]').forEach(function(c){ c.onchange = function(){ SQ.sel[c.dataset.sqsel] = c.checked; drawScreen(); }; });
+  main.querySelectorAll('[data-sqopen]').forEach(function(b){ b.onclick = function(){ var r = find(b.dataset.sqopen); if(!r) return; S.visible = rows.map(function(x){ return x.id; }); S.focusJob = r.jobId; S.nxJob = r.jobId; openCandidate(r.id); }; });
+  main.querySelectorAll('[data-sqq]').forEach(function(b){ b.onclick = function(){ var r = find(b.dataset.sqq); if(r) sqRun([r], 'qualified', ''); }; });
+  main.querySelectorAll('[data-sqn]').forEach(function(b){ b.onclick = function(){ SQ.open = SQ.open === b.dataset.sqn ? '' : b.dataset.sqn; drawScreen(); var t = document.getElementById('sqWhy'); if(t) t.focus(); }; });
+  main.querySelectorAll('[data-sqr]').forEach(function(b){ b.onclick = function(){ var t = document.getElementById('sqWhy') || document.getElementById('sqBWhy'); if(t){ t.value = b.dataset.sqr; t.focus(); } }; });
+  main.querySelectorAll('[data-sqx]').forEach(function(b){ b.onclick = function(){ SQ.open = ''; drawScreen(); }; });
+  main.querySelectorAll('[data-sqgo]').forEach(function(b){ b.onclick = function(){ var r = find(b.dataset.sqgo), why = (document.getElementById('sqWhy').value || '').trim(); if(why.length < 5){ toastMsg('Write a reason (at least 5 characters)'); return; } if(r) sqRun([r], 'unq', why); }; });
+  var selRows = function(){ return Object.keys(SQ.sel).filter(function(k){ return SQ.sel[k]; }).map(find).filter(Boolean); };
+  var bq = document.getElementById('sqBQ'); if(bq) bq.onclick = function(){ var rs = selRows(); if(rs.length && confirmIn(bq, 'Qualify ' + rs.length + '?', function(){ sqRun(rs, 'qualified', ''); })) return; };
+  var bc = document.getElementById('sqBC'); if(bc) bc.onclick = function(){ SQ.sel = {}; drawScreen(); };
+  var bn = document.getElementById('sqBN'); if(bn) bn.onclick = function(){ var f = document.getElementById('sqBulkForm');
+    f.innerHTML = '<div class="sq-why"><div class="sq-reasons">' + SQ_REASONS.map(function(x){ return '<button type="button" class="chip" data-sqr="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div><textarea id="sqBWhy" rows="2" placeholder="One reason for all ' + selRows().length + '. Saved on each candidate and as a note."></textarea><div class="fbact"><button class="btn sm bad" type="button" id="sqBGo">Mark ' + selRows().length + ' not a fit</button><button class="btn sm" type="button" id="sqBX">Cancel</button></div></div>';
+    f.querySelectorAll('[data-sqr]').forEach(function(b){ b.onclick = function(){ document.getElementById('sqBWhy').value = b.dataset.sqr; }; });
+    document.getElementById('sqBX').onclick = function(){ f.innerHTML = ''; };
+    document.getElementById('sqBGo').onclick = function(){ var why = document.getElementById('sqBWhy').value.trim(); if(why.length < 5){ toastMsg('Write a reason (at least 5 characters)'); return; } sqRun(selRows(), 'unq', why); }; };
+}
+// a small in-place "are you sure" for bulk actions (no browser confirm in the Recruit frame)
+function confirmIn(btn, label, go){ if(btn.dataset.arm){ go(); return true; } btn.dataset.arm = '1'; var old = btn.textContent; btn.textContent = label + ' Click again'; setTimeout(function(){ if(btn.isConnected){ delete btn.dataset.arm; btn.textContent = old; } }, 4000); return false; }
+function sqRun(list, step, reason){ if(SQ.busy || !list.length) return; SQ.busy = true; var done = 0, fails = [], i = 0;
+  var bar = document.querySelector('.sq-bulk'); if(bar) bar.innerHTML = '<span class="spin" aria-hidden="true"></span> <b id="sqProg">' + (step === 'qualified' ? 'Qualifying' : 'Marking not a fit') + ' 0 of ' + list.length + '…</b>';
+  (function next(){ if(i >= list.length){ SQ.busy = false; SQ.open = ''; SQ.sel = {};
+      var gone = {}; list.forEach(function(r){ if(fails.every(function(f){ return f.r !== r; })) gone[r.id + '|' + r.jobId] = 1; });
+      SQ.data.rows = SQ.data.rows.filter(function(r){ return !gone[r.id + '|' + r.jobId]; }); SQ.data.total = Math.max(0, SQ.data.total - done); SQ.data.jobs.forEach(function(jb){ jb.n = SQ.data.rows.filter(function(r){ return r.jobId === jb.id; }).length; });
+      S.jr = {}; S.sum = null;   // job boards and My work re-read Recruit next time
+      drawScreen(); sqBadge();
+      toastMsg((step === 'qualified' ? '✅ Qualified ' : '✖ Not a fit: ') + done + (fails.length ? ' · ' + fails.length + ' not changed' : ''));
+      if(fails.length) setTimeout(function(){ var l = document.querySelector('.sq-list'); if(l) l.insertAdjacentHTML('afterbegin', '<div class="card err">Not changed: ' + fails.map(function(f){ return esc(f.r.Full_Name) + ' (' + esc(f.e) + ')'; }).join('; ') + '</div>'); }, 50);
+      return; }
+    var r = list[i++];
+    post('move', { candId: r.id, jobId: r.jobId, step: step, expect: r.Candidate_Status, reason: reason, note: '' }).then(function(j){ if(j && j.ok) done++; else fails.push({ r: r, e: (j && j.error) || 'failed' }); var p = document.getElementById('sqProg'); if(p) p.textContent = (step === 'qualified' ? 'Qualifying ' : 'Marking not a fit ') + i + ' of ' + list.length + '…'; next(); })
+      .catch(function(e){ fails.push({ r: r, e: e.message }); next(); }); })();
+}
 // ---------- 📈 Usage (26 Nov, Sumit only): who uses what in the Hiring Pipeline ----------
 var US = { days: 28, data: null };
 var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash': 'Hiring overview', 'view:home': 'All jobs', 'view:job': 'Job board', 'view:cand': 'Candidate panel',
-  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:fromlink': 'Opened from a Recruit link', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
+  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback',
   availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording' };
@@ -1037,7 +1142,7 @@ function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); 
 }
 var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:home', 'view:job', 'view:cand', 'view:iv', 'view:ivcard', 'search']],
   ['📅 Booking', ['slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec']],
-  ['➡️ Moving candidates', ['move']],
+  ['➡️ Screening and moving candidates', ['view:screen', 'move']],
   ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
   ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew']], ['🔗 From Recruit', ['view:fromlink']]];
@@ -1808,7 +1913,7 @@ function fileEval(b){
 // Two audiences (market pattern: Ashby/Greenhouse/Lever): TA get one to-do list ordered by urgency; the head (HIRE_ADMINS)
 // gets flow, pass-through, role health and team pace. Only RECENT work is actionable: anything untouched for ACTIVE_DAYS
 // is "dormant" (counted, listed only on request), so 2025 records never crowd today's list.
-var VIEWS = { iv: 1, work: 1, dash: 1 };
+var VIEWS = { iv: 1, work: 1, dash: 1, screen: 1 };
 var ACTIVE_DAYS = 60, HIDE_DAYS = 180, COLD_DAYS = 10, EVAL_DAYS = 21, PASS_DAYS = 30, DAY = 86400000;   // live audit 25 Nov: 2-month-old missing evaluations were never filed; recent ones are the work   // audit 25 Nov: older 'in process' records are 2021-25 leftovers
 var IVNAME = { blitz: 'blitz interview', r1: 'round 1 interview', r2: 'round 2 interview', r3: 'round 3 interview', vibe: 'vibe check interview' };
 var RLABEL = { blitz: 'Blitz', r1: 'R1', r2: 'R2', r3: 'R3', vibe: 'Vibe check' };
@@ -1955,7 +2060,7 @@ function viewWork(){
   var needs = cards.slice(1, 5).reduce(function(a, k){ return a + k[4].length; }, 0);
   main.innerHTML = jobSelect() + '<div class="hero"><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h1>' + (first ? 'Hi ' + esc(first) + ' 👋' : 'My work') + '</h1><div class="hint" style="margin-top:4px">' +
     (needs ? '<b>' + needs + ' thing' + (needs === 1 ? '' : 's') + '</b> need you' : 'Nothing is waiting on you') + ' across ' + (S.onlyMine ? '' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s' : 'your') + ' ' : 'all ') + D.jobs.length + ' open role' + (D.jobs.length === 1 ? '' : 's') + '. Interviews today: ' + D.today.length + '.</div></div>' +
-    '<div style="display:flex;gap:6px;align-items:center">' + sumHint() + '<button class="btn sm" id="wrf">↻ Refresh</button>' + '<button class="btn sm" id="wdash">📊 Hiring overview</button>' + '</div></div>' +
+    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + sumHint() + '<button class="btn sm" id="wrf">↻ Refresh</button>' + '<button class="btn sm primary" id="wscr">🧾 To screen' + (SQ.data ? ' <b>' + SQ.data.total + '</b>' : '') + '</button><button class="btn sm" id="wdash">📊 Hiring overview</button>' + '</div></div>' +
     '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + ' · click a name to open the candidate', wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn);margin-top:6px">' + esc(S.sumErr) + '</div>' : '') + '</div>' +
     '<div class="qgrid">' + cards.map(function(k){ return qCard(k[0], k[1], k[2], k[3], k[4], k[5]); }).join('') + '</div>' +
@@ -1963,6 +2068,8 @@ function viewWork(){
   bindJobSelect();
   document.getElementById('wrf').onclick = function(){ loadSum(true, viewWork); };
   var wd = document.getElementById('wdash'); if(wd) wd.onclick = function(){ goDash(); };
+  var ws = document.getElementById('wscr'); if(ws) ws.onclick = function(){ goScreen(); };
+  sqPrefetch();
   bindDrills(main.querySelector('.qjump'));
   main.querySelectorAll('[data-qmore]').forEach(function(b){ b.onclick = function(){ S.qOpen = S.qOpen || {}; S.qOpen[b.dataset.qmore] = !S.qOpen[b.dataset.qmore]; viewWork(); }; });
   if(S.wf && S.wf !== 'all'){ var el = document.getElementById('q-' + S.wf); S.wf = ''; if(el) setTimeout(function(){ el.scrollIntoView({ block: 'start' }); }, 50); }
@@ -2472,7 +2579,7 @@ function render(){
 }
 render();
 // the few helpers the add-ons below this scope use (remind button, logo home)
-window.HP = { hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: function(){ if(typeof drawRecBox === 'function') drawRecBox(); }, go: { work: function(){ goWork(); }, dash: function(){ goDash(); }, mine: function(){ goMine(); }, iv: function(){ goInterviews(); } }, isTa: function(){ return S.ta !== false; }, signedIn: function(){ return !!S.token; }, candOpen: function(){ return !!S.candId; }, home: function(){ if(!S.token) return; if(S.ta === false) goMine(); else if(S.admin) goDash(); else goWork(); } };
+window.HP = { hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: function(){ if(typeof drawRecBox === 'function') drawRecBox(); }, go: { screen: function(){ goScreen(); }, work: function(){ goWork(); }, dash: function(){ goDash(); }, mine: function(){ goMine(); }, iv: function(){ goInterviews(); } }, isTa: function(){ return S.ta !== false; }, signedIn: function(){ return !!S.token; }, candOpen: function(){ return !!S.candId; }, home: function(){ if(!S.token) return; if(S.ta === false) goMine(); else if(S.admin) goDash(); else goWork(); } };
 })();
 
 /* ---- custom dropdowns (26 Nov) ---- */
@@ -2662,6 +2769,9 @@ var HELP = [
   ['All jobs / a job', 'Every open role, and each role as a board by stage (or a list). Hover a role in the left bar and it starts loading.'],
   ['Interviews', 'Yesterday, today and the next 7 days. Pick All, Yesterday, Today, Tomorrow, Next 7 days, or any day.'],
   ['My interviews', 'Interviews where you are on the panel, the evaluations you still owe, and your weekly availability. Interviewers outside the TA team only see this page.']]},
+ { h: 'Screening', items: [
+  ['Screening', 'New applicants still waiting for a first look (New, Associated, Waiting for evaluation…) on open roles. Left bar → Screening, or My work → To screen.'],
+  ['Qualify / Not a fit', 'Qualify moves them to Qualified on that role. Not a fit sets Unqualified and needs a reason, saved as the Rejection Reason and a note. Tick several to do them at once.']]},
  { h: 'My work lists', items: [
   ['Evaluation missing', 'Interviews held in the last ' + EVAL_DAYS + ' days with no evaluation in Recruit. 🔔 Remind sends the panel a Cliq card; File evaluation files it from the panel feedback already in; Skip needs a reason.'],
   ['Passed, book next round', 'The evaluation says move on (last ' + PASS_DAYS + ' days) but nothing is booked yet. Schedule opens the candidate with the booking form ready.'],
@@ -2766,7 +2876,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && docum
 // once more after 3 days, never more than twice and never after WN_END. After closing, the ✨ button keeps a red dot for 7 days.
 // Per browser (localStorage hp_whatsnew). To announce something new: change WN_VERSION and the lists below.
 (function(){
-var WN_VERSION = '2026-11-26b', WN_KEY = 'hp_whatsnew', WN_END = Date.parse('2027-01-15T23:59:59+05:30'), DAY = 864e5, AUTO_MS = 6000;
+var WN_VERSION = '2026-11-28', WN_KEY = 'hp_whatsnew', WN_END = Date.parse('2027-01-15T23:59:59+05:30'), DAY = 864e5, AUTO_MS = 6000;
 var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
 var byHead = function(txt){ var h = [].slice.call(document.querySelectorAll('main h2, main h3, #main h2, #main h3, .card h3')).filter(function(x){ return x.textContent.indexOf(txt) >= 0; })[0]; return h ? (h.closest('section, .card') || h) : null; };
 var TA = [
@@ -2794,6 +2904,9 @@ var TA = [
  { id: 'help', ic: '❓', name: 'Help with short clips', isNew: true, where: 'Top bar → Help', spot: function(){ return document.getElementById('helpBtn'); },
    text: 'Help now opens on How to: six short clips with steps, and a searchable list of what every page, label and number means.',
    bul: ['Maximize a clip to watch it large'] }
+ ,{ id: 'screen', ic: '🧾', name: 'Screening: new applicants', isNew: true, where: 'Left bar → Screening, or My work → To screen', go: 'screen', spot: function(){ return document.querySelector('.sq-bar') || document.getElementById('scl'); },
+   text: 'Everyone who applied and is still waiting for a first look (New, Associated…) on your open roles, newest first. Qualify them, or mark Not a fit with a reason, one by one or several at once.',
+   bul: ['Filter by role, source or name', 'Click a name to see the full profile first', 'Recruit is updated the same way as Change Status'] }
  ,{ id: 'guide', ic: '📘', name: 'Full team guide', isNew: true, where: 'Help → Full team guide', link: 'https://claude.ai/artifact/N7FLptPDC7R5KVaocSrNDM',
    text: 'One page with everything: what you no longer do by hand, booking a round, letting the candidate pick a time, the emails and Cliq messages people get, one-time setup, and answers to common questions.',
    bul: ['Opens in a new tab', 'Also linked at the bottom of Help'] }
