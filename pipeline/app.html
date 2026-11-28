@@ -975,7 +975,7 @@ var MYFB = { rows: [], open: '', mine: null, mineAt: 0 };
 // My work "Your feedback to give": the person's own pending feedback for interviews that have ended (refreshed every 3 min)
 function fbGivePrefetch(){ if(MYFB.loading || (MYFB.mineAt && Date.now() - MYFB.mineAt < 180000) || !S.token) return; MYFB.loading = true;
   post('myfb').then(function(j){ MYFB.loading = false; MYFB.mineAt = Date.now(); if(!j || !j.ok) return;
-    var was = JSON.stringify(MYFB.mine || []), now = Date.now();
+    var was = MYFB.mine ? JSON.stringify(MYFB.mine) : 'not loaded', now = Date.now();
     MYFB.mine = (j.rows || []).filter(function(r){ return r.status === 'Pending' && r.end && new Date(r.end).getTime() < now; }).sort(function(a, b){ return String(b.end).localeCompare(String(a.end)); });
     if(JSON.stringify(MYFB.mine) !== was && S.page === 'work' && !document.querySelector('.myfb-form:not([hidden])')) viewWork(); }).catch(function(){ MYFB.loading = false; }); }
 var MYFB_RECS = ['Strong Hire', 'Move to next round', 'On-Hold', 'Rejected', 'Strong Reject'];
