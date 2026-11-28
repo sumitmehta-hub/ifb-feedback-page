@@ -541,6 +541,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .fbedit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.fbedit-row .hint{font-size:12px}
 .fbform{display:grid;gap:10px}.fbform h4{margin:0;font-size:15px}.fbform label{display:grid;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .fbform select,.fbform textarea,.fbform input{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
+.fbgive{margin:12px 0;border-top:4px solid #b45309}.fbgive h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}.fbgive .qrow{cursor:default}
 .myfb-form{margin:2px 0 12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--brand-ll,#faf7ff)}.myfb-form .fbform{display:flex;flex-direction:column;gap:10px}.myfb-form h4{margin:6px 0 0;font-size:13px}.myfb-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.myfb-form select,.myfb-form textarea,.myfb-form input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .myfb-q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.myfb-qt{font-size:13px}.myfb-q .myfb-qc{grid-column:1/-1}.myfb-late{padding:10px 12px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;font-size:13px}
 @media (max-width:520px){.myfb-q{grid-template-columns:1fr}}
@@ -970,7 +971,13 @@ function goMine(fromRoute){ hit('mine'); SPL.done();
 // Every interviewer sees their own feedback here (last 45 days) and can open it, fill it, or correct it after the
 // evaluation is filed, without hunting for the old Cliq card. A correction asks why; the server adds an [Edited …] line,
 // a note on the candidate and a "Feedback corrected after filing" card to the TA.
-var MYFB = { rows: [], open: '' };
+var MYFB = { rows: [], open: '', mine: null, mineAt: 0 };
+// My work "Your feedback to give": the person's own pending feedback for interviews that have ended (refreshed every 3 min)
+function fbGivePrefetch(){ if(MYFB.loading || (MYFB.mineAt && Date.now() - MYFB.mineAt < 180000) || !S.token) return; MYFB.loading = true;
+  post('myfb').then(function(j){ MYFB.loading = false; MYFB.mineAt = Date.now(); if(!j || !j.ok) return;
+    var was = JSON.stringify(MYFB.mine || []), now = Date.now();
+    MYFB.mine = (j.rows || []).filter(function(r){ return r.status === 'Pending' && r.end && new Date(r.end).getTime() < now; }).sort(function(a, b){ return String(b.end).localeCompare(String(a.end)); });
+    if(JSON.stringify(MYFB.mine) !== was && S.page === 'work' && !document.querySelector('.myfb-form:not([hidden])')) viewWork(); }).catch(function(){ MYFB.loading = false; }); }
 var MYFB_RECS = ['Strong Hire', 'Move to next round', 'On-Hold', 'Rejected', 'Strong Reject'];
 function myfbStat(r){ return r.status === 'Pending' ? '<span class="chip br rwarn">To fill</span>' : r.status === 'Filed in Recruit' ? '<span class="chip br">Filled in Recruit</span>' : '<span class="chip br rok">Submitted</span>'; }
 function drawMyFb(){ var body = document.getElementById('myfbBody'), n = document.getElementById('myfbN'); if(!body) return;
@@ -986,7 +993,10 @@ function drawMyFb(){ var body = document.getElementById('myfbBody'), n = documen
   }).catch(function(e){ body.textContent = e.message; });
 }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfb]'); if(!b) return; e.preventDefault();
-  var id = b.dataset.myfb, box = document.getElementById('myfbf' + id); if(!box) return;
+  var id = b.dataset.myfb, box = document.getElementById('myfbf' + id);
+  // 28 Nov: the same form also opens from My work and today's interviews: put it right under that row
+  if(!box){ var host = b.closest('.qrow, .mi-row, .sq-row, .ivrow'); if(host){ box = document.createElement('div'); box.className = 'myfb-form'; box.id = 'myfbf' + id; box.hidden = true; host.insertAdjacentElement('afterend', box); } }
+  if(!box) return;
   if(!box.hidden){ box.hidden = true; box.innerHTML = ''; return; }
   document.querySelectorAll('.myfb-form').forEach(function(x){ x.hidden = true; x.innerHTML = ''; });
   box.hidden = false; box.innerHTML = '<div class="hint">Opening your feedback…</div>';
@@ -1024,7 +1034,11 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
       sv.disabled = true; sv.textContent = 'Saving…'; out.textContent = '';
       post('myfbsave', { rowId: id, answers: answers, comments: com, overall: ov, rec: rec, assessmentId: f.assessmentId || '', why: why, late: !!f.lateEdit }).then(function(r){
         if(!r.ok){ sv.disabled = false; sv.textContent = f.lateEdit ? 'Save correction' : 'Save'; return bad(r.error || 'Could not save.'); }
-        toastMsg(r.late ? '✏️ Correction saved. The TA team can see it' + (r.noted ? ', and it\'s noted on the candidate' : '') : '✅ Feedback saved in Recruit'); drawMyFb(); })
+        toastMsg(r.late ? '✏️ Correction saved. The TA team can see it' + (r.noted ? ', and it\'s noted on the candidate' : '') : '✅ Feedback saved in Recruit'); drawMyFb();
+          // My work / today's interviews: mark it done in place and drop it from the to-give list
+          document.querySelectorAll('[data-myfb="' + id + '"]').forEach(function(x){ if(!x.closest('#myfbBody')){ x.outerHTML = '<span class="chip ok">✓ Feedback saved</span>'; } });
+          if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; });
+          box.hidden = true; box.innerHTML = ''; })
         .catch(function(er){ sv.disabled = false; sv.textContent = 'Save'; bad(er.message); }); };
   }).catch(function(er){ box.innerHTML = '<div class="hint" style="color:var(--bad)">' + esc(er.message) + '</div>'; });
 });
@@ -2052,6 +2066,11 @@ function viewWork(){
   var today = D.today.map(function(v){ var f = D.fbBy[v.id] || [], past = v.e < D.now;
     return qRow(v.candId, v.jobId, '<b>' + esc(timeOf(v.start)) + '</b> ' + nm2(v.cand, v.job), esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : ' · <span style="color:var(--warn)">no interviewer set</span>'),
       (past && f.length ? '<span class="chip ' + (f.every(function(x){ return x.st !== 'Pending'; }) ? 'ok' : 'pend') + '">' + f.filter(function(x){ return x.st !== 'Pending'; }).length + ' of ' + f.length + ' feedback</span>' : '') + (v.url && !past ? '<a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-stop="1">Join ↗</a>' : '') + '<button class="btn sm" data-ivcard="' + esc(v.id) + '" data-stop="1"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Manage</button>'); });
+  // 28 Nov: feedback the signed-in person owes as an interviewer (TA run most Blitz rounds and were typing notes instead)
+  var giveRows = (MYFB.mine || []).map(function(r){ var d = r.end ? new Date(r.end) : null;
+    return '<div class="qrow fbg-row"><div style="min-width:0"><div class="who">' + esc(r.candidate || 'Candidate') + '</div><div class="sub">' + esc(String(r.round || '').replace(/ Interview$/, '')) + (d ? ' · ended ' + esc(dayLabel(r.end)) + ' ' + esc(timeOf(r.end)) : '') + '</div></div><div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button></div></div>'; });
+  var myPend = {}; (MYFB.mine || []).forEach(function(r){ if(r.ivId) myPend[r.ivId] = r.rowId; });
+  today = D.today.map(function(v, i){ var rid = myPend[v.id]; return rid && v.e < D.now ? today[i].replace('<div class="acts">', '<div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(rid) + '">✍️ Give feedback</button>') : today[i]; });
   var cards = [['today','🗓','Interviews today','Who you are meeting and the join links',today,'#8644f0'],
     ['evalmiss','📝','Evaluation missing','Held in the last ' + EVAL_DAYS + ' days, no evaluation in Recruit',by('evalmiss'),'#c8102e'],
     ['passed','✅','Passed, book next round','Evaluation says move on, nothing booked',by('passed'),'#2f7d00'],
@@ -2067,13 +2086,14 @@ function viewWork(){
     '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + sumHint() + '<button class="btn sm" id="wrf">↻ Refresh</button>' + '<button class="btn sm primary" id="wscr">🧾 To screen' + (SQ.data ? ' <b>' + SQ.data.total + '</b>' : '') + '</button><button class="btn sm" id="wdash">📊 Hiring overview</button>' + '</div></div>' +
     '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + ' · click a name to open the candidate', wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn);margin-top:6px">' + esc(S.sumErr) + '</div>' : '') + '</div>' +
+    (giveRows.length ? '<section class="card fbgive"><h3><span class="ci">✍️</span>Your feedback to give <span class="qn">' + giveRows.length + '</span></h3><div class="hint" style="margin:-4px 0 8px">Interviews you sat on. Fill it here instead of a note: it goes into Recruit and the evaluation files itself once the panel has answered.</div>' + giveRows.join('') + '</section>' : '') +
     '<div class="qgrid">' + cards.map(function(k){ return qCard(k[0], k[1], k[2], k[3], k[4], k[5]); }).join('') + '</div>' +
     '<div class="hint" style="margin:12px 2px;font-size:12px">Older work is left out: ' + D.oldEval + ' missing evaluations over ' + EVAL_DAYS + ' days, ' + D.oldPass + ' passes over ' + PASS_DAYS + ' days, ' + D.dormant.length + ' candidates untouched ' + ACTIVE_DAYS + '–' + HIDE_DAYS + ' days, ' + D.hidden + ' older than ' + HIDE_DAYS + ' days.</div>';
   bindJobSelect();
   document.getElementById('wrf').onclick = function(){ loadSum(true, viewWork); };
   var wd = document.getElementById('wdash'); if(wd) wd.onclick = function(){ goDash(); };
   var ws = document.getElementById('wscr'); if(ws) ws.onclick = function(){ goScreen(); };
-  sqPrefetch();
+  sqPrefetch(); fbGivePrefetch();
   bindDrills(main.querySelector('.qjump'));
   main.querySelectorAll('[data-qmore]').forEach(function(b){ b.onclick = function(){ S.qOpen = S.qOpen || {}; S.qOpen[b.dataset.qmore] = !S.qOpen[b.dataset.qmore]; viewWork(); }; });
   if(S.wf && S.wf !== 'all'){ var el = document.getElementById('q-' + S.wf); S.wf = ''; if(el) setTimeout(function(){ el.scrollIntoView({ block: 'start' }); }, 50); }
@@ -2777,6 +2797,7 @@ var HELP = [
   ['Screening', 'New applicants still waiting for a first look (New, Associated, Waiting for evaluation…) on open roles. Left bar → Screening, or My work → To screen.'],
   ['Qualify / Not a fit', 'Qualify moves them to Qualified on that role. Not a fit sets Unqualified and needs a reason, saved as the Rejection Reason and a note. Tick several to do them at once.']]},
  { h: 'My work lists', items: [
+  ['Your feedback to give', 'Interviews you were on (Blitz included) where your feedback is still pending. Give feedback opens the form right there; it goes into Recruit like the Cliq card.'],
   ['Evaluation missing', 'Interviews held in the last ' + EVAL_DAYS + ' days with no evaluation in Recruit. 🔔 Remind sends the panel a Cliq card; File evaluation files it from the panel feedback already in; Skip needs a reason.'],
   ['Passed, book next round', 'The evaluation says move on (last ' + PASS_DAYS + ' days) but nothing is booked yet. Schedule opens the candidate with the booking form ready.'],
   ['Rejected, still open', 'The evaluation says reject but the candidate status is still open. Close as rejected opens the rejection form.'],
@@ -2880,7 +2901,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && docum
 // once more after 3 days, never more than twice and never after WN_END. After closing, the ✨ button keeps a red dot for 7 days.
 // Per browser (localStorage hp_whatsnew). To announce something new: change WN_VERSION and the lists below.
 (function(){
-var WN_VERSION = '2026-11-28', WN_KEY = 'hp_whatsnew', WN_END = Date.parse('2027-01-15T23:59:59+05:30'), DAY = 864e5, AUTO_MS = 6000;
+var WN_VERSION = '2026-11-28b', WN_KEY = 'hp_whatsnew', WN_END = Date.parse('2027-01-15T23:59:59+05:30'), DAY = 864e5, AUTO_MS = 6000;
 var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
 var byHead = function(txt){ var h = [].slice.call(document.querySelectorAll('main h2, main h3, #main h2, #main h3, .card h3')).filter(function(x){ return x.textContent.indexOf(txt) >= 0; })[0]; return h ? (h.closest('section, .card') || h) : null; };
 var TA = [
@@ -2908,6 +2929,9 @@ var TA = [
  { id: 'help', ic: '❓', name: 'Help with short clips', isNew: true, where: 'Top bar → Help', spot: function(){ return document.getElementById('helpBtn'); },
    text: 'Help now opens on How to: six short clips with steps, and a searchable list of what every page, label and number means.',
    bul: ['Maximize a clip to watch it large'] }
+ ,{ id: 'give', ic: '✍️', name: 'Your feedback to give', isNew: true, where: 'My work, top', go: 'work', spot: function(){ return document.querySelector('.fbgive') || document.querySelector('.qjump'); },
+   text: 'Interviews you sat on (Blitz too) with your feedback still pending, right on My work. Give feedback opens the form in place: scores, recommendation, comments. No more typing it into a note.',
+   bul: ['Today\'s interviews show the same button once they end', 'Recruit gets it and the evaluation files itself when the panel has answered'] }
  ,{ id: 'screen', ic: '🧾', name: 'Screening: new applicants', isNew: true, where: 'Left bar → Screening, or My work → To screen', go: 'screen', spot: function(){ return document.querySelector('.sq-bar') || document.getElementById('scl'); },
    text: 'Everyone who applied and is still waiting for a first look (New, Associated…) on your open roles, newest first. Qualify them, or mark Not a fit with a reason, one by one or several at once.',
    bul: ['Filter by role, source or name', 'Click a name to see the full profile first', 'Recruit is updated the same way as Change Status'] }
