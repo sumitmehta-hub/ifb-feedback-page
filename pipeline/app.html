@@ -273,7 +273,14 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .ivask{position:absolute;inset:0;background:rgba(30,16,60,.35);display:flex;align-items:center;justify-content:center;z-index:5;border-radius:inherit;animation:rise .15s ease both}.ivaskb{background:#fff;border-radius:16px;padding:18px 20px;max-width:380px;box-shadow:0 18px 50px rgba(43,17,96,.3)}.ivaskb b{font-size:15.5px;color:var(--ink)}.ivaskb p{margin:6px 0 14px;color:var(--ink2);font-size:13.5px;line-height:1.5}.ivaskr{display:flex;justify-content:flex-end;gap:8px}
 .joinb{background:#16a34a;border-color:#16a34a;color:#fff}.joinb:hover{background:#15803d}.ivc-link{font-size:12.5px;color:var(--brand-d);font-weight:600;text-decoration:none;margin-top:2px}.ivc-link:hover{text-decoration:underline}
 .ivc-addnote{margin-top:6px;font-size:12px;color:var(--ink2);line-height:1.45}
-.ivcp{width:min(820px,94vw)}.ivcb{overflow:auto;padding:0 0 16px}.ivcb header{display:flex;justify-content:space-between;gap:12px;padding:16px 18px 6px}.ivcb h3{margin:0;font-size:18px}.ivcb header p{margin:3px 0 0;color:var(--ink2);font-size:13px}
+.ivcp{width:min(1180px,96vw)}
+.ivcand{border:0;background:none;padding:0;font:inherit;font-weight:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--brand-line);text-underline-offset:3px}.ivcand:hover{color:var(--brand-d)}
+.ivc-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}.ivc-l,.ivc-r{min-width:0}.ivc-r .ivc-sec{margin-top:10px}
+.ivc-cols .ivc-as{margin-top:10px}
+@media (max-width:900px){.ivc-cols{grid-template-columns:1fr}}
+@media (min-width:901px){.ivc-r{border-left:1px solid var(--line);margin-top:10px}.ivc-r .ivc-sec{margin-top:0}}
+/* compact rows so the whole card fits at 100% zoom (like the renewals analytics: clamp, no fixed heights) */
+.ivc-p{padding:clamp(5px,.7vh,8px) 10px}.ivc-when{padding:clamp(8px,1.2vh,12px) 14px}.ivcb header{padding:clamp(10px,1.6vh,16px) 18px 4px}.ivc-acts{margin-top:clamp(8px,1.4vh,14px)}.ivcb{overflow:auto;padding:0 0 16px}.ivcb header{display:flex;justify-content:space-between;gap:12px;padding:16px 18px 6px}.ivcb h3{margin:0;font-size:18px}.ivcb header p{margin:3px 0 0;color:var(--ink2);font-size:13px}
 .ivc-when{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 18px 0;padding:12px 14px;border-radius:14px;background:linear-gradient(120deg,#f6efff,#ffeef7)}.ivc-date{display:grid;margin-right:auto}.ivc-date b{font-size:16px;color:var(--ink)}.ivc-date span{font-size:13px;color:var(--ink2)}
 .ivc-cal{margin:10px 18px 0;font-size:13px;color:var(--ink2);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}.ivc-cal b{color:var(--ink)}
 .ivc-sec{margin:14px 18px 0}.ivc-sec h4{margin:0 0 8px;font-size:14px;display:flex;gap:8px;align-items:center}.ivc-sec .qn{background:#8644f0}
@@ -1620,8 +1627,8 @@ function viewInterviews(){
   S.visible = list.map(function(v){ return v.candId; });
   var row = function(v, isPast){
     var st = ivState(v), fb = '<span class="chip ' + st.chip + '">' + esc(st.label) + '</span>';
-    return '<div class="ivrow st-' + st.k + (isPast ? ' past' : '') + '" tabindex="0" data-c="' + esc(v.candId) + '" data-j="' + esc(v.jobId) + '"><div class="tm">' + esc(timeOf(v.start)) + '<small>' + esc(dayLabel(v.start)) + '</small></div>' +
-      '<div style="min-width:0"><div class="who">' + esc(v.cand) + ' <span class="chip br" style="margin-left:4px">' + esc(String(v.round).replace(/ Interview$/,'')) + '</span>' + (v.status ? ' <span class="chip">' + esc(recLbl(v.status)) + '</span>' : '') + '</div>' +
+    return '<div class="ivrow st-' + st.k + (isPast ? ' past' : '') + '" tabindex="0" data-c="' + esc(v.candId) + '" data-j="' + esc(v.jobId) + '" data-iv="' + esc(v.id) + '" title="Open the interview"><div class="tm">' + esc(timeOf(v.start)) + '<small>' + esc(dayLabel(v.start)) + '</small></div>' +
+      '<div style="min-width:0"><div class="who"><button type="button" class="ivcand" data-stop="1" data-opencand="' + esc(v.candId) + '" data-j="' + esc(v.jobId) + '" title="Open the candidate">' + esc(v.cand) + '</button> <span class="chip br" style="margin-left:4px">' + esc(String(v.round).replace(/ Interview$/,'')) + '</span>' + (v.status ? ' <span class="chip">' + esc(recLbl(v.status)) + '</span>' : '') + '</div>' +
       '<div class="sub">' + esc(v.job) + (v.panel.length ? ' · Panel: <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : ' · <span style="color:var(--warn)">no interviewer set</span>') + (v.owner ? ' · Owner: <b class="pn">' + esc(v.owner) + '</b>' : '') + '</div></div>' +
       '<div class="acts">' + fb + (v.url && !/cancel/i.test(v.status || '') && !isPast ? '<a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-stop="1">Join ↗</a>' : '') + (isPast ? myFbBtn(v.id) : '') + '<button class="btn sm" data-ivcard="' + esc(v.id) + '" data-stop="1"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Manage</button><a class="btn sm" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener" data-stop="1">Recruit ↗</a></div></div>';
   };
@@ -1640,7 +1647,10 @@ function viewInterviews(){
   var ivp = document.getElementById('ivpick'); if(ivp) ivp.onchange = function(){ S.ivDay = ivp.value; viewInterviews(); };
   bindDrills(main);
   var iq = document.getElementById('ivq'); iq.oninput = function(){ S.ivq = this.value; var pos = this.selectionStart; viewInterviews(); var n = document.getElementById('ivq'); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
-  main.querySelectorAll('.ivrow').forEach(function(r){ r.onclick = function(e){ if(e.target.closest('[data-stop]')) return; if(r.dataset.c){ S.focusJob = r.dataset.j; openCandidate(r.dataset.c); } }; r.onkeydown = function(e){ if(e.key === 'Enter' && r.dataset.c) openCandidate(r.dataset.c); }; });
+  // 30 Nov (Sumit): on the Interviews page a row opens the interview; the candidate's name opens the candidate
+  main.querySelectorAll('.ivrow').forEach(function(r){ var open = function(){ if(r.dataset.iv) openIvCard(r.dataset.iv); else if(r.dataset.c){ S.focusJob = r.dataset.j; openCandidate(r.dataset.c); } };
+    r.onclick = function(e){ if(e.target.closest('[data-stop]')) return; open(); }; r.onkeydown = function(e){ if(e.key === 'Enter' && e.target === r) open(); }; });
+  main.querySelectorAll('[data-opencand]').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); S.focusJob = b.dataset.j; openCandidate(b.dataset.opencand); }; });
 }
 // row colour + chip: upcoming / in progress / done with feedback in / pending / overdue (24 h after the end) / no feedback rows
 function ivDrillItem(v){ var st = ivState(v); return { candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, who: (v.panel || []).concat(v.owner ? [v.owner] : []), detail: esc(String(v.round || '').replace(/ Interview$/, '')) + ' · ' + esc(dayLabel(v.start)) + ' ' + esc(timeOf(v.start)) + ' · <b>' + esc(st.label) + '</b>' + (v.panel && v.panel.length ? ' · ' + esc(v.panel.join(', ')) : '') }; }
@@ -2886,7 +2896,7 @@ function openIvCard(ivId, opts){
       '<div class="ivc-when"><div class="ivc-date"><b>' + esc(st.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) + '</b><span>' + esc(timeOf(iv.start)) + ' → ' + esc(timeOf(iv.end)) + ' · ' + mins + ' min · IST</span>' + (iv.url && !cancelled ? '<a class="ivc-link" href="' + esc(iv.url) + '" target="_blank" rel="noopener">' + esc(String(iv.url).replace(/^https?:\/\//, '')) + '</a>' : '') + '</div>' +
         (cancelled ? '<span class="chip bad">Cancelled' + (iv.cancelReason ? ' · ' + esc(iv.cancelReason) : '') + '</span>' : past ? '<span class="chip">Done</span>' : '<span class="chip br">Upcoming</span>') +
         (iv.url && !cancelled && !past ? '<a class="btn sm joinb" href="' + esc(iv.url) + '" target="_blank" rel="noopener">🎥 Join Meet</a><button class="btn sm" id="ivcCopy" type="button">⧉ Copy link</button>' : '') +
-        '<a class="btn sm" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">Recruit ↗</a></div>' +
+        '<a class="btn sm" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">Recruit ↗</a></div>' + '<!--L-->' +
       (cancelled || past ? '' : d.connected ? '<div class="ivc-g on"><span class="gdot"></span><b>Google connected</b><span>' + esc(d.me || '') + '</span></div>'
         : '<div class="ivc-g off"><div class="gtx"><b>Connect your Google account</b><span>Needed once to send calendar invites with a Meet link.</span></div><button class="gbtn" id="ivcConn" data-ivact="1">' + GLOGO + 'Connect with Google</button></div>') +
       (past && !cancelled ? '' : '<div class="ivc-cal">' + (cancelled ? (iv.event ? '📭 The calendar invite was cancelled for everyone.' : '📭 This interview is cancelled.') : iv.event ? '📨 Calendar invite sent by <b>' + esc(iv.event.organizer) + '</b>. Changes here update it for everyone.' : iv.legacyMeet ? '📨 This Meet was made with Recruit\'s Setup Google Meet button, so it can\'t be changed from here. Create a new Meet below to manage it here.' : '📭 No calendar invite yet.') + '</div>');
@@ -2897,11 +2907,11 @@ function openIvCard(ivId, opts){
         : rc.rec === 'reconnect' ? '<div class="ivc-rec warn">⏺ <span><b>Recording is not switched on yet.</b> Reconnect Google once so the page can switch on recording and transcripts for your meetings.</span><button class="btn sm primary" id="ivcRecConn" data-ivact="1">Reconnect Google</button></div>'
         : rc.rec === 'off' || rc.rec === 'failed' ? '<div class="ivc-rec warn">⏺ <span><b>Recording is off for this Meet.</b>' + (rc.why ? ' ' + esc(rc.why) + '.' : '') + '</span><button class="btn sm primary" id="ivcRec" data-ivact="1">Turn on recording + transcript</button></div>'
         : ''; }
-    h += '<div class="ivc-sec"><h4>Who\'s invited <span class="qn">' + d.invitees.length + '</span></h4><div class="ivc-ppl">' + d.invitees.map(function(a){ var r = ROLE[a.role] || ['', '#8644f0'];
+    h += '<!--R0--><div class="ivc-sec"><h4>Who\'s invited <span class="qn">' + d.invitees.length + '</span></h4><div class="ivc-ppl">' + d.invitees.map(function(a){ var r = ROLE[a.role] || ['', '#8644f0'];
       return '<div class="ivc-p"><span class="mav" style="--c:' + hueOf(a.name) + '">' + esc(initials(a.name)) + '</span><div class="ivc-pt"><b>' + esc(a.name) + '</b><small>' + esc(a.email) + (a.fb ? ' · <span class="ivc-fb ' + (a.fb === 'Pending' ? 'p' : 'ok') + '">' + (a.fb === 'Pending' ? '⏳ feedback due' : '✓ feedback ' + esc(a.fb.toLowerCase())) + '</span>' : '') + '</small></div><span class="ivc-role" style="--c:' + r[1] + '">' + r[0] + '</span>' +
         (a.removable && !cancelled && !past ? '<button class="ivc-x" data-ivrm="' + esc(a.email) + '" title="Remove ' + esc(a.name) + '" aria-label="Remove ' + esc(a.name) + '" data-ivact="1">✕</button>' : '') + '</div>'; }).join('') + '</div>';
     if(!cancelled && !past) h += '<div class="ivc-add"><label for="ivcQ">➕ Add an interviewer</label><div class="ivc-addrow"><input id="ivcQ" type="text" autocomplete="off" placeholder="Search a name, or type a leegality.com email" data-ivact="1"><button class="btn sm primary" id="ivcAdd" data-ivact="1">Add</button></div><div class="ivc-sug" id="ivcSug"></div><div class="ivc-addnote">Adds them to the calendar invite and the Recruit Bot asks them for feedback. It does not change the interview panel in Recruit: the panel comes from the job\'s interview panel when the round is booked.</div></div>';
-    h += '</div>';
+    h += '</div><!--R1-->';
     if(!cancelled){
       // a held interview: evaluation first, and Reschedule for a no-show or a round that has to happen again (Sumit 26 Nov)
       if(past) h += '<div class="ivc-acts">' + (iv.reviewed ? '<span class="chip ok">✓ Evaluation filed in Recruit</span>' : '<button class="btn primary" data-remeval="' + esc(iv.id) + '" data-ivact="1">🔔 Remind to fill evaluation</button>') +
@@ -2917,12 +2927,17 @@ function openIvCard(ivId, opts){
         '<label>Note (optional)<input id="ivcCNote" type="text" placeholder="Anything the team should know"></label><div class="nxnote">The interview is marked Cancelled in Recruit' + (iv.event ? ', the calendar invite is cancelled for everyone' : '') + ', and pending feedback reminders stop. The candidate\'s status does not change.</div>' +
         '<div style="display:flex;gap:8px"><button class="btn bad" id="ivcGoCx" data-ivact="1">Cancel interview</button><button class="btn" data-ivform="">Keep it</button></div></div>';
     }
-    // 30 Nov (Sumit): the round's Recruit assessment, shown and changeable here
+    // 30 Nov (Sumit): the round's Recruit assessment, shown and changeable here (first thing in the left column)
+    var asH = '';
     if(iv.round || iv.assess){
       var canAs = S.ta && !cancelled && iv.round && !iv.reviewed;
-      h += '<div class="ivc-as"><span class="ivc-asl">📋 Assessment</span><b>' + (iv.assess ? esc(iv.assess.name) : '<span style="color:var(--warn)">none attached</span>') + '</b>' + (canAs ? '<button class="btn sm" data-ivform="as" data-ivact="1">' + (iv.assess ? 'Change' : 'Attach one') + '</button>' : '') + '</div>';
-      if(C.form === 'as' && canAs) h += '<div class="nxform ivc-form"><b>📋 Assessment for this round</b><label>Assessment<select id="ivcAs"><option value="">Loading the list…</option></select></label><div class="hint" id="ivcAsWhy" style="margin:-4px 0 8px"></div><div class="nxnote">Interviewers see its questions when they give feedback, and it is what the evaluation is filed against in Recruit.</div><div style="display:flex;gap:8px"><button class="btn primary" id="ivcAsGo" data-ivact="1">Save assessment</button><button class="btn" data-ivform="">Back</button></div></div>';
+      asH += '<div class="ivc-as"><span class="ivc-asl">📋 Assessment</span><b>' + (iv.assess ? esc(iv.assess.name) : '<span style="color:var(--warn)">none attached</span>') + '</b>' + (canAs ? '<button class="btn sm" data-ivform="as" data-ivact="1">' + (iv.assess ? 'Change' : 'Attach one') + '</button>' : '') + '</div>';
+      if(C.form === 'as' && canAs) asH += '<div class="nxform ivc-form"><b>📋 Assessment for this round</b><label>Assessment<select id="ivcAs"><option value="">Loading the list…</option></select></label><div class="hint" id="ivcAsWhy" style="margin:-4px 0 8px"></div><div class="nxnote">Interviewers see its questions when they give feedback, and it is what the evaluation is filed against in Recruit.</div><div style="display:flex;gap:8px"><button class="btn primary" id="ivcAsGo" data-ivact="1">Save assessment</button><button class="btn" data-ivform="">Back</button></div></div>';
     }
+    // 30 Nov (Sumit): fit the screen at any zoom: date bar on top, then two columns (actions left, people right)
+    var iL = h.indexOf('<!--L-->'), i0 = h.indexOf('<!--R0-->'), i1 = h.indexOf('<!--R1-->');
+    if(iL > 0 && i0 > iL && i1 > i0) h = h.slice(0, iL) + '<div class="ivc-cols"><div class="ivc-l">' + asH + h.slice(iL + 8, i0) + h.slice(i1 + 9) + '</div><div class="ivc-r">' + h.slice(i0 + 9, i1) + '</div></div>';
+    else h += asH;
     var p = ov.querySelector('.ivcb'); p.innerHTML = h;
     document.getElementById('ivcX').onclick = close;
     var asSel = document.getElementById('ivcAs');
