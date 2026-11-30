@@ -1193,7 +1193,7 @@ document.addEventListener('click', function(e){ var a = e.target.closest && e.ta
     if(++n < 40) setTimeout(pick, 250); else toastMsg('Pick them in My availability → Edit for'); })(); }, true);
 // 🎥 Recording & transcript (30 Nov, Sumit): links Google attaches to the interview's calendar invite (server: ivfiles),
 // shown on the round; TA can save them on the candidate as one note (ivfilesnote) instead of pasting links by hand.
-var REC_LBL = { recording: '🎥 Recording', transcript: '📝 Transcript', notes: '✨ Meeting notes', file: '📎 File' };
+var REC_LBL = { recording: '🎥 Recording', transcript: '📝 Transcript', notes: '✨ Meeting notes', summary: '🎬 Video summary', file: '📎 File' };
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-ivfiles],[data-ivfsave]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   var save = b.hasAttribute('data-ivfsave'), id = save ? b.dataset.ivfsave : b.dataset.ivfiles, host = b.closest('.round') || b.parentNode, box = host.querySelector('.recbox');
   if(!box){ box = document.createElement('div'); box.className = 'recbox'; (b.parentNode.parentNode === host ? b.parentNode : host).insertAdjacentElement('afterend', box); }
