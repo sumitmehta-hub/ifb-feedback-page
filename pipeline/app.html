@@ -282,6 +282,9 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .btn.mjoin{background:#e8f7ee;border-color:#9fdcb6;color:#15803d}.btn.mjoin:hover{background:#d3f0de;border-color:#16a34a}.btn.mjoin.joinb{background:#16a34a;border-color:#16a34a;color:#fff}
 .btn.mq{background:#f3ecff;border-color:#d6c2fb;color:#6a2bd6}.btn.mq:hover{background:#e9dcff;border-color:#8644f0}
 .btn.mcand{background:#e8f1ff;border-color:#b9d3fb;color:#1d4ed8}.btn.mcand:hover{background:#d8e7ff;border-color:#2563eb}
+.btn.mfv{background:#e8f7ee;border-color:#9fdcb6;color:#15803d}.btn.mfv:hover{background:#d3f0de;border-color:#16a34a}
+.myfb-view{background:#fff;border-color:#9fdcb6;box-shadow:0 4px 14px rgba(21,128,61,.08)}.mfv-h{display:grid;margin-bottom:8px}.mfv-h b{font-size:14.5px}.mfv-h span{font-size:12.5px;color:var(--ink2)}.mfv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.ivc-filled{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}.ivc-filled>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;padding:10px 0;font-weight:800}.ivc-filled>summary::-webkit-details-marker{display:none}.ivc-filled>summary .evqt{margin-left:auto}.ivc-filled[open]>summary .evqt{visibility:hidden}.ivc-filled[open]{padding-bottom:12px}
 .mi-row.myfb{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}.mi-row.myfb:hover{border-color:#9fdcb6;box-shadow:0 4px 14px rgba(21,128,61,.12);transform:translateY(-1px)}.empty-ok{padding:10px;color:var(--ok);font-weight:700}
 @media (max-width:640px){.mi-row{grid-template-columns:1fr}.mi-acts{justify-content:flex-start}.mi-kpis{grid-template-columns:1fr}}
 .whenrd{display:block;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--brand-d)}.whenrd.bad{color:var(--bad)}
@@ -1081,22 +1084,45 @@ function drawMyFb(){ var body = document.getElementById('myfbBody'), n = documen
     if(!MYFB.rows.length){ body.innerHTML = 'No feedback from you in the last 45 days.'; return; }
     body.className = ''; body.innerHTML = '<div class="hint" style="margin:-4px 0 8px">Your feedback from the last 45 days. Spotted a mistake? Open it and correct it, even after the evaluation is filed. You\'ll be asked why; the TA team sees the change.</div>' +
       MYFB.rows.map(function(r){ var d = r.end ? new Date(r.end) : null;
-        return '<div class="mi-row myfb" data-myfbrow="' + esc(r.rowId) + '" data-myfbiv="' + esc(r.ivId || '') + '" title="' + (MYFB.as && S.page === 'mine' ? 'Open the interview' : (r.status === 'Pending' ? 'Give your feedback' : 'Open your feedback')) + '"><div class="mi-when"><b>' + (d ? esc(d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) : '—') + '</b><span>' + (d ? esc(timeOf(r.end)) : '') + '</span></div>' +
+        return '<div class="mi-row myfb" data-myfbrow="' + esc(r.rowId) + '" data-myfbiv="' + esc(r.ivId || '') + '" title="' + (r.status === 'Pending' && !(MYFB.as && S.page === 'mine') ? 'Give your feedback' : 'See what was filled') + '"><div class="mi-when"><b>' + (d ? esc(d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) : '—') + '</b><span>' + (d ? esc(timeOf(r.end)) : '') + '</span></div>' +
           '<div class="mi-main"><b>' + esc(r.candidate || 'Candidate') + '</b><span>' + esc(String(r.round || '').replace(/ Interview$/, '')) + (r.rec ? ' · ' + esc(recLbl(r.rec)) : '') + (r.rating ? ' · ' + esc(r.rating) + '/5' : '') + '</span></div>' +
-          '<div class="mi-acts">' + myfbStat(r) + (MYFB.as && S.page === 'mine' ? (r.ivId ? '<button class="btn mb mq" type="button" data-ivcard="' + esc(r.ivId) + '">Open interview ›</button>' : '') : '<button class="btn sm' + (r.status === 'Pending' ? ' primary' : '') + '" type="button" data-myfb="' + esc(r.rowId) + '">' + (r.status === 'Pending' ? '✍️ Give feedback' : '✏️ Open / correct') + '</button>') + '</div></div><div class="myfb-form" id="myfbf' + esc(r.rowId) + '" hidden></div>'; }).join('');
+          '<div class="mi-acts">' + myfbStat(r) + (r.status === 'Pending' && !(MYFB.as && S.page === 'mine') ? '<button class="btn mb primary" type="button" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button>' : '<button class="btn mb mfv" type="button" data-myfbv="' + esc(r.rowId) + '">👁 View feedback</button>') + '</div></div><div class="myfb-form" id="myfbf' + esc(r.rowId) + '" hidden></div>'; }).join('');
     capRows(document.getElementById('myfbbox'), 5);
   }).catch(function(e){ body.textContent = e.message; });
 }
 /* 30 Nov (Sumit): the whole My feedback row is clickable: your own row opens the form, someone else's (Recruiter filter) opens the interview */
 document.addEventListener('click', function(e){ var row = e.target.closest && e.target.closest('.mi-row.myfb'); if(!row || e.target.closest('a, button, .myfb-form')) return;
-  var b = row.querySelector('[data-myfb], [data-ivcard]'); if(b) b.click(); else if(row.dataset.myfbiv) openIvCard(row.dataset.myfbiv); });
+  var b = row.querySelector('[data-myfb], [data-myfbv]'); if(b) b.click(); });
+/* 30 Nov (Sumit): "this section is feedback": View shows what was filled, read only (the feedback and the Recruit evaluation) */
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-mfvcand]'); if(b){ e.preventDefault(); openCandidate(b.dataset.mfvcand); } });
+function filledHtml(f, ev){ var h = '';
+  if(f){ var f2 = Object.assign({}, f, { rowId: '' }); h += fbPanel(f2); }
+  if(ev) h += '<div class="sec" style="margin-top:12px">Recruit evaluation</div>' + evalPanel(ev);
+  else if(f && f.status === 'Filed in Recruit') h += '<div class="hint" style="margin-top:6px">The evaluation is filed in Recruit; open it there to read it.</div>';
+  return h; }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfbv]'); if(!b) return; e.preventDefault();
+  var id = b.dataset.myfbv, box = document.getElementById('myfbf' + id); if(!box) return;
+  if(!box.hidden && box.dataset.mode === 'view'){ box.hidden = true; box.innerHTML = ''; box.dataset.mode = ''; b.textContent = '👁 View feedback'; return; }
+  document.querySelectorAll('.myfb-form').forEach(function(x){ x.hidden = true; x.innerHTML = ''; x.dataset.mode = ''; });
+  document.querySelectorAll('[data-myfbv]').forEach(function(x){ x.textContent = '👁 View feedback'; });
+  box.hidden = false; box.dataset.mode = 'view'; box.classList.add('myfb-view'); b.textContent = '▴ Hide'; box.innerHTML = loading('Opening the feedback…');
+  post('myfbview', { rowId: id }).then(function(j){ if(box.dataset.mode !== 'view') return;
+    if(!j.ok){ box.innerHTML = '<div class="hint">' + esc(j.error || 'Could not open this feedback.') + '</div>'; return; }
+    var ro = !!(MYFB.as && S.page === 'mine'), iv = j.iv || {};
+    box.innerHTML = (iv.cand ? '<div class="mfv-h"><b>' + esc(iv.cand) + '</b><span>' + esc(String(iv.name || '').replace(/ Interview$/, '')) + (iv.job ? ' · ' + esc(iv.job) : '') + (iv.start ? ' · ' + esc(dayLabel(iv.start)) + ' ' + esc(timeOf(iv.start)) : '') + '</span></div>' : '') +
+      filledHtml(j.fb, j.evaluation) +
+      '<div class="mfv-acts">' + (j.mine && !ro ? '<button class="btn mb mq" type="button" data-myfb="' + esc(id) + '">✏️ Correct my feedback</button>' : '') +
+        (S.ta || S.admin ? (iv.id ? '<button class="btn mb" type="button" data-ivcard="' + esc(iv.id) + '">🗓 Interview card</button>' : '') + (iv.candId ? '<button class="btn mb mcand" type="button" data-mfvcand="' + esc(iv.candId) + '">👤 Candidate</button>' : '') : '') +
+        (iv.id ? '<a class="btn mb" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">Recruit ↗</a>' : '') + '</div>'; })
+    .catch(function(e2){ box.innerHTML = '<div class="hint">' + esc(e2.message) + '</div>'; }); });
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfb]'); if(!b) return; e.preventDefault();
   var id = b.dataset.myfb, box = document.getElementById('myfbf' + id);
   // 28 Nov: the same form also opens from My work and today's interviews: put it right under that row
   if(!box){ var host = b.closest('.qrow, .mi-row, .sq-row, .ivrow, .round'); if(host){ box = document.createElement('div'); box.className = 'myfb-form'; box.id = 'myfbf' + id; box.hidden = true; host.insertAdjacentElement('afterend', box); } }
   if(!box) return;
-  if(!box.hidden){ box.hidden = true; box.innerHTML = ''; return; }
-  document.querySelectorAll('.myfb-form').forEach(function(x){ x.hidden = true; x.innerHTML = ''; });
+  if(!box.hidden && box.dataset.mode !== 'view'){ box.hidden = true; box.innerHTML = ''; return; }
+  document.querySelectorAll('.myfb-form').forEach(function(x){ x.hidden = true; x.innerHTML = ''; x.dataset.mode = ''; x.classList.remove('myfb-view'); });
+  document.querySelectorAll('[data-myfbv]').forEach(function(x){ x.textContent = '👁 View feedback'; });
   box.hidden = false; box.innerHTML = '<div class="hint">Opening your feedback…</div>';
   post('myfbform', { rowId: id }).then(function(f){
     if(!f.ok){ box.innerHTML = '<div class="hint" style="color:var(--bad)">' + esc(f.error || 'Could not open it.') + '</div>'; return; }
@@ -2959,7 +2985,7 @@ function openIvCard(ivId, opts){
         : rc.rec === 'off' || rc.rec === 'failed' ? '<div class="ivc-rec warn">⏺ <span><b>Recording is off for this Meet.</b>' + (rc.why ? ' ' + esc(rc.why) + '.' : '') + '</span><button class="btn sm primary" id="ivcRec" data-ivact="1">Turn on recording + transcript</button></div>'
         : ''; }
     h += '<!--R0--><div class="ivc-sec"><h4>Who\'s invited <span class="qn">' + d.invitees.length + '</span></h4><div class="ivc-ppl">' + d.invitees.map(function(a){ var r = ROLE[a.role] || ['', '#8644f0'];
-      return '<div class="ivc-p"><span class="mav" style="--c:' + hueOf(a.name) + '">' + esc(initials(a.name)) + '</span><div class="ivc-pt"><b>' + esc(a.name) + '</b><small>' + esc(a.email) + (a.fb ? ' · <span class="ivc-fb ' + (a.fb === 'Pending' ? 'p' : 'ok') + '">' + (a.fb === 'Pending' ? '⏳ feedback due' : '✓ feedback ' + esc(a.fb.toLowerCase())) + '</span>' : '') + '</small></div><span class="ivc-role" style="--c:' + r[1] + '">' + r[0] + '</span>' +
+      return '<div class="ivc-p"><span class="mav" style="--c:' + hueOf(a.name) + '">' + esc(initials(a.name)) + '</span><div class="ivc-pt"><b>' + esc(a.name) + '</b><small>' + esc(a.email) + (a.fb ? ' · <span class="ivc-fb ' + (a.fb === 'Pending' ? 'p' : 'ok') + '">' + (a.fb === 'Pending' ? '⏳ feedback due' : a.fb === 'Filed in Recruit' ? '✓ evaluation filed in Recruit' : '✓ feedback ' + esc(a.fb.toLowerCase())) + '</span>' : '') + '</small></div><span class="ivc-role" style="--c:' + r[1] + '">' + r[0] + '</span>' +
         (a.removable && !cancelled && !past ? '<button class="ivc-x" data-ivrm="' + esc(a.email) + '" title="Remove ' + esc(a.name) + '" aria-label="Remove ' + esc(a.name) + '" data-ivact="1">✕</button>' : '') + '</div>'; }).join('') + '</div>';
     if(!cancelled && !past) h += '<div class="ivc-add"><label for="ivcQ">➕ Add an interviewer</label><div class="ivc-addrow"><input id="ivcQ" type="text" autocomplete="off" placeholder="Search a name, or type a leegality.com email" data-ivact="1"><button class="btn sm primary" id="ivcAdd" data-ivact="1">Add</button></div><div class="ivc-sug" id="ivcSug"></div><div class="ivc-addnote">Adds them to the calendar invite and the Recruit Bot asks them for feedback. It does not change the interview panel in Recruit: the panel comes from the job\'s interview panel when the round is booked.</div></div>';
     h += '</div><!--R1-->';
@@ -2967,6 +2993,11 @@ function openIvCard(ivId, opts){
       // a held interview: evaluation first, and Reschedule for a no-show or a round that has to happen again (Sumit 26 Nov)
       if(past) h += '<div class="ivc-acts">' + (iv.reviewed ? '<span class="chip ok">✓ Evaluation filed in Recruit</span>' : '<button class="btn primary" data-remeval="' + esc(iv.id) + '" data-ivact="1">🔔 Remind to fill evaluation</button>') +
         '<a class="btn" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">✍️ Open the evaluation in Recruit ↗</a><button class="btn" data-ivform="re" data-ivact="1">🕑 Reschedule</button></div>';
+      // 30 Nov (Sumit): what the panel filled, right on the card (Recruit evaluation first, then each person's feedback)
+      var fbl = (d.feedback || []).filter(function(f){ return f.status !== 'Pending' || !iv.reviewed; });
+      if(past && (d.evaluation || fbl.length)) h += '<details class="ivc-filled"' + (C.filledOpen ? ' open' : '') + '><summary>📝 What was filled' + (d.evaluation && d.evaluation.decision ? ' <span class="chip br ' + outTone(d.evaluation.decision) + '">' + esc(recLbl(d.evaluation.decision)) + '</span>' : '') + '<span class="evqt">Show</span></summary>' +
+        (d.evaluation ? '<div class="sec">Recruit evaluation</div>' + evalPanel(d.evaluation) : '') +
+        fbl.filter(function(f){ return f.status !== 'Filed in Recruit' || f.comments || f.scores; }).map(function(f){ return '<div class="sec" style="margin-top:12px">' + esc(f.who || f.email) + '</div>' + fbPanel(Object.assign({}, f, { rowId: '' })); }).join('') + '</details>';
       // 30 Nov (Sumit): Reschedule first, the new Meet invite on the right
       else h += '<div class="ivc-acts"><button class="btn" data-ivform="re" data-ivact="1">🕑 Reschedule</button><button class="btn bad" data-ivform="cx" data-ivact="1">✖ Cancel interview</button>' +
         (!iv.event && d.connected ? '<button class="btn primary" id="ivcMeet" data-ivact="1" style="margin-left:auto">🎥 ' + (iv.legacyMeet ? 'Replace with a new Meet invite' : 'Create Google Meet invite') + '</button>' : '') + '</div>';
