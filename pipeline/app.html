@@ -284,6 +284,7 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .btn.mcand{background:#e8f1ff;border-color:#b9d3fb;color:#1d4ed8}.btn.mcand:hover{background:#d8e7ff;border-color:#2563eb}
 .btn.mfv{background:#e8f7ee;border-color:#9fdcb6;color:#15803d}.btn.mfv:hover{background:#d3f0de;border-color:#16a34a}
 .myfb-view{background:#fff;border-color:#9fdcb6;box-shadow:0 4px 14px rgba(21,128,61,.08)}.mfv-h{display:grid;margin-bottom:8px}.mfv-h b{font-size:14.5px}.mfv-h span{font-size:12.5px;color:var(--ink2)}.mfv-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.ivc-cand{border:0;background:none;color:var(--brand-d);font-weight:700;cursor:pointer;padding:0;font-size:inherit}.ivc-cand:hover{text-decoration:underline}
 .ivc-filled{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}.ivc-filled>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;padding:10px 0;font-weight:800}.ivc-filled>summary::-webkit-details-marker{display:none}.ivc-filled>summary .evqt{margin-left:auto}.ivc-filled[open]>summary .evqt{visibility:hidden}.ivc-filled[open]{padding-bottom:12px}
 .mi-row.myfb{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}.mi-row.myfb:hover{border-color:#9fdcb6;box-shadow:0 4px 14px rgba(21,128,61,.12);transform:translateY(-1px)}.empty-ok{padding:10px;color:var(--ok);font-weight:700}
 @media (max-width:640px){.mi-row{grid-template-columns:1fr}.mi-acts{justify-content:flex-start}.mi-kpis{grid-template-columns:1fr}}
@@ -1047,7 +1048,7 @@ function goMine(fromRoute){ hit('mine'); SPL.done();
         (kind === 'due' ? '<a class="btn mb primary" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener">✍️ Fill evaluation in Recruit</a>' : '<a class="btn mb mq" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener">📋 Questions & details ↗</a>') +
         '<a class="btn mb mcand" href="' + RC + 'Candidates&id=' + esc(v.candId) + '" target="_blank" rel="noopener">👤 Candidate ↗</a></div></div>'; };
     var h = jobSelect() + '<div class="hero"><h1>' + (first ? 'Hi ' + esc(first) + ' 🎤' : 'My interviews') + '</h1><div class="hint" style="margin-top:4px">' + (va ? 'Viewing <b>' + esc(S.viewAs) + '</b>’s interviews (read only) · ' : (S.viewAs ? 'Could not find ' + esc(S.viewAs) + ' in the team list, so these are yours · ' : '')) + 'Interviews where ' + (va ? 'they are' : 'you are') + ' on the panel · last 30 days and next 3 weeks</div></div>' +
-      '<div class="mi-kpis"><div class="mi-k' + (j.pending.length ? ' warn' : ' ok') + '" data-drill="' + regDrill('mi_due', 'Evaluations to fill', 'opens the interview in Recruit to fill it', j.pending.map(miItem), '#b45309') + '"><b>' + j.pending.length + '</b><span>evaluations to fill</span></div><div class="mi-k" data-drill="' + regDrill('mi_up', 'Coming up', 'next 3 weeks · opens the interview in Recruit', j.upcoming.map(miItem), '#8644f0') + '"><b>' + j.upcoming.length + '</b><span>coming up</span></div><div class="mi-k ok" data-drill="' + regDrill('mi_done', 'Evaluations filed', 'last 30 days · newest first', (j.filed || []).map(miItem), '#15803d') + '"><b>' + j.done + '</b><span>evaluations filed</span></div></div>';
+      '<div class="mi-kpis"><div class="mi-k' + (j.pending.length ? ' warn' : ' ok') + '" data-drill="' + regDrill('mi_due', 'Evaluations to fill', 'opens the interview in Recruit to fill it', j.pending.map(miItem), '#b45309') + '"><b>' + j.pending.length + '</b><span>evaluations to fill</span></div><div class="mi-k" data-drill="' + regDrill('mi_up', 'Coming up', 'next 3 weeks · opens the interview in Recruit', j.upcoming.map(miItem), '#8644f0') + '"><b>' + j.upcoming.length + '</b><span>coming up</span></div><div class="mi-k ok" data-drill="' + regDrill('mi_done', 'Evaluations filed', 'last 30 days · newest first', (j.filed || []).map(miItem), '#15803d') + '"><b>' + (j.filed ? j.filed.length : j.done) + '</b><span>evaluations filed</span></div></div>';
     // 30 Nov (Sumit): the Google connection near the top, so a long list of evaluations doesn't push it out of sight
     if(!va && !S.ta) h += '<section class="card mi-sec" id="gcalbox" style="--c:#1d4ed8"><h3><span class="ci">📅</span>Google account</h3><div id="gcalBody" class="hint">Checking your Google connection…</div></section>';
     if(!va && S.ta) h += '<section class="card mi-sec" id="recbox" style="--c:#1d4ed8"><h3><span class="ci">🎥</span>Google Meet recording</h3><div id="recBody" class="hint">Checking your Google connection…</div></section>';
@@ -1076,7 +1077,7 @@ function fbGivePrefetch(){ if(MYFB.loading || (MYFB.mineAt && Date.now() - MYFB.
     MYFB.mine = (j.rows || []).filter(function(r){ return r.status === 'Pending' && r.end && new Date(r.end).getTime() < now; }).sort(function(a, b){ return String(b.end).localeCompare(String(a.end)); });
     myFbInject(); if(JSON.stringify(MYFB.mine) !== was && S.page === 'work' && !document.querySelector('.myfb-form:not([hidden])')) viewWork(); }).catch(function(){ MYFB.loading = false; }); }
 var MYFB_RECS = ['Strong Hire', 'Move to next round', 'On-Hold', 'Rejected', 'Strong Reject'];
-function myfbStat(r){ return r.status === 'Pending' ? '<span class="chip br rwarn">To fill</span>' : r.status === 'Filed in Recruit' ? '<span class="chip br">Filled in Recruit</span>' : '<span class="chip br rok">Submitted</span>'; }
+function myfbStat(r){ return r.status === 'Pending' ? '<span class="chip br rwarn">To fill</span>' : r.status === 'Filed in Recruit' ? '<span class="chip br">Filled in Recruit</span>' : r.status === 'Note in Recruit' ? '<span class="chip br rwarn">Note, not filed</span>' : r.status === 'Cancelled' ? '<span class="chip">Cancelled</span>' : '<span class="chip br rok">Submitted</span>'; }
 function drawMyFb(){ var body = document.getElementById('myfbBody'), n = document.getElementById('myfbN'); if(!body) return;
   post('myfb', MYFB.as && S.page === 'mine' ? { as: MYFB.as } : {}).then(function(j){ if(!document.getElementById('myfbBody')) return;
     if(!j.ok){ n.textContent = '–'; body.innerHTML = esc(j.error || 'Could not load your feedback.'); return; }
@@ -1091,6 +1092,7 @@ function drawMyFb(){ var body = document.getElementById('myfbBody'), n = documen
   }).catch(function(e){ body.textContent = e.message; });
 }
 /* 30 Nov (Sumit): the whole My feedback row is clickable: your own row opens the form, someone else's (Recruiter filter) opens the interview */
+document.addEventListener('click', function(e){ var row = e.target.closest && e.target.closest('.qrow.fbg-row'); if(!row || e.target.closest('a, button, .myfb-form')) return; var b = row.querySelector('[data-myfb]'); if(b) b.click(); });
 document.addEventListener('click', function(e){ var row = e.target.closest && e.target.closest('.mi-row.myfb'); if(!row || e.target.closest('a, button, .myfb-form')) return;
   var b = row.querySelector('[data-myfb], [data-myfbv]'); if(b) b.click(); });
 /* 30 Nov (Sumit): "this section is feedback": View shows what was filled, read only (the feedback and the Recruit evaluation) */
@@ -1714,10 +1716,11 @@ function viewInterviews(){
   main.querySelectorAll('[data-opencand]').forEach(function(b){ b.onclick = function(e){ e.stopPropagation(); S.focusJob = b.dataset.j; openCandidate(b.dataset.opencand); }; });
 }
 // row colour + chip: upcoming / in progress / done with feedback in / pending / overdue (24 h after the end) / no feedback rows
-function ivDrillItem(v){ var st = ivState(v); return { candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, who: (v.panel || []).concat(v.owner ? [v.owner] : []), detail: esc(String(v.round || '').replace(/ Interview$/, '')) + ' · ' + esc(dayLabel(v.start)) + ' ' + esc(timeOf(v.start)) + ' · <b>' + esc(st.label) + '</b>' + (v.panel && v.panel.length ? ' · ' + esc(v.panel.join(', ')) : '') }; }
+function ivDrillItem(v){ var st = ivState(v); return { ivId: v.id, candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, who: (v.panel || []).concat(v.owner ? [v.owner] : []), detail: esc(String(v.round || '').replace(/ Interview$/, '')) + ' · ' + esc(dayLabel(v.start)) + ' ' + esc(timeOf(v.start)) + ' · <b>' + esc(st.label) + '</b>' + (v.panel && v.panel.length ? ' · ' + esc(v.panel.join(', ')) : '') }; }
 function ivState(v){
   var now = Date.now(), st = new Date(v.start).getTime(), en = new Date(v.end || v.start).getTime();
   if(en >= now) return st <= now ? { k:'live', chip:'ok', label:'In progress' } : { k:'up', chip:'br', label:'Upcoming' };
+  if(v.reviewed) return { k:'ok', chip:'ok', label:'Done · evaluation filed' };
   if(!v.fb || !v.fb.total) return { k:'none', chip:'', label:'Done' };
   if(v.fb.done >= v.fb.total) return { k:'ok', chip:'ok', label:'Done · feedback in' };
   var late = now - en > 86400000;
@@ -1850,7 +1853,8 @@ function candFetch(id){ var c = CAND_PF[id]; if(c && c.at > Date.now() - 60000) 
 document.addEventListener('mouseover', function(e){ var el = e.target.closest && e.target.closest('[data-c],[data-qc],[data-mc]'); if(!el || el._pf) return; var id = el.dataset.c || el.dataset.qc || el.dataset.mc; if(!id || !/^\d+$/.test(id)) return; el._pf = 1;
   var t = setTimeout(function(){ if(S.token && S.ta) candFetch(id); }, 150); el.addEventListener('mouseleave', function(){ clearTimeout(t); el._pf = 0; }, { once: true }); });
 function openCandidate(id, fromRoute){ hit('cand');
-  if(String(id) !== String(S.candId)) candTab = 'over';   // another candidate always opens on Overview (Sumit 26 Nov)
+  if(String(id) !== String(S.candId) || S.wantTab) candTab = S.wantTab || 'over';   // another candidate opens on Overview (Sumit 26 Nov), or on Rounds from a feedback list (30 Nov)
+  S.wantTab = '';
   S.candId = id; if(!fromRoute) writeHash(S.jobId, id); markCurrent();
   dr.hidden = false; document.body.style.overflow = 'hidden';
   var row = (S.rows || []).filter(function(r){ return r.id === id; })[0];
@@ -2440,16 +2444,17 @@ function viewWork(){
   var main = document.getElementById('main'); if(!main || S.page !== 'work') return;
   var D = buildSum(), first = String((S.me && S.me.name) || '').split(' ')[0];
   var nm2 = function(name, job){ return esc(name) + ' <span class="hint" style="font-weight:600">· ' + esc(job) + '</span>'; };
-  var item = function(it){ var p = rowHtml(it, true); return qRow(it.candId, it.jobId, nm2(it.name, it.job), (/^<span class="mt/.test(p.what) ? p.what : '<span class="mt">' + p.what + '</span>') + '<span class="mt age' + (it.age >= (it.k === 'evalmiss' ? 3 : 7) ? ' hot' : '') + '">' + esc(p.age) + '</span>', p.btn); };
+  var item = function(it){ var p = rowHtml(it, true); return (it.k === 'evalmiss' && it.v ? function(x){ return x.replace('<div class="qrow" ', '<div class="qrow" data-qfill="1" data-qiv="' + esc(it.v.id) + '" '); } : function(x){ return x; })(qRow(it.candId, it.jobId, nm2(it.name, it.job), (/^<span class="mt/.test(p.what) ? p.what : '<span class="mt">' + p.what + '</span>') + '<span class="mt age' + (it.age >= (it.k === 'evalmiss' ? 3 : 7) ? ' hot' : '') + '">' + esc(p.age) + '</span>', p.btn)); };
   var by = function(k){ return D.todo.filter(function(t){ return t.k === k; }).map(item); };
   var today = D.today.map(function(v){ var f = D.fbBy[v.id] || [], past = v.e < D.now;
-    return qRow(v.candId, v.jobId, '<b>' + esc(timeOf(v.start)) + '</b> ' + nm2(v.cand, v.job), esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : ' · <span style="color:var(--warn)">no interviewer set</span>'),
+    return '<!--QIV' + v.id + '-->' + qRow(v.candId, v.jobId, '<b>' + esc(timeOf(v.start)) + '</b> ' + nm2(v.cand, v.job), esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : ' · <span style="color:var(--warn)">no interviewer set</span>'),
       (past && f.length ? '<span class="chip ' + (f.every(function(x){ return x.st !== 'Pending'; }) ? 'ok' : 'pend') + '">' + f.filter(function(x){ return x.st !== 'Pending'; }).length + ' of ' + f.length + ' feedback</span>' : '') + (v.url && !past ? '<a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-stop="1">Join ↗</a>' : '') + '<button class="btn sm" data-ivcard="' + esc(v.id) + '" data-stop="1"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Manage</button>'); });
   // 28 Nov: feedback the signed-in person owes as an interviewer (TA run most Blitz rounds and were typing notes instead)
   var giveRows = (MYFB.mine || []).map(function(r){ var d = r.end ? new Date(r.end) : null;
     return '<div class="qrow fbg-row"><div style="min-width:0"><div class="who">' + esc(r.candidate || 'Candidate') + '</div><div class="sub">' + esc(String(r.round || '').replace(/ Interview$/, '')) + (d ? ' · ended ' + esc(dayLabel(r.end)) + ' ' + esc(timeOf(r.end)) : '') + '</div></div><div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button></div></div>'; });
   var myPend = {}; (MYFB.mine || []).forEach(function(r){ if(r.ivId) myPend[r.ivId] = r.rowId; });
   today = D.today.map(function(v, i){ var rid = myPend[v.id]; return rid && v.e < D.now ? today[i].replace('<div class="acts">', '<div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(rid) + '">✍️ Give feedback</button>') : today[i]; });
+  today = today.map(function(x){ return x.replace(/^<!--QIV(\d+)-->(<div class="qrow" )/, '$2data-qiv="$1" '); });
   var cards = [['today','🗓','Interviews today','Who you are meeting and the join links',today,'#8644f0'],
     ['evalmiss','📝','Evaluation missing','Held in the last ' + EVAL_DAYS + ' days, no evaluation in Recruit',by('evalmiss'),'#c8102e'],
     ['passed','✅','Passed, book next round','Evaluation says move on, nothing booked',by('passed'),'#2f7d00'],
@@ -2457,13 +2462,13 @@ function viewWork(){
     ['sched','📅','To schedule','Selected or no-show, nothing booked',by('sched'),'#1d4ed8'],
     ['cold','🧊','Going cold','No change for 10+ days, nothing booked',by('cold'),'#6b6385']];
   // summary chips open the same pop-up as the dashboard (Sumit 26 Nov): who is behind each count, filter + Excel
-  var wItems = { today: D.today.map(function(v){ return { candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, detail: '<b>' + esc(timeOf(v.start)) + '</b> · ' + esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · ' + esc(v.panel.join(', ')) : '') }; }) };
-  ['evalmiss','passed','rejected','sched','cold'].forEach(function(k){ wItems[k] = D.todo.filter(function(t){ return t.k === k; }).map(function(it){ var p = rowHtml(it, true); return { candId: it.candId, jobId: it.jobId, name: it.name, job: it.job, detail: String(p.what).replace(/<span class="mt[^"]*">/g, '<span>').replace(/<\/span><span>/g, '</span> · <span>') + ' · ' + esc(p.age) }; }); });
+  var wItems = { today: D.today.map(function(v){ return { ivId: v.id, candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, detail: '<b>' + esc(timeOf(v.start)) + '</b> · ' + esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · ' + esc(v.panel.join(', ')) : '') }; }) };
+  ['evalmiss','passed','rejected','sched','cold'].forEach(function(k){ wItems[k] = D.todo.filter(function(t){ return t.k === k; }).map(function(it){ var p = rowHtml(it, true); return { ivId: k === 'evalmiss' && it.v ? it.v.id : '', candId: it.candId, jobId: it.jobId, name: it.name, job: it.job, detail: String(p.what).replace(/<span class="mt[^"]*">/g, '<span>').replace(/<\/span><span>/g, '</span> · <span>') + ' · ' + esc(p.age) }; }); });
   var needs = cards.slice(1, 5).reduce(function(a, k){ return a + k[4].length; }, 0);
   main.innerHTML = jobSelect() + '<div class="hero"><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h1>' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s work 🔎' : first ? 'Hi ' + esc(first) + ' 👋' : 'My work') + '</h1><div class="hint" style="margin-top:4px">' +
     (needs ? '<b>' + needs + ' thing' + (needs === 1 ? '' : 's') + '</b> need you' : 'Nothing is waiting on you') + ' across ' + (S.onlyMine ? '' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s' : 'your') + ' ' : 'all ') + D.jobs.length + ' open role' + (D.jobs.length === 1 ? '' : 's') + '. Interviews today: ' + D.today.length + '.</div></div>' +
     '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + sumHint() + '<button class="btn sm" id="wrf">↻ Refresh</button>' + '<button class="btn sm primary" id="wscr">🧾 To screen' + (SQ.data ? ' <b>' + sqN() + '</b>' : '') + '</button><button class="btn sm" id="wdash">📊 Hiring overview</button>' + '</div></div>' +
-    '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + ' · click a name to open the candidate', wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
+    '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + (k[0] === 'today' || k[0] === 'evalmiss' ? ' · click to open the interview' : ' · click a name to open the candidate'), wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn);margin-top:6px">' + esc(S.sumErr) + '</div>' : '') + '</div>' +
     (MYFB.mine && !S.viewAs ? '<section class="card fbgive' + (giveRows.length ? '' : ' done') + '"><h3><span class="ci">✍️</span>Your feedback to give <span class="qn">' + giveRows.length + '</span></h3>' + (giveRows.length ? '<div class="hint" style="margin:-4px 0 8px">Interviews you sat on (Blitz too). Fill it here instead of a note: it goes into Recruit and the evaluation files itself once the panel has answered.</div>' + giveRows.join('') : '<div class="hint">All done 🎉 Nothing waiting for your feedback. Interviews you take show up here once they end.</div>') + '</section>' : '') +
     '<div class="qgrid">' + cards.map(function(k){ return qCard(k[0], k[1], k[2], k[3], k[4], k[5]); }).join('') + '</div>' +
@@ -2502,7 +2507,9 @@ function bindQRows(root){
   root.querySelectorAll('[data-qc]').forEach(function(r){ var go = function(act){ S.visible = all.filter(function(x, i){ return all.indexOf(x) === i; }); S.focusJob = r.dataset.qj; S.nxJob = r.dataset.qj;
       // an action button (Schedule R1, Close as rejected) opens Overview with that step's form ready, whatever tab was last open (26 Nov)
       S.autoStep = act ? { c: r.dataset.qc, kind: act } : null; if(act) candTab = 'over'; openCandidate(r.dataset.qc); };
-    r.onclick = function(e){ if(e.target.closest('[data-stop]')) return; var a = e.target.closest('[data-qgo]'); go(a ? a.dataset.qgo : ''); }; r.onkeydown = function(e){ if(e.key === 'Enter') go(); }; });
+    // 30 Nov (Sumit): rows about an interview (today, evaluation missing) open the interview card; action buttons still go to the candidate
+    var open = function(act){ if(!act && r.dataset.qiv) openIvCard(r.dataset.qiv, { filled: !!r.dataset.qfill }); else go(act); };
+    r.onclick = function(e){ if(e.target.closest('[data-stop]')) return; var a = e.target.closest('[data-qgo]'); open(a ? a.dataset.qgo : ''); }; r.onkeydown = function(e){ if(e.key === 'Enter') open(); }; });
 }
 // Excel download (Sumit 25 Nov: "rather than csv only xl"). SheetJS is loaded only on the first click; numbers stay
 // numbers, columns are sized to the content, header row frozen. If the library can't load, a CSV is saved instead.
@@ -2540,7 +2547,9 @@ function delta(a, b, good, what){ if(b == null) return ''; var d = a - b; if(!d)
 // ---------- charts (25 Nov): same family as the Renewals Sheet / Email Intelligence dashboards ----------
 // ---------- drill-down pop-ups (25 Nov): every chart part, KPI and table cell opens the candidates behind it ----------
 var DRILL = {};
-function regDrill(key, title, sub, items, c){ DRILL[key] = { title: title, sub: sub, items: items, c: c }; return key; }
+/* 30 Nov (Sumit): a drill about feedback / evaluations / interviews opens the candidate on Rounds (what was filled), not Overview */
+function drillTab(title){ return /feedback|evaluation|interview|round|booked|blitz|r1|r2|r3|vibe|panel/i.test(String(title || '')) && !/screen|call|source|vendor|applied|new candidate|passed|book|offer|reject|coming up|today/i.test(String(title || '')) ? 'rounds' : ''; }
+function regDrill(key, title, sub, items, c, tab){ DRILL[key] = { title: title, sub: sub, items: items, c: c, tab: tab != null ? tab : drillTab(title + ' ' + (sub || '')) }; return key; }
 function openDrill(key){
   var d = DRILL[key]; if(!d) return; closeDrill(true);
   var ov = document.createElement('div'); ov.className = 'mdl'; ov.id = 'mdl';
@@ -2552,13 +2561,15 @@ function openDrill(key){
   var nMine = d.items.filter(isMine).length;
   var rowsHtml = function(){ var all = d.items.filter(function(it){ return !q || (it.name + ' ' + it.job + ' ' + it.detail).toLowerCase().indexOf(q) >= 0; });
     var mine = all.filter(isMine), rest = all.filter(function(it){ return !isMine(it); }), list = mine.concat(rest), grp = mine.length && rest.length;
-    return list.length ? list.slice(0, 400).map(function(it, i){ return (grp && i === 0 ? '<div class="mgrp">⭐ Yours <b>' + mine.length + '</b><span>your roles, or you on the panel or as owner</span></div>' : '') + (grp && i === mine.length ? '<div class="mgrp">Everyone else <b>' + rest.length + '</b></div>' : '') + (it.href ? '<a class="mrow" href="' + esc(it.href) + '" target="_blank" rel="noopener" style="animation-delay:' + Math.min(i, 14) * 22 + 'ms">' : (it.openJob ? '<button class="mrow" style="animation-delay:' + Math.min(i, 14) * 22 + 'ms" data-mjob="' + esc(it.jobId) + '">' : '<button class="mrow" style="animation-delay:' + Math.min(i, 14) * 22 + 'ms" data-mc="' + esc(it.candId) + '" data-mj="' + esc(it.jobId) + '">')) + '<span class="mav" style="--c:' + hueOf(it.name) + '">' + esc(initials(it.name)) + '</span><span class="mtx"><b>' + esc(it.name) + '</b><span>' + esc(it.job) + '</span></span><span class="mdt">' + it.detail + '</span><span class="mgo" aria-hidden="true">' + (it.href ? '↗' : '›') + '</span>' + (it.href ? '</a>' : '</button>'); }).join('') + (list.length > 400 ? '<div class="hint" style="padding:8px">Showing the first 400.</div>' : '') : '<div class="empty" style="margin:10px">No candidates here.</div>'; };
+    return list.length ? list.slice(0, 400).map(function(it, i){ return (grp && i === 0 ? '<div class="mgrp">⭐ Yours <b>' + mine.length + '</b><span>your roles, or you on the panel or as owner</span></div>' : '') + (grp && i === mine.length ? '<div class="mgrp">Everyone else <b>' + rest.length + '</b></div>' : '') + (it.href ? '<a class="mrow" href="' + esc(it.href) + '" target="_blank" rel="noopener" style="animation-delay:' + Math.min(i, 14) * 22 + 'ms">' : (it.openJob ? '<button class="mrow" style="animation-delay:' + Math.min(i, 14) * 22 + 'ms" data-mjob="' + esc(it.jobId) + '">' : it.ivId ? '<button class="mrow" style="animation-delay:' + Math.min(i, 14) * 22 + 'ms" data-miv="' + esc(it.ivId) + '">' : '<button class="mrow" style="animation-delay:' + Math.min(i, 14) * 22 + 'ms" data-mc="' + esc(it.candId) + '" data-mj="' + esc(it.jobId) + '">')) + '<span class="mav" style="--c:' + hueOf(it.name) + '">' + esc(initials(it.name)) + '</span><span class="mtx"><b>' + esc(it.name) + '</b><span>' + esc(it.job) + '</span></span><span class="mdt">' + it.detail + '</span><span class="mgo" aria-hidden="true">' + (it.href ? '↗' : '›') + '</span>' + (it.href ? '</a>' : '</button>'); }).join('') + (list.length > 400 ? '<div class="hint" style="padding:8px">Showing the first 400.</div>' : '') : '<div class="empty" style="margin:10px">No candidates here.</div>'; };
   ov.innerHTML = '<div class="mbk"></div><section class="mpn" role="dialog" aria-modal="true" aria-labelledby="mdlT" style="--c:' + (d.c || '#8644f0') + '"><header><div><h3 id="mdlT">' + esc(d.title) + ' <span class="qn">' + d.items.length + '</span>' + (nMine && nMine < d.items.length ? ' <span class="qmine">' + nMine + ' yours</span>' : '') + '</h3>' + (d.sub ? '<p>' + esc(d.sub) + '</p>' : '') + '</div><button class="btn sm" id="mdlX" aria-label="Close">✕</button></header>' +
     '<div class="mtools"><label class="search">' + ICON_SEARCH + '<input id="mdlQ" type="search" placeholder="Filter by name, role or detail" aria-label="Filter"></label>' + (d.items.length ? '<button class="btn sm" id="mdlCsv">⬇ Excel</button>' : '') + '</div><div class="mlist" id="mdlL">' + rowsHtml() + '</div></section>';
   document.body.appendChild(ov); document.body.style.overflow = 'hidden';
   var bind = function(){ var ids = d.items.map(function(it){ return it.candId; });
     ov.querySelectorAll('[data-mjob]').forEach(function(b){ b.onclick = function(){ closeDrill(); openJob(b.dataset.mjob); }; });
-    ov.querySelectorAll('[data-mc]').forEach(function(b){ b.onclick = function(){ closeDrill(); S.visible = ids.filter(function(x, i){ return ids.indexOf(x) === i; }); S.focusJob = b.dataset.mj; S.nxJob = b.dataset.mj; openCandidate(b.dataset.mc); }; }); };
+    // 30 Nov (Sumit): a list of interviews / feedback opens the interview card (with what was filled open for feedback lists)
+    ov.querySelectorAll('[data-miv]').forEach(function(b){ b.onclick = function(){ closeDrill(true); document.body.style.overflow = ''; openIvCard(b.dataset.miv, { filled: /feedback|evaluation|filed|given|overdue|note/i.test(d.title + ' ' + (d.sub || '')) }); }; });
+    ov.querySelectorAll('[data-mc]').forEach(function(b){ b.onclick = function(){ closeDrill(); S.visible = ids.filter(function(x, i){ return ids.indexOf(x) === i; }); S.focusJob = b.dataset.mj; S.nxJob = b.dataset.mj; S.wantTab = d.tab || ''; openCandidate(b.dataset.mc); }; }); };
   bind();
   ov.querySelector('.mbk').onclick = function(){ closeDrill(); }; document.getElementById('mdlX').onclick = function(){ closeDrill(); };
   var qi = document.getElementById('mdlQ'); qi.oninput = function(){ q = this.value.trim().toLowerCase(); document.getElementById('mdlL').innerHTML = rowsHtml(); bind(); }; setTimeout(function(){ qi.focus(); }, 60);
@@ -2639,9 +2650,9 @@ function viewDash(){
   var inP = function(t, liveFrom){ return t > (P ? A0 - 1 : liveFrom) && t <= A1; }, lbl = function(live){ return P ? PL : live; };
   DRILL = {};
   var rl = function(v){ return String(v.round || '').replace(/ Interview$/, ''); };
-  var ivItem = function(v){ return { candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, who: (v.panel || []).concat(v.owner ? [v.owner] : []), detail: esc(rl(v)) + ' · ' + esc(dt(v.start)) + ' · ' + (v.rv ? '<b class="' + (FAIL.test(v.status) ? 'tbad' : PASS.test(v.status) ? 'tok' : '') + '">' + esc(recLbl(v.status || 'evaluated')) + '</b>' : '<span class="tbad">no evaluation</span>') + (v.panel && v.panel.length ? ' · <span class="pn">' + esc(v.panel.join(', ')) + '</span>' : '') }; };
+  var ivItem = function(v){ return { ivId: v.id, candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, who: (v.panel || []).concat(v.owner ? [v.owner] : []), detail: esc(rl(v)) + ' · ' + esc(dt(v.start)) + ' · ' + (v.rv ? '<b class="' + (FAIL.test(v.status) ? 'tbad' : PASS.test(v.status) ? 'tok' : '') + '">' + esc(recLbl(v.status || 'evaluated')) + '</b>' : '<span class="tbad">no evaluation</span>') + (v.panel && v.panel.length ? ' · <span class="pn">' + esc(v.panel.join(', ')) + '</span>' : '') }; };
   var rowItem = function(r){ return { candId: r.id, jobId: r.jobId, name: r.name, job: r.job, detail: esc(recLbl(r.status)) + ' · ' + (r.age ? r.age + 'd since last change' : 'changed today') }; };
-  var setDrill = function(key, title, sub, items, c){ DRILL[key] = { title: title, sub: sub, items: items, c: c }; return key; };
+  var setDrill = function(key, title, sub, items, c){ DRILL[key] = { title: title, sub: sub, items: items, c: c, tab: drillTab(title + ' ' + (sub || '')) }; return key; };
   // week-to-date vs the same stretch of last week (a half-finished week must not be compared with a full one)
   var spanLen = P ? A1 - A0 + 1 : now - w0, cur0 = P ? A0 : w0, prev0 = P ? (P.prev ? A0 - (P.to - P.from + 1) : null) : w1, cmpTxt = P ? 'the period before' : '';
   var inWeek = function(t, s){ return t >= s && t < s + spanLen && t <= now; };
@@ -2714,7 +2725,7 @@ function viewDash(){
     return '<div class="wb' + (isCur(i) ? ' cur' : '') + '" role="row" title="' + esc('Week of ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ': ' + n + ' ' + lbl.toLowerCase() + (isCur(i) ? ' (so far)' : '')) + '"><b>' + n + '</b><span class="tr"><i style="height:' + (n ? Math.max(4, 100 * n / wmax) : 0) + '%"></i></span><small>' + (isCur(i) ? 'This wk' : d.getDate() + ' ' + d.toLocaleDateString('en-IN', { month: 'short' })) + '</small></div>'; }).join('') + '</div>'; };
   var cnt = function(k, f){ return D.todo.filter(function(t){ return t.k === k && (!f || f(t)); }).length; };
   // callouts open a pop-up of who is behind them (Sumit 26 Nov); roles at risk lists the roles and opens the job
-  var todoItem = function(it){ var p = rowHtml(it, true); return { candId: it.candId, jobId: it.jobId, name: it.name, job: it.job, detail: String(p.what).replace(/<span class="mt[^"]*">/g, '<span>').replace(/<\/span><span>/g, '</span> · <span>') + ' · ' + esc(p.age) }; };
+  var todoItem = function(it){ var p = rowHtml(it, true); return { ivId: it.k === 'evalmiss' && it.v ? it.v.id : '', candId: it.candId, jobId: it.jobId, name: it.name, job: it.job, detail: String(p.what).replace(/<span class="mt[^"]*">/g, '<span>').replace(/<\/span><span>/g, '</span> · <span>') + ' · ' + esc(p.age) }; };
   var todoOf = function(k, f){ return D.todo.filter(function(t){ return t.k === k && (!f || f(t)); }).map(todoItem); };
   var callDrill = {
     passed: setDrill('c_passed', 'Passed, next round not booked', 'evaluation says move on, nothing scheduled · click a name to open the candidate', todoOf('passed'), '#c8102e'),
@@ -2754,7 +2765,7 @@ function viewDash(){
   var card = function(title, sub, body, csv){ var cc = CARDC[title] || ['#8644f0','']; return '<section class="dsec" style="--c:' + cc[0] + '"><div class="dsh"><h3><span class="ci">' + cc[1] + '</span>' + esc(title) + '</h3>' + (sub ? '<span class="hint">' + esc(sub) + '</span>' : '') + (csv ? '<button class="btn sm" data-csv="' + csv + '">⬇ Excel</button>' : '') + '</div>' + body + '</section>'; };
   var hRows = health.map(function(h){ return [h.x.title, h.x.recruiters.join(', ') || h.x.manager || '—', h.act, h.late, h.iv14, h.up, h.waiting, h.last == null ? '—' : h.last + 'd', h.open == null ? '—' : h.open + 'd', h.flag]; });
   // TA team and feedback pace: every number opens the people behind it (Sumit 26 Nov)
-  var fbItem = function(f){ var v = ivMap[f.iv] || {}; var h = hrsOf(f); return { candId: v.candId || '', jobId: v.jobId || '', name: v.cand || f.cand || '—', job: v.job || '', detail: esc(String(v.round || f.round || '').replace(/ Interview$/, '')) + ' · ' + esc(f.who || '') + ' · <b class="' + (f.st === 'Pending' ? 'tbad' : f.st === 'Note in Recruit' ? 'twarn' : 'tok') + '">' + esc(f.st === 'Note in Recruit' ? '📝 note, not filed' : (f.st || '')) + '</b>' + (h != null ? ' · ' + esc(h === 0 ? 'during the call' : dur(h) + ' after') : '') }; };
+  var fbItem = function(f){ var v = ivMap[f.iv] || {}; var h = hrsOf(f); return { ivId: f.iv || v.id || '', candId: v.candId || '', jobId: v.jobId || '', name: v.cand || f.cand || '—', job: v.job || '', detail: esc(String(v.round || f.round || '').replace(/ Interview$/, '')) + ' · ' + esc(f.who || '') + ' · <b class="' + (f.st === 'Pending' ? 'tbad' : f.st === 'Note in Recruit' ? 'twarn' : 'tok') + '">' + esc(f.st === 'Note in Recruit' ? '📝 note, not filed' : (f.st || '')) + '</b>' + (h != null ? ' · ' + esc(h === 0 ? 'during the call' : dur(h) + ' after') : '') }; };
   teamRows = teamRows.map(function(r){ var n = r[0], jobsOf = health.filter(function(h){ return h.x.recruiters.indexOf(n) >= 0; }).map(function(h){ return h.x.id; });
     return [n, r[1],
       { v: r[2], d: setDrill('tm_a_' + n, n + ': active candidates', 'on roles where ' + n + ' is a recruiter', D.active.filter(function(x){ return jobsOf.indexOf(x.jobId) >= 0; }).map(rowItem), '#1d4ed8') },
@@ -2952,7 +2963,7 @@ function openIvCard(ivId, opts){
     if(C.changed){ S.ivFresh = true; S.actAt = 0; try{ if(!dr.hidden && S.candId) openCandidate(S.candId, true); else if(S.page === 'iv' || S.page === 'work') render(); }catch(e){} } };
   ov.querySelector('.mbk').onclick = close;
   var esc2 = function(e){ if(e.key === 'Escape' && document.getElementById('ivc')){ e.stopPropagation(); close(); document.removeEventListener('keydown', esc2, true); } }; document.addEventListener('keydown', esc2, true);
-  var C = { form: (opts && opts.form) || '' };
+  var C = { form: (opts && opts.form) || '', filledOpen: !!(opts && opts.filled) };
   var load = function(){ post('ivcard', { ivId: ivId }).then(function(j){ if(!document.getElementById('ivc')) return; if(!j.ok){ ov.querySelector('.ivcb').innerHTML = '<div class="card err">' + esc(j.error || 'Could not open the interview.') + '</div>'; return; } C.d = j; draw(); })
     .catch(function(e){ ov.querySelector('.ivcb').innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; }); };
   var after = function(msg){ toastMsg(msg); confetti(); S.actAt = 0; C.form = ''; C.changed = true; load(); };
@@ -2969,7 +2980,7 @@ function openIvCard(ivId, opts){
   function draw(){
     var d = C.d, iv = d.iv, st = new Date(iv.start), en = new Date(iv.end), mins = Math.round((en - st) / 60000), cancelled = /cancel/i.test(iv.status), past = en < Date.now();
     var ROLE = { panel: ['Panel','#8644f0'], added: ['Added','#0f766e'], candidate: ['Candidate','#c2410c'], peopleops: ['People Ops','#6b6385'] };
-    var h = '<header><div><h3 id="ivcT">🗓 ' + esc(String(iv.name).replace(/ Interview$/, '') + ' · ' + iv.candidate.name) + '</h3><p>' + esc(iv.job.title) + '</p></div><button class="btn sm" id="ivcX" aria-label="Close">✕</button></header>' +
+    var h = '<header><div><h3 id="ivcT">🗓 ' + esc(String(iv.name).replace(/ Interview$/, '') + ' · ' + iv.candidate.name) + '</h3><p>' + esc(iv.job.title) + (iv.candidate.id ? ' · <button type="button" class="ivc-cand" id="ivcCand">👤 Open candidate ›</button>' : '') + '</p></div><button class="btn sm" id="ivcX" aria-label="Close">✕</button></header>' +
       '<div class="ivc-when"><div class="ivc-date"><b>' + esc(st.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) + '</b><span>' + esc(timeOf(iv.start)) + ' → ' + esc(timeOf(iv.end)) + ' · ' + mins + ' min · IST</span>' + (iv.url && !cancelled ? '<a class="ivc-link" href="' + esc(iv.url) + '" target="_blank" rel="noopener">' + esc(String(iv.url).replace(/^https?:\/\//, '')) + '</a>' : '') + '</div>' +
         (cancelled ? '<span class="chip bad">Cancelled' + (iv.cancelReason ? ' · ' + esc(iv.cancelReason) : '') + '</span>' : past ? '<span class="chip">Done</span>' : '<span class="chip br">Upcoming</span>') +
         (iv.url && !cancelled && !past ? '<a class="btn sm joinb" href="' + esc(iv.url) + '" target="_blank" rel="noopener">🎥 Join Meet</a><button class="btn sm" id="ivcCopy" type="button">⧉ Copy link</button>' : '') +
@@ -3022,6 +3033,7 @@ function openIvCard(ivId, opts){
     else h += asH;
     var p = ov.querySelector('.ivcb'); p.innerHTML = h;
     document.getElementById('ivcX').onclick = close;
+    var cb = document.getElementById('ivcCand'); if(cb) cb.onclick = function(){ ov.remove(); document.body.style.overflow = ''; S.wantTab = past ? 'rounds' : ''; openCandidate(iv.candidate.id); };
     var asSel = document.getElementById('ivcAs');
     if(asSel){ post('assesspick', { jobId: iv.job.id, round: iv.round, jobTitle: iv.job.title }).then(function(r){ var sel = document.getElementById('ivcAs'), why = document.getElementById('ivcAsWhy'); if(!sel) return;
         if(!r.ok){ sel.innerHTML = '<option value="">Could not load the list</option>'; if(why) why.textContent = r.error || ''; return; }
@@ -3491,7 +3503,7 @@ function next(){ if(!play) return; if(idx >= LIST.length - 1){ stop(); return; }
 function stop(){ play = false; if(ov) ov.querySelectorAll('.wn-pg').forEach(function(e){ e.remove(); }); }
 function select(i){ play = false; idx = (i + LIST.length) % LIST.length; draw(); var t = document.getElementById('wn-' + LIST[idx].id); if(t) t.focus(); }
 function showMe(){ var f = LIST[idx]; close(true); try{ if(f.go && window.HP && HP.go[f.go]) HP.go[f.go](); }catch(e){}
-  var tries = 0; (function ring(){ var el = f.spot && f.spot(); if(!el){ if(++tries < 20) return setTimeout(ring, 250); return; }
+  var tries = 0; (function ring(){ var el = f.spot && f.spot(); if(!el){ if(++tries < 20) return setTimeout(ring, 250); /* 30 Nov QA: never a silent dead click */ try{ toastMsg('Open a candidate first: it is under ' + (f.where || 'the candidate window')); }catch(e){} return; }
     el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600); })(); }
 function open(auto){
   var st = state(), fresh = unseen(st), firstTime = !st.seen.length; if(auto){ st.lastAuto = Date.now(); save(st); }
