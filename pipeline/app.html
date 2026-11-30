@@ -2959,6 +2959,7 @@ var HELP = [
   ['Manage interview (upcoming)', 'Create the Google Meet invite, add an interviewer, reschedule or cancel. The calendar invite and Cliq cards follow.'],
   ['Manage interview (held)', 'Remind the panel to fill the evaluation, open it in Recruit, or Reschedule (for a no-show or a round that must happen again).']]},
  { h: 'Overview numbers', items: [
+  ['Period', 'The picker at the top of Hiring overview. Live uses this week and the last 30 / 60 days. Pick a month, quarter, the last 90 days or your own dates (up to 6 months, within the last year) to see interviews, evaluations, feedback, funnel, pass-through, team and weekly charts for that time, compared with the period just before. Active candidates, offers, the red tiles, where candidates are and role health are always as of today. Panel feedback is tracked from 16 Nov 2026.'],
   ['Held / Decided / Pass rate', 'Held: interviews that took place (60 days). Decided: those with an evaluation. Pass rate: passed ÷ (passed + rejected). Under 10 decisions is greyed.'],
   ['Screening quality', 'Of the candidates passed at Blitz, how many cleared R1, by role or by person. It shows where the questions or the meaning of a pass need lining up.'],
   ['Role health colours', '🔴 no activity for 14 days or no active candidates · 🟠 no interviews in 14 days and none booked, or under 3 active · 🟢 moving.'],
@@ -3041,7 +3042,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && docum
 // once more after 3 days, never more than twice and never after WN_END. After closing, the ✨ button keeps a red dot for 7 days.
 // Per browser (localStorage hp_whatsnew). To announce something new: change WN_VERSION and the lists below.
 (function(){
-var WN_VERSION = '2026-11-29a', WN_KEY = 'hp_whatsnew', WN_END = Date.parse('2027-01-15T23:59:59+05:30'), DAY = 864e5, AUTO_MS = 6000;
+var WN_VERSION = '2026-11-30a', WN_KEY = 'hp_whatsnew', WN_END = Date.parse('2027-01-15T23:59:59+05:30'), DAY = 864e5, AUTO_MS = 6000;
 var esc = function(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
 var byHead = function(txt){ var h = [].slice.call(document.querySelectorAll('main h2, main h3, #main h2, #main h3, .card h3')).filter(function(x){ return x.textContent.indexOf(txt) >= 0; })[0]; return h ? (h.closest('section, .card') || h) : null; };
 var TA = [
@@ -3072,6 +3073,9 @@ var TA = [
  ,{ id: 'give', ic: '✍️', name: 'Your feedback to give', isNew: true, where: 'My work, top', go: 'work', spot: function(){ return document.querySelector('.fbgive') || document.querySelector('.qjump'); },
    text: 'Interviews you sat on (Blitz too) with your feedback still pending, right on My work. Give feedback opens the form in place: scores, recommendation, comments. No more typing it into a note.',
    bul: ['Today\'s interviews show the same button once they end', 'Recruit gets it and the evaluation files itself when the panel has answered'] }
+ ,{ id: 'period', ic: '📅', name: 'Overview for any month', isNew: true, where: 'Hiring overview → period picker, top right', go: 'dash', spot: function(){ return document.getElementById('perSel'); },
+   text: 'See October, last quarter or your own dates: interviews held, evaluations, funnel, pass-through, team and weekly charts for that time, with the change against the period before.',
+   bul: ['Active candidates, offers and role health stay as of today', 'Up to 6 months at a time, within the last year'] }
  ,{ id: 'call', ic: '📞', name: 'Screening call form', isNew: true, where: 'Screening → 📞 Call on any candidate', go: 'screen', spot: function(){ return document.querySelector('[data-sqc]') || document.getElementById('scl'); },
    text: 'Note the first call in one place: current and expected CTC, notice period, experience, city and work location. It fills the candidate’s fields in Recruit and adds a “Screening call” note, so nobody types it into a note by hand.',
    bul: ['Save & Qualify or Save & Not a fit in the same click', 'CTC shows on the row as 💰 current → expected'] }
