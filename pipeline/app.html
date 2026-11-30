@@ -556,7 +556,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .cf-f input:focus,.sq-why textarea:focus{outline:2px solid var(--brand);outline-offset:0}.cf-ck{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink2)}.cf-f.w .sq-reasons{margin-top:2px}
 .perp select{font:inherit;font-weight:700;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}.perc{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.perc[hidden]{display:none}.perc input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:10px}
 .pnote{margin:6px 0 12px;padding:10px 14px;border-radius:12px;background:var(--brand-ll,#f6f2ff);border:1px solid #e4dafc;font-size:13.5px;color:var(--ink2);line-height:1.5}.pnote.bad{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
-.cfb{padding-inline:8px}.tries.on{display:inline-flex;align-items:center;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fff4e5;color:#9a4b00;font-size:12px;font-weight:700;white-space:nowrap}
+.cfb{padding-inline:10px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}.cfb .cfi{font-size:16px;line-height:1}.tries.on{display:inline-flex;align-items:center;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fff4e5;color:#9a4b00;font-size:12px;font-weight:700;white-space:nowrap}
 .cfmenu{position:absolute;z-index:80;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(43,17,96,.22);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.cfmenu input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
 .cf-two{display:flex;gap:6px}.cf-two input{flex:1;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .recbox{margin-top:8px}.reclinks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}.reclinks .chip{text-decoration:none;cursor:pointer}
@@ -1221,7 +1221,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
 // TA work today); the chip shows tries in the last 30 days for everyone, read from those notes (server: callfail / tries).
 var TRIES = { by: null, at: 0, busy: false };
 var CF_WHY = ['No answer', 'Busy', 'Switched off', 'Asked to call later', 'Wrong number'];
-function cfBtn(candId, job){ return '<button class="btn sm cfb" type="button" data-step="1" data-stop="1" data-cfc="' + esc(candId) + '" data-cfj="' + esc(job || '') + '" title="Couldn’t reach them: log the call attempt">📵</button>'; }
+function cfBtn(candId, job){ return '<button class="btn sm cfb" type="button" data-step="1" data-stop="1" data-cfc="' + esc(candId) + '" data-cfj="' + esc(job || '') + '" title="Couldn’t reach them: log the call attempt"><span class="cfi" aria-hidden="true">📵</span> Not reached</button>'; }
 function triesSpan(candId){ return '<span class="tries" data-tries="' + esc(candId) + '"></span>'; }
 function triesTxt(o){ if(!o || !o.n) return ''; var d = new Date(o.last); return '📵 ' + o.n + (o.n === 1 ? ' try' : ' tries') + ' · last ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' (' + o.why + ')'; }
 function triesFill(){ if(!TRIES.by) return; document.querySelectorAll('.tries[data-tries]').forEach(function(el){ var o = TRIES.by[el.dataset.tries], t = triesTxt(o);
