@@ -1038,7 +1038,9 @@ function bindGSearch(){ var q = document.getElementById('gq'), box = document.ge
     else if(e.key === 'Escape'){ q.value = ''; box.innerHTML = ''; q.blur(); } };
   document.addEventListener('keydown', function(e){ if(e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); q.focus(); } });
 }
-function goMine(fromRoute){ hit('mine'); SPL.done();
+/* 30 Nov QA: a new page opens at the top (the job page kept the overview's scroll and hid its header) */
+function pageTop(){ try{ window.scrollTo(0, 0); var m = document.getElementById('main'); if(m) m.scrollTop = 0; }catch(e){} }
+function goMine(fromRoute){ hit('mine'); SPL.done(); if(S.page !== 'mine') pageTop();
   S.page = 'mine'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=mine'); closeDrawer(true); drawSide();
   var main = document.getElementById('main'); main.innerHTML = jobSelect() + loading('Loading your interviews…'); bindJobSelect();
   (S.viewAs ? teamFetch().catch(function(){}) : Promise.resolve()).then(function(){ MYFB.as = viewAsEmail(); return post('myiv', MYFB.as ? { as: MYFB.as } : {}); }).then(function(j){ if(S.page !== 'mine') return; if(!j.ok){ main.innerHTML = jobSelect() + '<div class="card err">' + esc(j.error || 'Could not load your interviews.') + '</div>'; bindJobSelect(); return; }
@@ -1207,7 +1209,7 @@ function sqBadge(){ var n = sqN(), b = document.querySelector('#scl .sqn'), sc =
 function sqPrefetch(){ if(SQ.data || SQ.loading || !S.token || !(S.ta || S.admin)) return;
   var c = sqRestore(); if(c){ SQ.data = c; SQ.scope = c.scope; SQ.stale = true; sqBadge(); return; }
   SQ.loading = true; post('screenq', {}).then(function(j){ SQ.loading = false; if(j && j.ok && !SQ.data){ SQ.data = j; SQ.scope = j.scope; sqBadge(); sqSave(); } }).catch(function(){ SQ.loading = false; }); }
-function goScreen(fromRoute){ hit('screen'); SPL.done();
+function goScreen(fromRoute){ hit('screen'); SPL.done(); if(S.page !== 'screen') pageTop();
   S.page = 'screen'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=screen'); closeDrawer(true); drawSide();
   var main = document.getElementById('main'); main.innerHTML = jobSelect() + loading('Loading new applicants across open roles…'); bindJobSelect();
   if(!SQ.data){ var c = sqRestore(SQ.scope); if(c){ SQ.data = c; SQ.scope = c.scope; SQ.stale = true; } }
@@ -1680,7 +1682,7 @@ function drawRecBox(){ var el = document.getElementById('recBody'); if(!el) retu
         .catch(function(e){ rct.disabled = false; rct.textContent = l; say(e.message, false); }); };
   }).catch(function(e){ el.textContent = e.message; });
 }
-function goInterviews(fromRoute){ hit('iv'); SPL.done();
+function goInterviews(fromRoute){ hit('iv'); SPL.done(); if(S.page !== 'iv') pageTop();
   S.page = 'iv'; S.jobId = ''; if(fromRoute !== true) writeHash('', ''); closeDrawer(true); drawSide();
   var main = document.getElementById('main');
   if(S.ivs && !S.ivFresh){ viewInterviews(); return; }
@@ -1755,7 +1757,7 @@ function timeOf(iso){ var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTi
 
 // job view
 function openJob(id, fresh, fromRoute, candToOpen){ hit('job'); SPL.done();
-  var changed = id !== S.jobId;
+  var changed = id !== S.jobId; if(changed || S.page !== 'job') pageTop();
   S.page = 'job'; S.jobId = id; S.job = S.jobs.filter(function(x){ return x.id === id; })[0] || { id: id, title: 'Job' };
   if(S.job.group && S.job.group !== S.jstat){ S.jstat = S.job.group; }
   store('hire_job', id); if(!fromRoute) writeHash(id, ''); drawSide();
@@ -2033,7 +2035,7 @@ function journey(j){
   var steps = PATH.map(function(p, i){
     var cls = i < ri ? (p[2] && !seen[p[0]] ? 'skip' : 'done') : i === ri ? (stop || (cur === 'hired' ? 'done' : 'cur')) : '';
     var mark = cls === 'done' ? '✓' : cls === 'stop' ? '✕' : cls === 'hold' ? '❚❚' : String(i + 1);
-    return '<div class="jstep ' + cls + '" title="' + esc(p[1]) + '"><i>' + mark + '</i><b>' + esc(p[1]) + '</b>' + (when[p[0]] ? '<span>' + esc(new Date(when[p[0]]).toLocaleDateString('en-IN', { day:'numeric', month:'short' })) + '</span>' : '') + '</div>';
+    return '<div class="jstep ' + cls + '" title="' + esc(p[1]) + '"><i>' + mark + '</i><b>' + esc(p[1]) + '</b>' + (when[p[0]] && i <= ri ? '<span title="Status first moved to ' + esc(p[1]) + ' on this day">' + esc(new Date(when[p[0]]).toLocaleDateString('en-IN', { day:'numeric', month:'short' })) + '</span>' : '') + '</div>';   /* 30 Nov QA: no date on a step not reached */
   }).join('');
   return '<div class="sec" style="margin-top:0">Journey · ' + esc(jobRow.title) + '</div><div class="journey">' + steps + '</div>' + (stop ? '<div class="box" style="margin:-4px 0 12px;font-size:13px">' + (stop === 'stop' ? '✕ ' : '❚❚ ') + 'Now: <b>' + esc(jobRow.status) + '</b></div>' : '');
 }
@@ -2350,8 +2352,8 @@ var NEXT = { blitz: 'R1', r1: 'R2', r2: 'R3', r3: 'Vibe check', vibe: 'reference
 S.jr = S.jr || {};
 function isHead(){ return !!S.admin; }
 function scopeJobs(){ return (S.jobs || []).filter(function(x){ return x.group === 'open' && (!S.onlyMine || x.mine); }); }
-function goWork(fromRoute){ hit('work'); S.page = 'work'; S.jobId = ''; if(fromRoute !== true) writeHash('', ''); closeDrawer(true); drawSide(); loadSum(false, viewWork); }
-function goDash(fromRoute){ hit('dash'); S.page = 'dash'; S.jobId = ''; if(fromRoute !== true) writeHash('', ''); closeDrawer(true); drawSide(); loadSum(false, viewDash); }
+function goWork(fromRoute){ hit('work'); if(S.page !== 'work') pageTop(); S.page = 'work'; S.jobId = ''; if(fromRoute !== true) writeHash('', ''); closeDrawer(true); drawSide(); loadSum(false, viewWork); }
+function goDash(fromRoute){ hit('dash'); if(S.page !== 'dash') pageTop(); S.page = 'dash'; S.jobId = ''; if(fromRoute !== true) writeHash('', ''); closeDrawer(true); drawSide(); loadSum(false, viewDash); }
 // Fast loading (25 Nov): 1) the last result is kept in this browser (per user, 12 h) and drawn at once; 2) fresh data
 // streams in behind it, 4 roles at a time, redrawing as it arrives; interviews (one call) come first, so today's
 // interviews and missing evaluations show within a second even on a first visit. No blocking loader after the first draw.
@@ -2471,7 +2473,7 @@ function viewWork(){
   var by = function(k){ return D.todo.filter(function(t){ return t.k === k; }).map(item); };
   var today = D.today.map(function(v){ var f = D.fbBy[v.id] || [], past = v.e < D.now;
     return '<!--QIV' + v.id + '-->' + qRow(v.candId, v.jobId, '<b>' + esc(timeOf(v.start)) + '</b> ' + nm2(v.cand, v.job), esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : ' · <span style="color:var(--warn)">no interviewer set</span>'),
-      (past && f.length ? '<span class="chip ' + (f.every(function(x){ return x.st !== 'Pending'; }) ? 'ok' : 'pend') + '">' + f.filter(function(x){ return x.st !== 'Pending'; }).length + ' of ' + f.length + ' feedback</span>' : '') + (v.url && !past ? '<a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-stop="1">Join ↗</a>' : '') + '<button class="btn sm" data-ivcard="' + esc(v.id) + '" data-stop="1"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Manage</button>'); });
+      (past && v.rv ? '<span class="chip ok">✓ evaluation filed</span>' : past && f.length ? '<span class="chip ' + (f.every(function(x){ return x.st !== 'Pending'; }) ? 'ok' : 'pend') + '">' + f.filter(function(x){ return x.st !== 'Pending'; }).length + ' of ' + f.length + ' feedback</span>' : '') + (v.url && !past ? '<a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-stop="1">Join ↗</a>' : '') + '<button class="btn sm" data-ivcard="' + esc(v.id) + '" data-stop="1"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Manage</button>'); });
   // 28 Nov: feedback the signed-in person owes as an interviewer (TA run most Blitz rounds and were typing notes instead)
   var giveRows = (MYFB.mine || []).map(function(r){ var d = r.end ? new Date(r.end) : null;
     return '<div class="qrow fbg-row"><div style="min-width:0"><div class="who">' + esc(r.candidate || 'Candidate') + '</div><div class="sub">' + esc(String(r.round || '').replace(/ Interview$/, '')) + (d ? ' · ended ' + esc(dayLabel(r.end)) + ' ' + esc(timeOf(r.end)) : '') + '</div></div><div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button></div></div>'; });
@@ -2673,7 +2675,7 @@ function viewDash(){
   var inP = function(t, liveFrom){ return t > (P ? A0 - 1 : liveFrom) && t <= A1; }, lbl = function(live){ return P ? PL : live; };
   DRILL = {};
   var rl = function(v){ return String(v.round || '').replace(/ Interview$/, ''); };
-  var ivItem = function(v){ return { ivId: v.id, candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, who: (v.panel || []).concat(v.owner ? [v.owner] : []), detail: esc(rl(v)) + ' · ' + esc(dt(v.start)) + ' · ' + (v.rv ? '<b class="' + (FAIL.test(v.status) ? 'tbad' : PASS.test(v.status) ? 'tok' : '') + '">' + esc(recLbl(v.status || 'evaluated')) + '</b>' : '<span class="tbad">no evaluation</span>') + (v.panel && v.panel.length ? ' · <span class="pn">' + esc(v.panel.join(', ')) + '</span>' : '') }; };
+  var ivItem = function(v){ return { ivId: v.id, candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, who: (v.panel || []).concat(v.owner ? [v.owner] : []), detail: esc(rl(v)) + ' · ' + esc(dt(v.start)) + ' · ' + (v.rv ? '<b class="' + (FAIL.test(v.status) ? 'tbad' : PASS.test(v.status) ? 'tok' : '') + '">' + esc(recLbl(v.status || 'evaluated')) + '</b>' : /cancel/i.test(v.status || '') ? '<span>cancelled</span>' : v.e > Date.now() ? '<span class="tok">upcoming</span>' : '<span class="tbad">no evaluation</span>') + (v.panel && v.panel.length ? ' · <span class="pn">' + esc(v.panel.join(', ')) + '</span>' : '') }; };
   var rowItem = function(r){ return { candId: r.id, jobId: r.jobId, name: r.name, job: r.job, detail: esc(recLbl(r.status)) + ' · ' + (r.age ? r.age + 'd since last change' : 'changed today') }; };
   var setDrill = function(key, title, sub, items, c){ DRILL[key] = { title: title, sub: sub, items: items, c: c, tab: drillTab(title + ' ' + (sub || '')) }; return key; };
   // week-to-date vs the same stretch of last week (a half-finished week must not be compared with a full one)
@@ -3035,7 +3037,7 @@ function openIvCard(ivId, opts){
       // 30 Nov (Sumit): what the panel filled, right on the card (after the if/else above: QA 30 Nov, it once split them) (Recruit evaluation first, then each person's feedback)
       var fbl = (d.feedback || []).filter(function(f){ return f.status !== 'Pending' || !iv.reviewed; });
       if(past && !cancelled && !d.evaluation && !fbl.some(function(f){ return f.status !== 'Pending'; })) h += '<div class="ivc-nofill">📝 Nothing filled yet: no evaluation in Recruit and no panel feedback.</div>';
-      if(past && !cancelled && (d.evaluation || fbl.some(function(f){ return f.status !== 'Pending'; }))) h += '<details class="ivc-filled"' + (C.filledOpen ? ' open' : '') + '><summary>📝 What was filled' + (d.evaluation && d.evaluation.decision ? ' <span class="chip br ' + outTone(d.evaluation.decision) + '">' + esc(recLbl(d.evaluation.decision)) + '</span>' : '') + '<span class="evqt">Show</span></summary>' +
+      if(past && !cancelled && (d.evaluation || fbl.some(function(f){ return f.status !== 'Pending'; }))) h += '<details class="ivc-filled"' + (C.filledOpen ? ' open' : '') + '><summary>📝 What was filled' + (function(){ var dec = (d.evaluation && d.evaluation.decision) || (iv.reviewed && !/schedul|cancel/i.test(iv.status || '') ? iv.status : ''); return dec ? ' <span class="chip br ' + outTone(dec) + '">' + esc(recLbl(dec)) + '</span>' : ''; })() + '<span class="evqt">Show</span></summary>' +
         (d.evaluation ? '<div class="sec">Recruit evaluation</div>' + evalPanel(d.evaluation) : '') +
         fbl.filter(function(f){ return f.status !== 'Filed in Recruit' || f.comments || f.scores; }).map(function(f){ return '<div class="sec" style="margin-top:12px">' + esc(f.who || f.email) + '</div>' + fbPanel(Object.assign({}, f, { rowId: '' })); }).join('') + '</details>';
       if(C.form === 're'){ var dd = new Date(Math.max(st.getTime(), Date.now() + 3600000)); var v = dd.getFullYear() + '-' + ('0' + (dd.getMonth() + 1)).slice(-2) + '-' + ('0' + dd.getDate()).slice(-2) + 'T' + ('0' + dd.getHours()).slice(-2) + ':' + ('0' + dd.getMinutes()).slice(-2);
