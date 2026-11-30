@@ -444,13 +444,18 @@ b.pn,.sub b,.hint b,.dtbl td b{color:var(--ink);font-weight:800}
 .dd[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 .vas .dd,.jsel .dd,.av-set .dd,.nxform .dd,.wprow .dd{width:100%}
 .jsel .dd{padding:10px 12px;border-radius:12px;font-weight:700}
-.dd-pop{position:fixed;z-index:1000;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 36px rgba(43,17,96,.2);padding:6px;display:flex;flex-direction:column;gap:6px;animation:ddIn .12s ease both}
+.dd-pop{position:fixed;z-index:1000;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 6px rgba(43,17,96,.06),0 16px 40px rgba(43,17,96,.16);padding:6px;display:flex;flex-direction:column;gap:6px;animation:ddIn .12s ease both}
 @keyframes ddIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.dd-q{font:inherit;font-size:13.5px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;outline:none;width:100%}.dd-q:focus{border-color:var(--brand)}
+.dd-q{font:inherit;font-size:13px;padding:8px 10px 8px 32px;border:1px solid var(--line);border-radius:9px;outline:none;width:100%;background:#faf8ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23857a99' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 11px 50%}.dd-q:focus{border-color:var(--brand);background-color:#fff;box-shadow:0 0 0 3px rgba(134,68,240,.12)}.dd-q::placeholder{color:var(--muted)}.dd-q::-webkit-search-cancel-button{cursor:pointer}
 .dd-list{overflow:auto;display:grid;gap:1px;overscroll-behavior:contain}
-.dd-o{border:0;background:none;text-align:left;padding:7px 10px 7px 30px;border-radius:8px;cursor:pointer;font:inherit;font-size:13.5px;color:var(--ink);position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-o{border:0;background:none;text-align:left;padding:7px 30px 7px 10px;border-radius:8px;cursor:pointer;font:inherit;font-size:13.5px;line-height:1.35;color:var(--ink);position:relative;display:flex;align-items:center;gap:9px;min-height:34px}
+.dd-t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dd-c{flex:none;font-size:11.5px;font-weight:700;color:var(--muted);background:#f3f0f8;border-radius:999px;padding:1px 7px;font-variant-numeric:tabular-nums}
+.dd-o.dd-any{margin-bottom:5px}.dd-o.dd-any::after{content:'';position:absolute;left:6px;right:6px;bottom:-3px;border-bottom:1px solid var(--line)}
+.srci{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--c,#8644f0);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:-.02em;line-height:1}.srci.e{background:#f3eefc;color:var(--ink);font-size:12px}
+.chip.srcc{display:inline-flex;align-items:center;gap:6px;padding-left:4px}.chip.srcc .srci{width:18px;height:18px;border-radius:5px;font-size:9.5px}.chip.srcc .srci.e{font-size:11px}
+.srcv{display:inline-flex;align-items:center;gap:7px}.dd-l .srci{width:18px;height:18px;font-size:9.5px;margin-right:7px;vertical-align:-4px}
 .dd-o:hover,.dd-o:focus{background:var(--brand-ll);outline:none}.dd-o:disabled{color:var(--muted);cursor:default;background:none}
-.dd-o.on{font-weight:700;color:var(--brand-d)}.dd-o.on::before{content:'✓';position:absolute;left:11px}
+.dd-o.on{font-weight:700;color:var(--brand-d);background:var(--brand-ll)}.dd-o.on::before{content:'✓';position:absolute;right:11px;top:50%;transform:translateY(-50%);font-weight:800}
 .dd-none{padding:10px;color:var(--muted);font-size:13px}
 @media (prefers-reduced-motion:reduce){.dd-pop{animation:none}}
 
@@ -759,6 +764,16 @@ function plain(s){
 function esc(s){ s = plain(s); return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 // 30 Nov (Sumit): links in notes and comments open in a new tab
 function escLink(s){ return esc(s).replace(/https?:\/\/[^\s<"']+/g, function(u){ var t = (u.match(/[.,;:)\]]+$/) || [''])[0]; u = u.slice(0, u.length - t.length); return '<a class="nlink" href="' + u + '" target="_blank" rel="noopener">' + u + '</a>' + t; }); }
+// 30 Nov (Sumit): an icon for each candidate source (job boards get their colour + letter, the rest a symbol)
+function srcIcon(name){ var n = String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, ''), B = [
+    [/^linkedin/, 'in', '#0a66c2'], [/^naukri/, 'N', '#275df5'], [/^indeed/, 'i', '#2164f3'], [/^hirist/, 'h', '#0f9d8a'], [/^adzuna/, 'a', '#e1007a'], [/^jooble/, 'J', '#1d7bd8'],
+    [/^talent/, 't', '#6b2bd9'], [/^google/, 'G', '#4285f4'], [/^himalayas/, 'H', '#4f46e5'], [/^relomote/, 'R', '#0e7490'], [/^instahyre/, 'I', '#1e88e5'], [/^cutshort/, 'C', '#0b1f3a'], [/^iimjobs/, 'ii', '#1a4b8c'], [/^wellfound|^angel/, 'W', '#111111']],
+  E = [[/chatbot/, '💬'], [/career|website|site/, '🌐'], [/portal/, '🚪'], [/referral/, '🤝'], [/vendor|agency|consultant/, '🏢'], [/parser|resume|import/, '📄'], [/addedbyuser|manual/, '👤'],
+    [/advert/, '📢'], [/coldcall|call/, '📞'], [/searchengine/, '🔍'], [/rss/, '📡'], [/email|mail/, '✉️'], [/^none$|^$/, '·']];
+  for(var k = 0; k < B.length; k++) if(B[k][0].test(n)) return '<span class="srci" style="--c:' + B[k][2] + '" aria-hidden="true">' + B[k][1] + '</span>';
+  for(var j = 0; j < E.length; j++) if(E[j][0].test(n)) return '<span class="srci e" aria-hidden="true">' + E[j][1] + '</span>';
+  return '<span class="srci e" aria-hidden="true">◦</span>'; }
+window.srcIcon = srcIcon;
 function initials(n){ var p = String(n || '').trim().split(/\s+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length-1][0] : '')).toUpperCase(); }
 function dt(iso, t){ if(!iso) return ''; var d = new Date(iso); if(isNaN(d)) return String(iso); return d.toLocaleString('en-IN', t ? { day:'numeric', month:'short', year:'numeric', hour:'numeric', minute:'2-digit' } : { day:'numeric', month:'short', year:'numeric' }); }
 // recent = relative ("3h ago", "5d ago"); older than 2 weeks = the date ("12 Jul", or "12 Jul 2025" in another year)
@@ -1131,7 +1146,7 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
     (ro ? 'View only.' : 'Qualify to move them on, or mark Not a fit with a reason. Recruit is updated the same way as Change Status.') + '</div><div class="hint" id="sqLoad" aria-live="polite" style="margin-top:4px">' + progTxt() + '</div></div>';
   h += '<div class="sq-bar"><div class="seg" role="group" aria-label="Whose roles"><button data-sqs="mine" aria-pressed="' + (j.scope === 'mine') + '">My roles</button><button data-sqs="all" aria-pressed="' + (j.scope === 'all') + '">All roles</button></div>' +
     '<select id="sqJob" aria-label="Role"><option value="">All roles (' + j.total + ')</option>' + j.jobs.slice().sort(function(a, b){ return b.n - a.n; }).map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === SQ.job ? ' selected' : '') + '>' + esc(x.title) + ' (' + x.n + ')</option>'; }).join('') + '</select>' +
-    '<select id="sqSrc" aria-label="Source"><option value="">Any source</option>' + Object.keys(srcs).sort().map(function(k){ return '<option' + (k === SQ.src ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
+    '<select id="sqSrc" aria-label="Source" data-icons="src"><option value="">Any source</option>' + Object.keys(srcs).sort(function(a, b){ return a.toLowerCase() < b.toLowerCase() ? -1 : 1; }).map(function(k){ return '<option data-n="' + srcs[k] + '"' + (k === SQ.src ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select>' +
     '<select id="sqAge" aria-label="Applied"><option value="7"' + (SQ.age === '7' ? ' selected' : '') + '>Applied last 7 days</option><option value="30"' + (SQ.age === '30' ? ' selected' : '') + '>Applied last 30 days</option><option value="90"' + (SQ.age === '90' ? ' selected' : '') + '>Last 90 days</option><option value=""' + (!SQ.age ? ' selected' : '') + '>Any time (newest ' + j.rows.length + ')</option></select>' +
     '<select id="sqSort" aria-label="Sort"><option value="new"' + (SQ.sort === 'new' ? ' selected' : '') + '>Newest first</option><option value="old"' + (SQ.sort === 'old' ? ' selected' : '') + '>Oldest first</option><option value="exp"' + (SQ.sort === 'exp' ? ' selected' : '') + '>Most experience</option></select>' +
     '<label class="search sq-q">' + ICON_SEARCH + '<input id="sqQ" type="search" placeholder="Name, title, company, city" value="' + esc(SQ.q) + '"></label>' +
@@ -1145,7 +1160,7 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
       '<label class="sq-ck" data-step="1"><input type="checkbox" data-sqsel="' + esc(key) + '"' + (SQ.sel[key] ? ' checked' : '') + ' aria-label="Select ' + esc(r.Full_Name) + '"></label>' +
       '<span class="mav" style="--c:' + hueOf(r.Full_Name || '?') + '">' + esc(initials(r.Full_Name || '?')) + '</span>' +
       '<div class="sq-main"><button class="sq-name" type="button" data-sqopen="' + esc(key) + '">' + esc(r.Full_Name || 'Candidate') + '</button><div class="sq-meta">' + (meta || '<span class="hint">No details yet</span>') + '</div>' +
-      '<div class="sq-chips"><span class="chip br">' + esc(r.jobTitle) + '</span><span class="chip">' + esc(r.Source || 'No source') + '</span><span class="chip">' + esc(r.Candidate_Status) + '</span>' + ctcChip(r) + triesSpan(r.id) + (r.Unberry_Verdict ? '<span class="chip ' + (/reject|not/i.test(r.Unberry_Verdict) ? 'bad' : 'ok') + '">Unberry: ' + esc(r.Unberry_Verdict) + (sc ? ' ' + esc(sc) : '') + '</span>' : '') + '<span class="hint">' + esc(sqAge(r.Created_Time)) + '</span></div></div>' +
+      '<div class="sq-chips"><span class="chip br">' + esc(r.jobTitle) + '</span><span class="chip srcc">' + srcIcon(r.Source) + esc(r.Source || 'No source') + '</span><span class="chip">' + esc(r.Candidate_Status) + '</span>' + ctcChip(r) + triesSpan(r.id) + (r.Unberry_Verdict ? '<span class="chip ' + (/reject|not/i.test(r.Unberry_Verdict) ? 'bad' : 'ok') + '">Unberry: ' + esc(r.Unberry_Verdict) + (sc ? ' ' + esc(sc) : '') + '</span>' : '') + '<span class="hint">' + esc(sqAge(r.Created_Time)) + '</span></div></div>' +
       '<div class="sq-acts" data-step="1">' + cfBtn(r.id, r.jobTitle) + '<button class="btn sm" type="button" data-sqc="' + esc(key) + '" aria-expanded="' + (SQ.call === key) + '" title="Note the screening call: CTC, expected, notice period…">📞 Call</button><button class="btn sm primary" type="button" data-sqq="' + esc(key) + '">✅ Qualify</button><button class="btn sm" type="button" data-sqn="' + esc(key) + '">✖ Not a fit</button></div>' +
       (SQ.call === key ? callForm(r, key) : '') +
       (SQ.open === key ? '<div class="sq-why" data-step="1"><div class="sq-reasons">' + SQ_REASONS.map(function(x){ return '<button type="button" class="chip" data-sqr="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div><textarea id="sqWhy" rows="2" placeholder="Why not a fit? Saved on the candidate (Rejection Reason) and as a note."></textarea><div class="fbact"><button class="btn sm bad" type="button" data-sqgo="' + esc(key) + '">Mark not a fit</button><button class="btn sm" type="button" data-sqx="1">Cancel</button></div></div>' : '') +
@@ -1862,7 +1877,7 @@ function viewCandidate(){
   if(tab === 'over'){
     h += journey(j) + '<div id="nxs"></div>';
     var F = [['Candidate ID','Candidate_ID'],['Experience','Experience_in_Years','y'],['Notice period','Notice_Period'],['City','City'],['Source','Source'],['Owner','Owner'],['Email','Email'],['Mobile','Mobile'],['Qualification','Highest_Qualification_Held'],['Current salary','Current_Salary'],['Expected salary','Expected_Salary'],['Evaluation','Evaluation_Status'],['Rejection reason','Rejection_Reason'],['Withdrawal reason','Withdrawal_Reason'],['Added','Created_Time','t'],['Last updated','Updated_On','t']];
-    h += '<div class="kv">' + F.filter(function(f){ return c[f[1]] != null && c[f[1]] !== ''; }).map(function(f){ var v = f[2] === 't' ? dt(c[f[1]], true) : f[2] === 'y' ? yrs(c[f[1]]) : String(c[f[1]]); var wide = f[1] === 'Email' || v.length > 26; return '<div' + (wide ? ' class="w2"' : '') + '><small>' + esc(f[0]) + '</small><b' + (wide ? ' title="' + esc(v) + '"' : '') + '>' + esc(v) + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="kv">' + F.filter(function(f){ return c[f[1]] != null && c[f[1]] !== ''; }).map(function(f){ var v = f[2] === 't' ? dt(c[f[1]], true) : f[2] === 'y' ? yrs(c[f[1]]) : String(c[f[1]]); var wide = f[1] === 'Email' || v.length > 26; return '<div' + (wide ? ' class="w2"' : '') + '><small>' + esc(f[0]) + '</small><b' + (wide ? ' title="' + esc(v) + '"' : '') + (f[1] === 'Source' ? ' class="srcv"' : '') + '>' + (f[1] === 'Source' ? srcIcon(v) : '') + esc(v) + '</b></div>'; }).join('') + '</div>';
     var ub = [['Resume','Unberry_Resume_Score','Unberry_Resume_Result'],['Assessment','Unberry_Assessment_Score','Unberry_Assessment_Result'],['AI interview','Unberry_Interview_Score','Unberry_Interview_Result']].filter(function(u){ return c[u[1]] != null || c[u[2]]; });
     if(ub.length || c.Unberry_Verdict) h += '<div class="sec">Unberry</div><div class="kv">' + (c.Unberry_Verdict ? '<div><small>Verdict</small><b>' + esc(c.Unberry_Verdict) + '</b></div>' : '') + ub.map(function(u){ return '<div><small>' + u[0] + '</small><b>' + esc(c[u[1]] != null ? c[u[1]] : '') + (c[u[2]] ? ' · ' + esc(c[u[2]]) : '') + '</b></div>'; }).join('') + '</div>';
     if(c.Skill_Set){ var sk = String(c.Skill_Set).split(/\s*[,;\n|]\s*/).filter(Boolean); h += '<div class="sec">Skills <span class="qn">' + sk.length + '</span></div><div class="skl">' + sk.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div>'; }
@@ -2864,7 +2879,7 @@ window.HP = { hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: f
   function nrm(t){ return String(t || '').toLowerCase().replace(/[^a-z0-9@.]+/g, ''); }
   function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function lab(sel){ var o = sel.options[sel.selectedIndex]; return o ? o.textContent : ''; }
-  function sync(sel){ var b = sel._dd; if(!b) return; var t = lab(sel) || 'Choose…'; var l = b.firstChild; if(l.textContent !== t) l.textContent = t; b.title = t; b.disabled = sel.disabled; }
+  function sync(sel){ var b = sel._dd; if(!b) return; var t = lab(sel) || 'Choose…'; var l = b.firstChild; if(l.getAttribute('data-t') !== t || l.textContent.indexOf(t) < 0){ l.setAttribute('data-t', t); if(sel.getAttribute('data-icons') === 'src' && sel.value && window.srcIcon) l.innerHTML = window.srcIcon(t) + esc(t); else l.textContent = t; } b.title = t; b.disabled = sel.disabled; }
   function nameOf(sel){ if(sel.getAttribute('aria-label')) return sel.getAttribute('aria-label'); var l = sel.closest('label') || (sel.id && document.querySelector('label[for="' + sel.id + '"]')); return l ? (l.firstChild && l.firstChild.nodeType === 3 ? l.firstChild.textContent : l.textContent).trim() : ''; }
   function enhance(sel){
     if(sel._dd || sel.multiple || sel.size > 1 || sel.hasAttribute('data-native')) return;
@@ -2883,7 +2898,7 @@ window.HP = { hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: f
       m.push({ o: o, i: i, r: !k || at === 0 ? 0 : /[\s(·,-]/.test(t.charAt(at - 1)) ? 1 : 2 }); });
     m.sort(function(x, y){ return (x.r - y.r) || (x.i - y.i); });
     m.forEach(function(x){ var o = x.o, i = x.i, t = o.textContent, on = i === cur.selectedIndex;
-      h += '<button type="button" role="option" class="dd-o' + (on ? ' on' : '') + '" data-i="' + i + '" aria-selected="' + on + '" title="' + esc(t) + '"' + (o.disabled ? ' disabled' : '') + '>' + esc(t) + '</button>'; });
+      h += '<button type="button" role="option" class="dd-o' + (on ? ' on' : '') + (o.value === '' && i === 0 && !k ? ' dd-any' : '') + '" data-i="' + i + '" aria-selected="' + on + '" title="' + esc(t) + '"' + (o.disabled ? ' disabled' : '') + '>' + (cur.getAttribute('data-icons') === 'src' && o.value !== '' && window.srcIcon ? window.srcIcon(t) : '') + '<span class="dd-t">' + esc(t) + '</span>' + (o.getAttribute('data-n') ? '<span class="dd-c">' + esc(o.getAttribute('data-n')) + '</span>' : '') + '</button>'; });
     list.innerHTML = h || '<div class="dd-none">No match</div>';
   }
   function place(){
