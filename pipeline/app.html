@@ -113,6 +113,16 @@ a{color:var(--brand-d);font-weight:600;text-decoration:none}a:hover{text-decorat
 .scrim{position:fixed;inset:0;background:rgba(27,21,48,.32);z-index:30}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(700px,100%);background:var(--bg);z-index:31;box-shadow:-10px 0 40px rgba(27,21,48,.2);display:flex;flex-direction:column;animation:slide .18s ease-out}
 @keyframes slide{from{transform:translateX(30px);opacity:.6}to{transform:none;opacity:1}}
+/* 30 Nov (Sumit): on wide screens the candidate opens as a centred window (more room, same as the interview card) */
+@media (min-width:1100px){
+  .drawer{inset:0;margin:auto;width:min(1240px,94vw);height:min(92vh,940px);border-radius:18px;overflow:hidden;border-top:5px solid var(--brand);box-shadow:0 24px 60px rgba(43,17,96,.35);animation:cpop .2s cubic-bezier(.2,.8,.2,1)}
+  .scrim{background:rgba(27,21,48,.45);backdrop-filter:blur(2px)}
+  .ov2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+  .ov2 .ov-l{position:sticky;top:0}
+  .ov2 .ov-r>.kv:first-child{margin-top:0}
+}
+@keyframes cpop{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.drawer{animation:none}}
 .dnav{display:flex;align-items:center;gap:8px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .dnav .sp{flex:1}
 .dh{background:#fff;padding:14px 20px 12px;display:flex;gap:14px;align-items:flex-start}
@@ -1959,7 +1969,8 @@ function viewCandidate(){
   var tabs = [['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['resume','📄 Resume'],['hist','History']];
   h += '<div class="tabs" role="tablist">' + tabs.map(function(t){ return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div class="db">';
   if(tab === 'over'){
-    h += journey(j) + '<div id="nxs"></div>';
+    // 30 Nov (Sumit): wide screens show the candidate centred, Next step left and the details right
+    h += journey(j) + '<div class="ov2"><div class="ov-l"><div id="nxs"></div></div><div class="ov-r">';
     var F = [['Candidate ID','Candidate_ID'],['Experience','Experience_in_Years','y'],['Notice period','Notice_Period'],['City','City'],['Source','Source'],['Owner','Owner'],['Email','Email'],['Mobile','Mobile'],['Qualification','Highest_Qualification_Held'],['Current salary','Current_Salary'],['Expected salary','Expected_Salary'],['Evaluation','Evaluation_Status'],['Rejection reason','Rejection_Reason'],['Withdrawal reason','Withdrawal_Reason'],['Added','Created_Time','t'],['Last updated','Updated_On','t']];
     h += '<div class="kv">' + F.filter(function(f){ return c[f[1]] != null && c[f[1]] !== ''; }).map(function(f){ var v = f[2] === 't' ? dt(c[f[1]], true) : f[2] === 'y' ? yrs(c[f[1]]) : String(c[f[1]]); var wide = f[1] === 'Email' || v.length > 26; return '<div' + (wide ? ' class="w2"' : '') + '><small>' + esc(f[0]) + '</small><b' + (wide ? ' title="' + esc(v) + '"' : '') + (f[1] === 'Source' ? ' class="srcv"' : '') + '>' + (f[1] === 'Source' ? srcIcon(v) : '') + esc(v) + '</b></div>'; }).join('') + '</div>';
     var ub = [['Resume','Unberry_Resume_Score','Unberry_Resume_Result'],['Assessment','Unberry_Assessment_Score','Unberry_Assessment_Result'],['AI interview','Unberry_Interview_Score','Unberry_Interview_Result']].filter(function(u){ return c[u[1]] != null || c[u[2]]; });
@@ -1967,6 +1978,7 @@ function viewCandidate(){
     if(c.Skill_Set){ var sk = String(c.Skill_Set).split(/\s*[,;\n|]\s*/).filter(Boolean); h += '<div class="sec">Skills <span class="qn">' + sk.length + '</span></div><div class="skl">' + sk.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div>'; }
     var notes = [c.Recruiter_Notes, c.Other_notes, c.Additional_Info].filter(Boolean);
     if(notes.length) h += '<div class="sec">Notes</div>' + notes.map(function(n){ return '<div class="box" style="margin-bottom:8px">' + esc(n) + '</div>'; }).join('');
+    h += '</div></div>';
   } else if(tab === 'rounds'){
     if(j.notes && j.notes.feedback) h += '<div class="box hint" style="margin-bottom:10px">' + esc(j.notes.feedback) + '</div>';
     var ivs = j.interviews || [];
