@@ -1972,7 +1972,7 @@ function viewCandidate(){
     // 30 Nov (Sumit): wide screens show the candidate centred, Next step left and the details right
     h += journey(j) + '<div class="ov2"><div class="ov-l"><div id="nxs"></div></div><div class="ov-r">';
     var F = [['Candidate ID','Candidate_ID'],['Experience','Experience_in_Years','y'],['Notice period','Notice_Period'],['City','City'],['Source','Source'],['Owner','Owner'],['Email','Email'],['Mobile','Mobile'],['Qualification','Highest_Qualification_Held'],['Current salary','Current_Salary'],['Expected salary','Expected_Salary'],['Evaluation','Evaluation_Status'],['Rejection reason','Rejection_Reason'],['Withdrawal reason','Withdrawal_Reason'],['Added','Created_Time','t'],['Last updated','Updated_On','t']];
-    h += '<div class="kv">' + F.filter(function(f){ return c[f[1]] != null && c[f[1]] !== ''; }).map(function(f){ var v = f[2] === 't' ? dt(c[f[1]], true) : f[2] === 'y' ? yrs(c[f[1]]) : String(c[f[1]]); var wide = f[1] === 'Email' || v.length > 26; return '<div' + (wide ? ' class="w2"' : '') + '><small>' + esc(f[0]) + '</small><b' + (wide ? ' title="' + esc(v) + '"' : '') + (f[1] === 'Source' ? ' class="srcv"' : '') + '>' + (f[1] === 'Source' ? srcIcon(v) : '') + esc(v) + '</b></div>'; }).join('') + '</div>';
+    h += '<div class="kv">' + F.filter(function(f){ return c[f[1]] != null && c[f[1]] !== ''; }).map(function(f){ var v = f[2] === 't' ? dt(c[f[1]], true) : f[2] === 'y' ? yrs(c[f[1]]) : /_Salary$/.test(f[1]) && +c[f[1]] >= 1000 ? '₹' + Number(c[f[1]]).toLocaleString('en-IN') + ' (' + (+(c[f[1]] / 1e5).toFixed(1)) + ' L)' : String(c[f[1]]); var wide = f[1] === 'Email' || v.length > 26; return '<div' + (wide ? ' class="w2"' : '') + '><small>' + esc(f[0]) + '</small><b' + (wide ? ' title="' + esc(v) + '"' : '') + (f[1] === 'Source' ? ' class="srcv"' : '') + '>' + (f[1] === 'Source' ? srcIcon(v) : '') + esc(v) + '</b></div>'; }).join('') + '</div>';
     var ub = [['Resume','Unberry_Resume_Score','Unberry_Resume_Result'],['Assessment','Unberry_Assessment_Score','Unberry_Assessment_Result'],['AI interview','Unberry_Interview_Score','Unberry_Interview_Result']].filter(function(u){ return c[u[1]] != null || c[u[2]]; });
     if(ub.length || c.Unberry_Verdict) h += '<div class="sec">Unberry</div><div class="kv">' + (c.Unberry_Verdict ? '<div><small>Verdict</small><b>' + esc(c.Unberry_Verdict) + '</b></div>' : '') + ub.map(function(u){ return '<div><small>' + u[0] + '</small><b>' + esc(c[u[1]] != null ? c[u[1]] : '') + (c[u[2]] ? ' · ' + esc(c[u[2]]) : '') + '</b></div>'; }).join('') + '</div>';
     if(c.Skill_Set){ var sk = String(c.Skill_Set).split(/\s*[,;\n|]\s*/).filter(Boolean); h += '<div class="sec">Skills <span class="qn">' + sk.length + '</span></div><div class="skl">' + sk.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div>'; }
@@ -2069,6 +2069,7 @@ function drawNext(form){
   // evaluation gate (same as the blueprint): outcome steps wait for the round's evaluation in Recruit
   Object.keys(f.gates || {}).forEach(function(g){ var x = f.gates[g]; if(x.filed) return;
     var lbl = { blitz:'Blitz', r1:'R1', r2:'R2', r3:'R3', vibe:'Vibe check' }[g] || g;
+    if(x.start && new Date(x.start).getTime() > Date.now()){ h += '<div class="nxgate" style="background:var(--brand-ll);border-color:var(--brand-line);color:var(--ink)">🗓 <span><b>' + esc(lbl) + ' is booked for ' + esc(new Date(x.start).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + '.</b> The outcome opens once it is held and its evaluation is filed.</span>' + (x.ivId ? '<a class="btn sm" href="' + RC + 'Interviews&id=' + esc(x.ivId) + '" target="_blank" rel="noopener">Open interview ↗</a>' : '') + '</div>'; return; }
     h += '<div class="nxgate">⏳ <span><b>' + esc(lbl) + ' evaluation not filed yet</b>' + (x.ivId ? (x.fbTotal ? ' · ' + x.fbDone + ' of ' + x.fbTotal + ' panel feedback in' : ' · no panel feedback tracked') : ' · no ' + esc(lbl) + ' interview found on this job') + '. File it in Recruit before moving the candidate on.</span>' +
       (f.canWrite && x.ivId && x.fbDone ? '<button class="btn sm primary" data-fileeval="' + esc(x.ivId) + '">File evaluation now</button>' : '') +
       (x.ivId ? '<a class="btn sm" href="' + RC + 'Interviews&id=' + esc(x.ivId) + '" target="_blank" rel="noopener">Open interview ↗</a>' : '') + '</div>'; });
@@ -3442,7 +3443,9 @@ function open(auto){
   if(window.HP && HP.hit) HP.hit('whatsnew');
   // unseen items first (newest added last in the lists, so reversed), then the rest
   var all = curList(), newIds = fresh.map(function(f){ return f.id; });
-  LIST = fresh.slice().reverse().concat(all.filter(function(f){ return newIds.indexOf(f.id) < 0; }));
+  var rest = all.filter(function(f){ return newIds.indexOf(f.id) < 0; }), rk = function(f){ var i = WN_FRESH.indexOf(f.id); return i < 0 ? -1 : i; };
+  rest = rest.map(function(f, i){ return { f: f, i: i }; }).sort(function(a, b){ return (rk(b.f) - rk(a.f)) || (a.i - b.i); }).map(function(x){ return x.f; });   // 30 Nov: newest first
+  LIST = fresh.slice().reverse().concat(rest);
   LIST.forEach(function(f){ f._new = newIds.indexOf(f.id) >= 0; });
   markSeen();
   idx = 0; play = !matchMedia('(prefers-reduced-motion: reduce)').matches; ret = document.activeElement;
