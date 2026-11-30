@@ -3101,13 +3101,24 @@ var IV = [
  TA[8]
 ];
 var LIST = TA, idx = 0, play = false, ret = null, ov = null;
-function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY) || 'null'); }catch(e){} if(!st || st.v !== WN_VERSION) st = { v: WN_VERSION, shows: 0, closedAt: 0 }; return st; }
-function save(st){ try{ localStorage.setItem(WN_KEY, JSON.stringify(st)); }catch(e){} }
-function shouldOpen(st, now){ if(now > WN_END || st.shows >= 2) return false; return st.shows === 0 || (st.closedAt > 0 && now - st.closedAt >= 3 * DAY); }
-function dot(){ var d = document.getElementById('wnDot'); if(!d) return; var st = state(), now = Date.now(); d.hidden = !(now <= WN_END && (st.shows === 0 || (st.closedAt > 0 && now - st.closedAt < 7 * DAY))); }
+// 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
+// after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
+// at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period'];   // items added after the old popup: still shown once to people who used it
+function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
+function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
+function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
+  if(!st){ st = { seen: [], lastAuto: 0 }; var old = null; try{ old = JSON.parse(localStorage.getItem(WN_KEY) || 'null'); }catch(e){}
+    if(old && old.shows) TA.concat(IV).forEach(function(f){ if(WN_FRESH.indexOf(f.id) < 0 && st.seen.indexOf(f.id) < 0) st.seen.push(f.id); }); }
+  return st; }
+function save(st){ try{ localStorage.setItem(WN_KEY2, JSON.stringify(st)); }catch(e){} }
+function unseen(st){ return curList().filter(function(f){ return st.seen.indexOf(f.id) < 0; }); }
+function shouldOpen(st, now){ return now <= WN_END && storeOk() && unseen(st).length > 0 && now - (st.lastAuto || 0) >= DAY; }
+function markSeen(){ var st = state(); curList().forEach(function(f){ if(st.seen.indexOf(f.id) < 0) st.seen.push(f.id); }); save(st); }
+function dot(){ var d = document.getElementById('wnDot'); if(!d) return; d.hidden = !(Date.now() <= WN_END && storeOk() && unseen(state()).length > 0); }
 function draw(){
   var ls = ov.querySelector('.wn-ls'); ls.style.setProperty('--wn-ms', AUTO_MS + 'ms');
-  ls.innerHTML = LIST.map(function(f, i){ return '<button type="button" class="wn-it" role="tab" id="wn-' + f.id + '" data-i="' + i + '" aria-selected="' + (i === idx) + '" tabindex="' + (i === idx ? 0 : -1) + '"><span class="wn-ic" aria-hidden="true">' + f.ic + '</span><span>' + esc(f.name) + '</span>' + (f.isNew ? '<span class="wn-new">NEW</span>' : '') + (i === idx && play ? '<span class="wn-pg" aria-hidden="true"><i></i></span>' : '') + '</button>'; }).join('');
+  ls.innerHTML = LIST.map(function(f, i){ return '<button type="button" class="wn-it" role="tab" id="wn-' + f.id + '" data-i="' + i + '" aria-selected="' + (i === idx) + '" tabindex="' + (i === idx ? 0 : -1) + '"><span class="wn-ic" aria-hidden="true">' + f.ic + '</span><span>' + esc(f.name) + '</span>' + (f._new ? '<span class="wn-new">NEW</span>' : '') + (i === idx && play ? '<span class="wn-pg" aria-hidden="true"><i></i></span>' : '') + '</button>'; }).join('');
   ls.querySelectorAll('.wn-it').forEach(function(b){ b.onclick = function(){ select(+b.dataset.i); }; });
   var pg = ls.querySelector('.wn-pg i'); if(pg) pg.onanimationend = next;
   var f = LIST[idx], dt = ov.querySelector('.wn-dt'); dt.setAttribute('aria-labelledby', 'wn-' + f.id);
@@ -3122,13 +3133,17 @@ function showMe(){ var f = LIST[idx]; close(true); try{ if(f.go && window.HP && 
   var tries = 0; (function ring(){ var el = f.spot && f.spot(); if(!el){ if(++tries < 20) return setTimeout(ring, 250); return; }
     el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600); })(); }
 function open(auto){
-  var st = state(); if(auto){ st.shows++; save(st); }
+  var st = state(), fresh = unseen(st), firstTime = !st.seen.length; if(auto){ st.lastAuto = Date.now(); save(st); }
   if(window.HP && HP.hit) HP.hit('whatsnew');
-  LIST = (window.HP && HP.isTa && !HP.isTa()) ? IV : TA;
+  // unseen items first (newest added last in the lists, so reversed), then the rest
+  var all = curList(), newIds = fresh.map(function(f){ return f.id; });
+  LIST = fresh.slice().reverse().concat(all.filter(function(f){ return newIds.indexOf(f.id) < 0; }));
+  LIST.forEach(function(f){ f._new = newIds.indexOf(f.id) >= 0; });
+  markSeen();
   idx = 0; play = !matchMedia('(prefers-reduced-motion: reduce)').matches; ret = document.activeElement;
   ov = document.createElement('div'); ov.className = 'wn-ov'; ov.id = 'wnOv';
   ov.innerHTML = '<div class="wn-md" role="dialog" aria-modal="true" aria-labelledby="wnT"><button type="button" class="wn-x" data-wnx aria-label="Close what\'s new">✕</button>' +
-    '<div class="wn-hd"><div class="wn-bdg" aria-hidden="true">✨</div><div class="wn-t" id="wnT">What’s new in the <em>Hiring Pipeline</em></div><div class="wn-s">' + (auto && st.shows > 1 ? 'Quick reminder of what changed recently.' : (LIST === IV ? 'Your interviews, evaluations and availability in one place.' : 'Booking, reminders, interviews by day, screening quality and more.')) + '</div></div>' +
+    '<div class="wn-hd"><div class="wn-bdg" aria-hidden="true">✨</div><div class="wn-t" id="wnT">What’s new in the <em>Hiring Pipeline</em></div><div class="wn-s">' + (fresh.length && !firstTime ? fresh.length + ' new since you last looked.' : (curList() === IV ? 'Your interviews, evaluations and availability in one place.' : 'Booking, reminders, interviews by day, screening quality and more.')) + '</div></div>' +
     '<div class="wn-bd"><div class="wn-ls" role="tablist" aria-label="New features" aria-orientation="vertical"></div><div class="wn-dt" role="tabpanel" tabindex="0" aria-live="polite"></div></div>' +
     '<div class="wn-ft"><span>Open this any time from <b>✨ What’s new</b> at the top.</span><button type="button" class="btn primary" data-wnx>Got it</button></div></div>';
   document.body.appendChild(ov); document.body.style.overflow = 'hidden'; draw();
@@ -3142,7 +3157,7 @@ function open(auto){
   var t = document.getElementById('wn-' + LIST[0].id); if(t) t.focus();
 }
 function close(noReturn){ if(!ov) return; ov.remove(); ov = null; play = false; document.body.style.overflow = '';
-  var st = state(); if(!st.shows) st.shows = 1; st.closedAt = Date.now(); save(st); dot();
+  markSeen(); dot();
   if(!noReturn){ var b = ret && document.contains(ret) ? ret : document.getElementById('wnBtn'); if(b) b.focus(); } }
 document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#wnBtn')){ e.preventDefault(); open(false); } });
 // open by itself once signed in, when nothing else is open
