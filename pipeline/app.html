@@ -568,6 +568,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .vfp{margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.vfl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:320px;overflow:auto}.vfr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
 .nextbox{margin-top:8px}.pk{display:flex;flex-direction:column;gap:6px}.pk-chips{display:flex;gap:6px;flex-wrap:wrap}.pk-chip{display:inline-flex;align-items:center;gap:4px}.pk-x{all:unset;cursor:pointer;font-size:11px;opacity:.7}.pk-in{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px}.pk-l{font-size:12.5px;font-weight:700;color:var(--ink2)}#shareBox{padding:0 16px}.nextbox textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .evq{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.evqh{padding:8px 12px;font-weight:800;background:#faf8ff;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.evqh::-webkit-details-marker{display:none}.evqh::before{content:'▸';color:var(--ink2);transition:transform .15s}.evq[open]>.evqh::before{transform:rotate(90deg)}.evq[open]>.evqh{border-bottom:1px solid var(--line)}.evqn{font-weight:600;font-size:12.5px;color:var(--ink2)}.evqt{margin-left:auto;font-weight:700;font-size:12.5px;color:var(--brand)}.evq[open] .evqt::after{content:''}.evq[open] .evqt{font-size:0}.evq[open] .evqt::before{content:'Hide answers';font-size:12.5px}.evqr{padding:9px 12px;border-bottom:1px solid var(--line)}.evqr:last-child{border-bottom:0}.evqq{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-weight:700;font-size:13.5px}.evqq .chip{flex:none}.nlink{overflow-wrap:anywhere;word-break:break-word}
+.ivc-as{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 18px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#faf8ff;font-size:13.5px}.ivc-asl{color:var(--ink2);font-weight:700}.ivc-as b{flex:1;min-width:0}
 .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f3f0f8;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}.gd-why{font-weight:500;font-size:12px;color:var(--muted)}
 .av-when{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:4px 0 12px}.av-when label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink2)}.av-when input[type=date]{font:inherit;font-size:13.5px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px}
 .av-grid2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}.av-left{min-width:0}@media (max-width:1000px){.av-grid2{grid-template-columns:1fr}.av-prev{order:-1}}
@@ -2141,7 +2142,9 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
     var who = [].map.call(box.querySelectorAll('[data-blw]:checked'), function(x){ return x.dataset.blw; }), to = document.getElementById('blTo').value.trim();
     if(!who.length){ out.textContent = 'Tick at least one person.'; return; } if(!to){ out.textContent = 'Enter the candidate’s email.'; return; }
     bg.disabled = true; bg.textContent = 'Sending…'; out.textContent = '';
-    post('blink', { candId: S.nx.candId, jobId: S.nx.jobId, step: parts[1], expect: S.nx.status, to: to, emails: who, minutes: (document.getElementById('nxmin') || {}).value || 45, days: document.getElementById('blDays').value, message: document.getElementById('blMsg').value }).then(function(r){
+    var bAs = document.getElementById('nxassess');   // 30 Nov: the assessment chosen in the form goes with the booking link
+    post('blink', { candId: S.nx.candId, jobId: S.nx.jobId, step: parts[1], expect: S.nx.status, to: to, emails: who, minutes: (document.getElementById('nxmin') || {}).value || 45, days: document.getElementById('blDays').value, message: document.getElementById('blMsg').value,
+      assessId: bAs && bAs.dataset.ready ? (bAs.value || 'none') : '', assessName: bAs && bAs.dataset.ready && bAs.value ? ((bAs.options[bAs.selectedIndex] || {}).textContent || '').split(' · ')[0] : '' }).then(function(r){
       bg.disabled = false; bg.textContent = '📩 Send booking link';
       if(!r.ok && r.notimes) blCount();
       if(!r.ok){ out.style.color = 'var(--bad)'; out.textContent = r.code === 'gconnect' ? r.error + ' Open My interviews to connect Google.' : (r.error || 'Could not send'); return; }
@@ -2195,7 +2198,7 @@ function doStep(k){
   var f = S.nx, st = f && f.steps.filter(function(x){ return x.k === k; })[0]; if(!st) return;
   var g = function(id){ var el = document.getElementById(id); return el ? el.value : ''; };
   var body = { candId: f.candId, jobId: f.jobId, step: k, expect: f.status, reason: g('nxreason'), bypass: g('nxbypass'), note: g('nxnote'), start: g('nxwhen'), minutes: g('nxmin'), ivEmail: (SL.extra || [])[0] || '' };
-  var asel = document.getElementById('nxassess'); if(asel && asel.dataset.ready){ body.assessId = asel.value || 'none'; body.assessName = asel.value ? (asel.options[asel.selectedIndex] || {}).textContent || '' : ''; }
+  var asel = document.getElementById('nxassess'); if(asel && asel.dataset.ready){ body.assessId = asel.value || 'none'; body.assessName = asel.value ? ((asel.options[asel.selectedIndex] || {}).textContent || '').split(' · ')[0] : ''; }
   if(st.reason && body.reason.trim().length < 5){ toastMsg('Please give a reason'); return; }
   if(st.gate && !st.gateOk && body.bypass.trim().length < 10){ toastMsg('File the evaluation first. Only if it can’t be had: open “Can’t get the evaluation at all?” and write why.'); return; }
   if(st.kind === 'schedule' && !body.start){ toastMsg('Pick the date and time'); return; }
@@ -2914,8 +2917,26 @@ function openIvCard(ivId, opts){
         '<label>Note (optional)<input id="ivcCNote" type="text" placeholder="Anything the team should know"></label><div class="nxnote">The interview is marked Cancelled in Recruit' + (iv.event ? ', the calendar invite is cancelled for everyone' : '') + ', and pending feedback reminders stop. The candidate\'s status does not change.</div>' +
         '<div style="display:flex;gap:8px"><button class="btn bad" id="ivcGoCx" data-ivact="1">Cancel interview</button><button class="btn" data-ivform="">Keep it</button></div></div>';
     }
+    // 30 Nov (Sumit): the round's Recruit assessment, shown and changeable here
+    if(iv.round || iv.assess){
+      var canAs = S.ta && !cancelled && iv.round && !iv.reviewed;
+      h += '<div class="ivc-as"><span class="ivc-asl">📋 Assessment</span><b>' + (iv.assess ? esc(iv.assess.name) : '<span style="color:var(--warn)">none attached</span>') + '</b>' + (canAs ? '<button class="btn sm" data-ivform="as" data-ivact="1">' + (iv.assess ? 'Change' : 'Attach one') + '</button>' : '') + '</div>';
+      if(C.form === 'as' && canAs) h += '<div class="nxform ivc-form"><b>📋 Assessment for this round</b><label>Assessment<select id="ivcAs"><option value="">Loading the list…</option></select></label><div class="hint" id="ivcAsWhy" style="margin:-4px 0 8px"></div><div class="nxnote">Interviewers see its questions when they give feedback, and it is what the evaluation is filed against in Recruit.</div><div style="display:flex;gap:8px"><button class="btn primary" id="ivcAsGo" data-ivact="1">Save assessment</button><button class="btn" data-ivform="">Back</button></div></div>';
+    }
     var p = ov.querySelector('.ivcb'); p.innerHTML = h;
     document.getElementById('ivcX').onclick = close;
+    var asSel = document.getElementById('ivcAs');
+    if(asSel){ post('assesspick', { jobId: iv.job.id, round: iv.round, jobTitle: iv.job.title }).then(function(r){ var sel = document.getElementById('ivcAs'), why = document.getElementById('ivcAsWhy'); if(!sel) return;
+        if(!r.ok){ sel.innerHTML = '<option value="">Could not load the list</option>'; if(why) why.textContent = r.error || ''; return; }
+        var cur = iv.assess ? iv.assess.id : (r.pick ? r.pick.id : ''), opts = r.options.slice();
+        if(iv.assess && !opts.some(function(o){ return o.id === iv.assess.id; })) opts.unshift({ id: iv.assess.id, name: iv.assess.name, tag: 'attached now' });
+        var opt = function(o){ return '<option value="' + esc(o.id) + '"' + (o.id === cur ? ' selected' : '') + '>' + esc(o.name) + (iv.assess && o.id === iv.assess.id ? ' · attached now' : o.tag ? ' · ' + esc(o.tag) : '') + '</option>'; };
+        sel.innerHTML = ['attached now', 'named for this round', 'used for this round', 'used on this job', ''].map(function(t){ return opts.filter(function(o){ return (o.tag || '') === t; }).map(opt).join(''); }).join('');
+        if(why) why.innerHTML = r.pick ? (r.pick.why === 'name' ? 'Named for this round: <b>' + esc(r.pick.name) + '</b>.' : 'Suggested (last used for this round on this job): <b>' + esc(r.pick.name) + '</b>. To set it for good, name one <span class="mono">' + esc(r.rule) + '</span> in Recruit.') : 'No suggestion. Name one <span class="mono">' + esc(r.rule) + '</span> in Recruit, or pick from the list.'; })
+        .catch(function(e){ toastMsg(e.message); });
+      document.getElementById('ivcAsGo').onclick = function(){ var sel = document.getElementById('ivcAs'), v = sel && sel.value; if(!v){ toastMsg('Pick an assessment from the list'); return; }
+        var nm = (sel.options[sel.selectedIndex] || {}).textContent || ''; nm = nm.split(' · ')[0];
+        act(this, 'assessattach', { assessId: v, assessName: nm }, function(){ C.form = ''; return '📋 Assessment set: ' + nm; }); }; }
     p.querySelectorAll('[data-ivform]').forEach(function(b){ b.onclick = function(){ C.form = C.form === b.dataset.ivform ? '' : b.dataset.ivform; draw(); }; });
     p.querySelectorAll('[data-ivrm]').forEach(function(b){ b.onclick = function(){ askIv('Remove ' + b.dataset.ivrm + '?', 'Their feedback request is cancelled and they are taken off the calendar invite.', 'Remove', 'bad', function(){ act(b, 'ivremove', { email: b.dataset.ivrm }, function(r){ return '👋 Removed · ' + r.cal; }); }); }; });
     var mt = document.getElementById('ivcMeet'); if(mt) mt.onclick = function(){ var goMeet = function(){ act(mt, 'ivmeet', {}, function(r){ return r.rec === 'on' ? '🎥 Meet created, invites sent, recording' + (r.transcript === 'on' ? ' + transcript' : '') + ' on' : '🎥 Meet created and invites sent · recording is not on yet, see the card'; }); }; if(iv.legacyMeet) askIv('Send a new Meet invite?', 'This interview already has a Meet from Recruit\'s Setup Google Meet button. Everyone gets a new invite with a new link, so tell them to use the new one.', 'Send new invite', 'primary', goMeet); else goMeet(); };
@@ -3297,7 +3318,7 @@ var TA = [
    bul: ['Today\'s interviews show the same button once they end', 'Recruit gets it and the evaluation files itself when the panel has answered'] }
  ,{ id: 'assess', ic: '📋', name: 'Assessment on every booked round', isNew: true, where: 'Next step → Schedule R1 / R2 … → Assessment', go: '', spot: function(){ return document.getElementById('nxassess'); },
    text: 'Rounds booked here now get their Recruit assessment, so interviewers see the questions and score each one. It picks the one named for the round, else the one last used for this round on this job; you can pick another in the list.',
-   bul: ['To set it for good, name the assessment “Job title || Round 1 || 2026” (Blitz, Round 2, Round 3, Vibe Check) in Recruit', 'Booking links use the same pick', 'No assessment found? Pick one from the list, or choose No assessment'] }
+   bul: ['To set it for good, name the assessment “Job title || Round 1 || 2026” (Blitz, Round 2, Round 3, Vibe Check) in Recruit', 'Booking links take the one you chose in the form', 'Already booked? The interview card shows it, with Change', 'No assessment found? Pick one from the list, or choose No assessment'] }
  ,{ id: 'avdates', ic: '🗓', name: 'Availability dates and preview', isNew: true, where: 'My interviews → My availability', go: 'mine', spot: function(){ return document.querySelector('.av-when'); },
    text: 'Like Google’s appointment schedule: hours repeat every week, or only between a start and an end date, with a preview of the next 7 days beside them. Outside the dates nobody can be booked.',
    bul: ['Recording, transcript and Gemini notes links now go on the candidate by themselves (weekday runs at 11:00 and 15:00); Save links now is still there', 'Reschedule comes first on the interview card, the new Meet invite on the right', 'Skipping an evaluation now sits behind ⋯ and “Can’t get the evaluation at all?”: file it first'] }
