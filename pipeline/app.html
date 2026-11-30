@@ -1093,6 +1093,11 @@ function drawMyFb(){ var body = document.getElementById('myfbBody'), n = documen
     /* 30 Nov (Sumit): Evaluations to fill: Give feedback here first, "Fill evaluation in Recruit" kept for whoever prefers Recruit */
     // Recruiter filter: the same buttons the person sees, greyed (a form opened here would be filed under your name)
     var roV = !!(MYFB.as && S.page === 'mine'), whoV = roV ? String(S.viewAs || '').split(' ')[0] : '';
+    var hasRow = {}; MYFB.rows.forEach(function(r){ if(r.ivId) hasRow[r.ivId] = 1; });
+    // no feedback row yet (the Recruit sweep makes them at 11:00 / 15:00): Give feedback makes it on the click
+    document.querySelectorAll('.mi-row.due[data-ivrow]').forEach(function(row){ var iv = row.dataset.ivrow; if(hasRow[iv] || row.querySelector('[data-myfb], [data-myfbnew], [disabled]')) return;
+      var rec = row.querySelector('.mrec'); if(rec){ rec.classList.remove('primary', 'mrec'); rec.classList.add('mq'); rec.textContent = 'Fill in Recruit ↗'; }
+      var acts = row.querySelector('.mi-acts'); if(acts) acts.insertAdjacentHTML('afterbegin', roV ? '<button class="btn mb primary" type="button" disabled title="' + esc(whoV) + ' sees this button and fills it in their own My interviews">✍️ Give feedback</button>' : '<button class="btn mb primary" type="button" data-myfbnew="' + esc(iv) + '">✍️ Give feedback</button>'); });
     MYFB.rows.forEach(function(r){ if(r.status !== 'Pending' || !r.ivId) return;
       document.querySelectorAll('.mi-row.due[data-ivrow="' + r.ivId + '"]').forEach(function(row){ if(row.querySelector('[data-myfb]')) return;
         var rec = row.querySelector('.mrec'); if(rec){ rec.classList.remove('primary', 'mrec'); rec.classList.add('mq'); rec.textContent = 'Fill in Recruit ↗'; }
@@ -1110,6 +1115,12 @@ function filledHtml(f, ev){ var h = '';
   if(ev) h += '<div class="sec" style="margin-top:12px">Recruit evaluation</div>' + evalPanel(ev);
   else if(f && f.status === 'Filed in Recruit') h += '<div class="hint" style="margin-top:6px">The evaluation is filed in Recruit; open it there to read it.</div>';
   return h; }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfbnew]'); if(!b) return; e.preventDefault(); if(b.disabled) return;
+  var lbl = b.textContent; b.disabled = true; b.textContent = 'Opening…';
+  post('myfbensure', { ivId: b.dataset.myfbnew }).then(function(j){ b.disabled = false; b.textContent = lbl;
+    if(!j.ok || !j.rowId){ toastMsg(j.error || 'Could not open the feedback form'); return; }
+    b.removeAttribute('data-myfbnew'); b.dataset.myfb = j.rowId; b.click(); })
+    .catch(function(e2){ b.disabled = false; b.textContent = lbl; toastMsg(e2.message); }); });
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfbv]'); if(!b) return; e.preventDefault();
   var id = b.dataset.myfbv, box = document.getElementById('myfbf' + id); if(!box) return;
   if(!box.hidden && box.dataset.mode === 'view'){ box.hidden = true; box.innerHTML = ''; box.dataset.mode = ''; b.textContent = '👁 View feedback'; return; }
@@ -1117,6 +1128,8 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   document.querySelectorAll('[data-myfbv]').forEach(function(x){ x.textContent = '👁 View feedback'; });
   box.hidden = false; box.dataset.mode = 'view'; box.classList.add('myfb-view'); b.textContent = '▴ Hide'; box.innerHTML = loading('Opening the feedback…');
   post('myfbview', { rowId: id }).then(function(j){ if(box.dataset.mode !== 'view') return;
+    // interviewers (no access to the feedback module): their own feedback opens in the form, which shows what they filled
+    if(j.code === 'useform'){ box.hidden = true; box.innerHTML = ''; box.dataset.mode = ''; b.textContent = '👁 View feedback'; var t = document.createElement('button'); t.type = 'button'; t.hidden = true; t.dataset.myfb = id; b.parentNode.appendChild(t); t.click(); t.remove(); return; }
     if(!j.ok){ box.innerHTML = '<div class="hint">' + esc(j.error || 'Could not open this feedback.') + '</div>'; return; }
     var ro = !!(MYFB.as && S.page === 'mine'), iv = j.iv || {};
     box.innerHTML = (iv.cand ? '<div class="mfv-h"><b>' + esc(iv.cand) + '</b><span>' + esc(String(iv.name || '').replace(/ Interview$/, '')) + (iv.job ? ' · ' + esc(iv.job) : '') + (iv.start ? ' · ' + esc(dayLabel(iv.start)) + ' ' + esc(timeOf(iv.start)) : '') + '</span></div>' : '') +
