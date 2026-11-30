@@ -225,7 +225,7 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .wplen{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.wplen span{font-size:12.5px;font-weight:700;color:var(--ink2);margin-right:4px}
 .durp{font:inherit;font-size:12.5px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer}.durp.on{background:var(--brand);border-color:var(--brand);color:#fff}
 @media (max-width:560px){.wprow{grid-template-columns:1fr}}
-.bl{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.bl summary{cursor:pointer;font-weight:700;color:var(--brand)}.bl-b{display:grid;gap:8px;margin-top:8px}.bl-b>label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+.bl{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.bl summary{cursor:pointer;list-style:none;display:flex;align-items:center;flex-wrap:wrap;gap:4px}.bl summary::-webkit-details-marker{display:none}.bl summary::marker{content:''}.bl-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border:1.5px solid var(--brand);border-radius:999px;background:#fff;font-weight:700;color:var(--brand)}.bl summary:hover .bl-btn{background:var(--brand);color:#fff}.bl[open] .bl-btn{background:var(--brand);color:#fff}.bl-b{display:grid;gap:8px;margin-top:8px}.bl-b>label{display:grid;gap:4px;font-size:12.5px;font-weight:600;color:var(--ink2)}
 .bl-b input[type=email],.bl-b textarea,.bl-b input[type=text]{font:inherit;font-size:13.5px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}.bl-b input[readonly]{background:var(--panel)}
 .bl-who{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--ink2)}.bl-who>span{width:100%;font-weight:600}.bl-b .bl-ck{display:flex!important;font-weight:500;gap:6px;align-items:center;color:var(--ink);font-size:13.5px}.bl-ck input{accent-color:var(--brand)}
 .nx-slots{margin:10px 0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fbfaff}.sl-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
@@ -1183,6 +1183,12 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
 function lpa(v){ var x = parseFloat(v); if(isNaN(x) || x <= 0) return ''; return x < 1000 ? String(x) : String(Math.round(x / 10000) / 10); }
 function ctcChip(r){ var c = lpa(r.Current_Salary), e = lpa(r.Expected_Salary); if(!c && !e) return '';
   return '<span class="chip" title="Current CTC → expected (lakhs a year)">💰 ' + (c ? esc(c) + ' L' : '?') + ' → ' + (e ? esc(e) + ' L' : '?') + '</span>'; }
+// "Fill it for them" (30 Nov, Sumit: "TA can fill others' availability also right"): from Panel availability straight to
+// My interviews → availability with that person picked in "Edit for".
+document.addEventListener('click', function(e){ var a = e.target.closest && e.target.closest('[data-avfor]'); if(!a) return; e.preventDefault(); e.stopPropagation();
+  var em = a.dataset.avfor, n = 0; closeDrawer(true); goMine();
+  (function pick(){ var ws = document.getElementById('avWho'); if(ws && [].some.call(ws.options, function(o){ return o.value === em; })){ ws.value = em; ws.dispatchEvent(new Event('change', { bubbles: true })); if(ws.onchange) ws.onchange(); var box = document.getElementById('avbox'); if(box) box.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
+    if(++n < 40) setTimeout(pick, 250); else toastMsg('Pick them in My availability → Edit for'); })(); }, true);
 // 📵 Couldn't reach (30 Nov, Sumit): one click logs a call attempt as a "Call attempt" note in Recruit (status untouched, as
 // TA work today); the chip shows tries in the last 30 days for everyone, read from those notes (server: callfail / tries).
 var TRIES = { by: null, at: 0, busy: false };
@@ -1795,7 +1801,7 @@ function viewCandidate(){
       var fb = (j.feedback || []).filter(function(f){ return f.ivId === String(v.id); });
       var tabs = [];
       if(v.evaluation) tabs.push({ k: 'eval', label: 'Recruit evaluation', c: '#6a2bd6' });
-      fb.forEach(function(f){ tabs.push({ k: f.rowId, label: f.who || 'Interviewer', c: f.status === 'Submitted' ? '#2fb501' : f.status === 'Pending' ? '#f29a1f' : '#8a849c', f: f }); });
+      fb.forEach(function(f){ tabs.push({ k: f.rowId, label: f.who || 'Interviewer', c: f.status === 'Submitted' || f.status === 'Note in Recruit' ? '#2fb501' : f.status === 'Pending' ? '#f29a1f' : '#8a849c', f: f }); });
       var cur = S.rtab[v.id]; if(!tabs.some(function(t){ return t.k === cur; })){ var sub = tabs.filter(function(t){ return t.f && t.f.status === 'Submitted'; })[0]; cur = (tabs[0] && tabs[0].k === 'eval') ? 'eval' : sub ? sub.k : (tabs[0] && tabs[0].k); }
       var past = new Date(v.end || v.start) < Date.now(), cx = /cancel/i.test(v.status || ''), tn = outTone(v.status), rc = cx ? '#a39fb3' : !past ? '#8644f0' : tn === 'rok' ? '#2f7d00' : tn === 'rbad' ? '#c8102e' : tn === 'rwarn' ? '#b45309' : v.evaluation ? '#0f766e' : '#e0a800';
       h += '<div class="round" style="--rc:' + rc + '" data-iv="' + esc(v.id) + '"><div class="rh"><b style="font-size:15.5px">' + esc(v.name || v.round || 'Interview') + '</b>' + (v.status ? '<span class="chip ' + tn + '">' + esc(v.status) + '</span>' : '') + (!past && !cx ? '<span class="chip rup">Upcoming</span>' : past && !v.evaluation && !cx ? '<span class="chip rwarn">Evaluation not filed</span>' : '') + '<span class="hint" style="margin-left:auto">' + esc(dt(v.start, true)) + '</span></div>' +
@@ -1912,7 +1918,7 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
   var h = '<div class="sl-head"><b>🗓 Panel availability</b><span class="hint">next ' + j.days + ' days · click a free slot to fill the time, then pick the length</span></div>';
   if(!j.people.length) h += '<div class="hint">No interviewer on this round yet. Add someone to compare below.</div>';
   j.people.forEach(function(p){
-    h += '<div class="sl-p"><div class="sl-ph"><b>' + esc(p.name) + '</b>' + (p.hasHours ? '' : '<span class="sl-warn">has not set availability yet, ask them to fill My interviews → availability</span>') +
+    h += '<div class="sl-p"><div class="sl-ph"><b>' + esc(p.name) + '</b>' + (p.hasHours ? '' : '<span class="sl-warn">has not set availability yet' + (S.ta && p.email ? ' · <a href="#" data-avfor="' + esc(p.email) + '">Fill it for them</a> (if they shared their free time)' : ', ask them to fill My interviews → availability') + '</span>') +
       '<span class="hint">' + (p.cal === 'ok' ? 'Google Calendar checked (orange = busy there)' : p.cal === 'error' ? 'Google Calendar could not be read' : 'Has not connected Google Calendar yet') + (p.max ? ' · max ' + p.max + '/day' : '') + (p.notice ? ' · ' + p.notice + 'h notice' : '') + (p.note ? ' · “' + esc(p.note) + '”' : '') + '</span></div>';
     var rows = p.days.filter(function(d){ return d.wins.length || d.booked.length || d.off || d.full; });
     if(!rows.length) h += '<div class="hint">' + (p.hasHours ? 'No free slots in this period.' : '') + '</div>';
@@ -1936,11 +1942,11 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
   h += '<div class="sl-check" id="slCheck" role="status"></div>';
   // Phase 3: let the candidate pick (sealed 72-hour link, emailed from the TA's Gmail)
   var cEmail = (S.cj && S.cj.candidate && S.cj.candidate.Email) || '', withHours = j.people.filter(function(p){ return p.hasHours; });
-  h += '<details class="bl"' + (SL.blOpen ? ' open' : '') + '><summary>📩 Or let the candidate pick a time</summary><div class="bl-b">' +
+  h += '<details class="bl"' + (SL.blOpen ? ' open' : '') + '><summary><span class="bl-btn">📩 Or let the candidate pick a time</span><span class="hint"> · sends them a booking link</span></summary><div class="bl-b">' +
     (withHours.length ? '<div class="hint">They get an email from your Gmail with a link to the free times below (no names or calendars shown). The link works once, for 72 hours. Booking creates the interview, sends the Meet invite with auto-recording, and pings you on Cliq.</div>' +
       '<label>Candidate email<input id="blTo" type="email" value="' + esc(cEmail) + '" placeholder="name@example.com"></label>' +
       '<div class="bl-who"><span>Offer times when these people are all free</span>' + withHours.map(function(p, i){ return '<label class="bl-ck"><input type="checkbox" data-blw="' + esc(p.email) + '"' + (i === 0 || SL.extra.indexOf(p.email) < 0 ? ' checked' : '') + '> ' + esc(p.name) + '</label>'; }).join('') + '</div>' +
-      '<div class="av-set"><label>Show the next<select id="blDays"><option value="5">5 days</option><option value="7" selected>7 days</option><option value="10">10 days</option><option value="14">14 days</option></select></label><label>Length<input id="blLen" type="text" readonly value=""></label></div>' +
+      '<div class="av-set"><label>Look ahead (calendar days)<select id="blDays"><option value="5">5 days</option><option value="7" selected>7 days</option><option value="10">10 days</option><option value="14">14 days</option></select></label><label>Length<input id="blLen" type="text" readonly value=""></label></div>' +
       '<label>Message (optional)<textarea id="blMsg" rows="2" placeholder="e.g. This round is with our engineering lead and covers system design."></textarea></label>' +
       '<div class="bl-n" id="blN" role="status"><span class="spin sm" aria-hidden="true"></span> Checking how many times the candidate would see…</div>' +
       '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="button" id="blGo" disabled>📩 Send booking link</button><span class="hint" id="blOut" role="status"></span></div>'
@@ -2116,7 +2122,7 @@ function buildSum(actIn){
     if(cr && (cr.bypass.indexOf('[skip ' + v.id + ']') >= 0 || cr.stage === 'closed' || cr.stage === 'hired' || cr.stage === 'offer' || (RANK[cr.stage] != null && RANK[v.rk] != null && RANK[cr.stage] > RANK[v.rk]))) return;
     if(v.e && !v.rv && now - v.e > EVAL_DAYS * DAY && now - v.e <= ACTIVE_DAYS * DAY && !/cancel/i.test(v.status) && !NOSHOW.test(v.status)){ oldEval++; return; }
     if(!v.e || v.rv || now - v.e < 2 * 3600000 || now - v.e > EVAL_DAYS * DAY || /cancel/i.test(v.status) || NOSHOW.test(v.status)) return;
-    var f = fbBy[v.id] || [], pend = f.filter(function(x){ return x.st === 'Pending'; }), sub = f.filter(function(x){ return x.st !== 'Pending'; });
+    var f = fbBy[v.id] || [], pend = f.filter(function(x){ return x.st === 'Pending'; }), sub = f.filter(function(x){ return x.st !== 'Pending' && x.st !== 'Note in Recruit'; });   // a note isn't something File evaluation can use
     todo.push({ k: 'evalmiss', v: v, pend: pend, sub: sub, age: Math.floor((now - v.e) / DAY), candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job });
   });
   // 2/3. what the newest evaluated interview says vs where the candidate still sits (TA often file the evaluation but don't move the status)
@@ -2380,7 +2386,7 @@ function viewDash(){
   var newIn = function(s){ return D.rows.filter(function(r){ return inWeek(r.created, s); }).length; };
   // feedback pace (30 d): done = Cliq submit, or the interview's Reviewed time for "Filed in Recruit"
   var ivMap = {}; DP.ivs.forEach(function(v){ ivMap[v.id] = v; });
-  var hrsOf = function(f){ var d = f.st === 'Submitted' && f.sub ? tms(f.sub) : f.st === 'Filed in Recruit' && ivMap[f.iv] && ivMap[f.iv].rv ? ivMap[f.iv].rv : 0; return d && f.end ? Math.max(0, (d - tms(f.end)) / 3600000) : null; };
+  var hrsOf = function(f){ var d = (f.st === 'Submitted' || f.st === 'Note in Recruit') && f.sub ? tms(f.sub) : f.st === 'Filed in Recruit' && ivMap[f.iv] && ivMap[f.iv].rv ? ivMap[f.iv].rv : 0; return d && f.end ? Math.max(0, (d - tms(f.end)) / 3600000) : null; };
   var fb30 = DP.fb.filter(function(f){ return inP(tms(f.end), now - 30 * DAY); });
   var hrs = fb30.map(hrsOf).filter(function(h){ return h != null; }), lateOpen = fb30.filter(function(f){ return f.st === 'Pending' && now - tms(f.end) > DAY; }).length;
   var onTime = hrs.length + lateOpen ? Math.round(100 * hrs.filter(function(h){ return h <= 24; }).length / (hrs.length + lateOpen)) : null;
@@ -2887,7 +2893,7 @@ window.HP = { hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: f
   // 28 Nov: a card's grid span fixes its box height, so content that grows inside it (By role ↔ By person, late fonts,
   // rows loading) never resized the box and spilled over the card below. Re-balance the grid when anything inside a card changes.
   new MutationObserver(function(ms){ scan(); ms.forEach(function(m){ var t = m.target.nodeType === 1 ? m.target : m.target.parentNode, c = t && t.closest && t.closest('.qgrid > *, .mas > *, .rowsal > *'); if(c && isGrid(c.parentNode)) queue(c.parentNode); }); })
-    .observe(document.body, { childList: true, subtree: true, characterData: true }); scan();
+    .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'open'] }); scan();   // 30 Nov: + hidden/open, so a By role ↔ By person switch or an opened <details> resizes its card
   var all = function(){ Array.prototype.forEach.call(document.querySelectorAll('.qgrid, .mas, .rowsal'), queue); };
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(all); window.addEventListener('resize', all);
 })();
