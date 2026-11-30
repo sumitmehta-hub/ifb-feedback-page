@@ -556,6 +556,9 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .cf-f input:focus,.sq-why textarea:focus{outline:2px solid var(--brand);outline-offset:0}.cf-ck{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--ink2)}.cf-f.w .sq-reasons{margin-top:2px}
 .perp select{font:inherit;font-weight:700;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink)}.perc{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.perc[hidden]{display:none}.perc input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:10px}
 .pnote{margin:6px 0 12px;padding:10px 14px;border-radius:12px;background:var(--brand-ll,#f6f2ff);border:1px solid #e4dafc;font-size:13.5px;color:var(--ink2);line-height:1.5}.pnote.bad{background:#fff1f2;border-color:#fecdd3;color:#9f1239}
+.cfb{padding-inline:8px}.tries.on{display:inline-flex;align-items:center;margin-left:6px;padding:1px 8px;border-radius:999px;background:#fff4e5;color:#9a4b00;font-size:12px;font-weight:700;white-space:nowrap}
+.cfmenu{position:absolute;z-index:80;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(43,17,96,.22);padding:12px;display:flex;flex-direction:column;gap:8px;font-size:13.5px}.cfmenu input{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px}
+.cf-two{display:flex;gap:6px}.cf-two input{flex:1;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .home-link .sqn{margin-left:6px;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px}
 @media (max-width:640px){.sq-row{grid-template-columns:auto auto minmax(0,1fr)}.sq-acts{grid-column:1/-1;justify-content:flex-end}}
 .us-k{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.us-cat{margin:14px 0 4px;font-size:13px}.us-row{cursor:pointer}.us-row:hover td{background:var(--brand-ll,#f6f2ff)}.us-row.none td{color:var(--ink3,#9a94ab)}.us-up{color:#15803d;font-weight:700;font-size:12px}.us-dn{color:#b42318;font-weight:700;font-size:12px}.us-det td{background:#fbfaff}.us-dl{display:grid;gap:6px}.us-dl div{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}.us-dl span{color:var(--ink2);font-size:12.5px}
@@ -1136,8 +1139,8 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
       '<label class="sq-ck" data-step="1"><input type="checkbox" data-sqsel="' + esc(key) + '"' + (SQ.sel[key] ? ' checked' : '') + ' aria-label="Select ' + esc(r.Full_Name) + '"></label>' +
       '<span class="mav" style="--c:' + hueOf(r.Full_Name || '?') + '">' + esc(initials(r.Full_Name || '?')) + '</span>' +
       '<div class="sq-main"><button class="sq-name" type="button" data-sqopen="' + esc(key) + '">' + esc(r.Full_Name || 'Candidate') + '</button><div class="sq-meta">' + (meta || '<span class="hint">No details yet</span>') + '</div>' +
-      '<div class="sq-chips"><span class="chip br">' + esc(r.jobTitle) + '</span><span class="chip">' + esc(r.Source || 'No source') + '</span><span class="chip">' + esc(r.Candidate_Status) + '</span>' + ctcChip(r) + (r.Unberry_Verdict ? '<span class="chip ' + (/reject|not/i.test(r.Unberry_Verdict) ? 'bad' : 'ok') + '">Unberry: ' + esc(r.Unberry_Verdict) + (sc ? ' ' + esc(sc) : '') + '</span>' : '') + '<span class="hint">' + esc(sqAge(r.Created_Time)) + '</span></div></div>' +
-      '<div class="sq-acts" data-step="1"><button class="btn sm" type="button" data-sqc="' + esc(key) + '" aria-expanded="' + (SQ.call === key) + '" title="Note the screening call: CTC, expected, notice period…">📞 Call</button><button class="btn sm primary" type="button" data-sqq="' + esc(key) + '">✅ Qualify</button><button class="btn sm" type="button" data-sqn="' + esc(key) + '">✖ Not a fit</button></div>' +
+      '<div class="sq-chips"><span class="chip br">' + esc(r.jobTitle) + '</span><span class="chip">' + esc(r.Source || 'No source') + '</span><span class="chip">' + esc(r.Candidate_Status) + '</span>' + ctcChip(r) + triesSpan(r.id) + (r.Unberry_Verdict ? '<span class="chip ' + (/reject|not/i.test(r.Unberry_Verdict) ? 'bad' : 'ok') + '">Unberry: ' + esc(r.Unberry_Verdict) + (sc ? ' ' + esc(sc) : '') + '</span>' : '') + '<span class="hint">' + esc(sqAge(r.Created_Time)) + '</span></div></div>' +
+      '<div class="sq-acts" data-step="1">' + cfBtn(r.id, r.jobTitle) + '<button class="btn sm" type="button" data-sqc="' + esc(key) + '" aria-expanded="' + (SQ.call === key) + '" title="Note the screening call: CTC, expected, notice period…">📞 Call</button><button class="btn sm primary" type="button" data-sqq="' + esc(key) + '">✅ Qualify</button><button class="btn sm" type="button" data-sqn="' + esc(key) + '">✖ Not a fit</button></div>' +
       (SQ.call === key ? callForm(r, key) : '') +
       (SQ.open === key ? '<div class="sq-why" data-step="1"><div class="sq-reasons">' + SQ_REASONS.map(function(x){ return '<button type="button" class="chip" data-sqr="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div><textarea id="sqWhy" rows="2" placeholder="Why not a fit? Saved on the candidate (Rejection Reason) and as a note."></textarea><div class="fbact"><button class="btn sm bad" type="button" data-sqgo="' + esc(key) + '">Mark not a fit</button><button class="btn sm" type="button" data-sqx="1">Cancel</button></div></div>' : '') +
       '</div>'; }).join('') + (rows.length > SQ.shown ? '<button class="btn" id="sqMore" type="button" style="margin:10px auto;display:block">Show ' + Math.min(60, rows.length - SQ.shown) + ' more of ' + (rows.length - SQ.shown) + '</button>' : '')
@@ -1180,6 +1183,32 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
 function lpa(v){ var x = parseFloat(v); if(isNaN(x) || x <= 0) return ''; return x < 1000 ? String(x) : String(Math.round(x / 10000) / 10); }
 function ctcChip(r){ var c = lpa(r.Current_Salary), e = lpa(r.Expected_Salary); if(!c && !e) return '';
   return '<span class="chip" title="Current CTC → expected (lakhs a year)">💰 ' + (c ? esc(c) + ' L' : '?') + ' → ' + (e ? esc(e) + ' L' : '?') + '</span>'; }
+// 📵 Couldn't reach (30 Nov, Sumit): one click logs a call attempt as a "Call attempt" note in Recruit (status untouched, as
+// TA work today); the chip shows tries in the last 30 days for everyone, read from those notes (server: callfail / tries).
+var TRIES = { by: null, at: 0, busy: false };
+var CF_WHY = ['No answer', 'Busy', 'Switched off', 'Asked to call later', 'Wrong number'];
+function cfBtn(candId, job){ return '<button class="btn sm cfb" type="button" data-step="1" data-stop="1" data-cfc="' + esc(candId) + '" data-cfj="' + esc(job || '') + '" title="Couldn’t reach them: log the call attempt">📵</button>'; }
+function triesSpan(candId){ return '<span class="tries" data-tries="' + esc(candId) + '"></span>'; }
+function triesTxt(o){ if(!o || !o.n) return ''; var d = new Date(o.last); return '📵 ' + o.n + (o.n === 1 ? ' try' : ' tries') + ' · last ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ' (' + o.why + ')'; }
+function triesFill(){ if(!TRIES.by) return; document.querySelectorAll('.tries[data-tries]').forEach(function(el){ var o = TRIES.by[el.dataset.tries], t = triesTxt(o);
+  if(el.textContent !== t){ el.textContent = t; el.className = 'tries' + (t ? ' on' : ''); el.title = t ? 'Last tried by ' + (o.who || '—') + ' · ' + new Date(o.last).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : ''; } }); }
+function triesLoad(force){ if(TRIES.busy || !S.token || !(S.ta || S.admin) || (!force && TRIES.at > Date.now() - 120000)) return; TRIES.busy = true;
+  post('tries', { fresh: !!force }).then(function(j){ TRIES.busy = false; TRIES.at = Date.now(); if(j && j.ok){ TRIES.by = j.by || {}; triesFill(); } }).catch(function(){ TRIES.busy = false; TRIES.at = Date.now(); }); }
+setInterval(function(){ if(document.querySelector('.tries[data-tries]')){ triesLoad(false); triesFill(); } }, 1500);
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-cfc]'); var m = document.getElementById('cfMenu');
+  if(!b){ if(m && !(e.target.closest && e.target.closest('#cfMenu'))) m.remove(); return; }
+  e.preventDefault(); e.stopPropagation(); if(m){ var same = m.dataset.for === b.dataset.cfc; m.remove(); if(same) return; }
+  m = document.createElement('div'); m.id = 'cfMenu'; m.className = 'cfmenu'; m.dataset.for = b.dataset.cfc; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Log a call attempt');
+  m.innerHTML = '<b>Couldn’t reach them</b><div class="sq-reasons">' + CF_WHY.map(function(w){ return '<button type="button" class="chip" data-cfw="' + w + '">' + w + '</button>'; }).join('') + '</div><input id="cfNote" autocomplete="off" placeholder="Optional: e.g. call after 6 pm"><span class="hint">Saved as a “Call attempt” note in Recruit. Status stays as it is.</span>';
+  document.body.appendChild(m); var r = b.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 16);
+  m.style.width = w + 'px'; m.style.left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + 'px'; m.style.top = (r.bottom + 6 + window.scrollY) + 'px';
+  m.querySelectorAll('[data-cfw]').forEach(function(c){ c.onclick = function(ev){ ev.stopPropagation(); var why = c.dataset.cfw, note = (document.getElementById('cfNote').value || '').trim();
+    m.querySelectorAll('button').forEach(function(x){ x.disabled = true; }); c.textContent = 'Saving…';
+    post('callfail', { candId: b.dataset.cfc, jobTitle: b.dataset.cfj, why: why, note: note }).then(function(j){ if(!j.ok) throw new Error(j.error || 'Could not save');
+      m.remove(); TRIES.by = TRIES.by || {}; var o = TRIES.by[b.dataset.cfc] = TRIES.by[b.dataset.cfc] || { n: 0 }; o.n++; o.last = j.at; o.why = why; o.who = j.by; triesFill();
+      toastMsg('📵 ' + why + ' logged'); })
+      .catch(function(er){ m.querySelectorAll('button').forEach(function(x){ x.disabled = false; }); c.textContent = why; toastMsg(er.message); }); }; });
+  var ni = document.getElementById('cfNote'); if(ni) ni.focus(); }, true);
 function callForm(r, key){ var v = function(x){ return esc(x == null ? '' : x); }, fld = function(lbl, html, wide){ return '<label class="cf-f' + (wide ? ' w' : '') + '"><small>' + lbl + '</small>' + html + '</label>'; };
   var NP = ['Immediate', '15 days', '30 days', '60 days', '90 days', 'Serving notice'];
   return '<div class="sq-why sq-call" data-step="1"><div class="cf-h"><b>📞 Screening call</b>' + (r.Mobile ? '<a class="chip" href="tel:' + v(String(r.Mobile).replace(/[^\d+]/g, '')) + '">' + v(r.Mobile) + '</a>' : '') + '<span class="hint">Saved on ' + v(r.Full_Name || 'the candidate') + ' in Recruit, with a “Screening call” note.</span></div>' +
@@ -1192,11 +1221,15 @@ function callForm(r, key){ var v = function(x){ return esc(x == null ? '' : x); 
       fld('Designation', '<input id="cfDes" autocomplete="off" value="' + v(r.Current_Designation) + '">') +
       fld('Lives in', '<input id="cfCity" autocomplete="off" value="' + v(r.City) + '">') +
       fld('Work location / relocation', '<input id="cfRel" autocomplete="off" placeholder="e.g. Gurugram office, open to relocate" value="' + v(r.Base_City_Preference) + '">') +
+      fld('Fixed / variable (lakhs)', '<span class="cf-two"><input id="cfFix" inputmode="decimal" autocomplete="off" placeholder="Fixed e.g. 8.5"><input id="cfVar" inputmode="decimal" autocomplete="off" placeholder="Variable e.g. 1"></span>') +
+      fld('Offers in hand', '<input id="cfOff" autocomplete="off" placeholder="e.g. 13.5 LPA, Bengaluru · or none">') +
+      fld('Why they are moving', '<input id="cfWhy" autocomplete="off" placeholder="e.g. growth, relocation, layoff">') +
+      fld('LinkedIn', '<input id="cfLi" autocomplete="off" placeholder="https://www.linkedin.com/in/…" value="' + v(r.LinkedIn) + '">') +
     '</div><textarea id="cfNotes" rows="3" placeholder="Anything else: why they are looking, communication, questions they asked, red flags"></textarea>' +
     '<div class="fbact"><button class="btn sm" type="button" data-cfsave="' + esc(key) + '" data-then="">Save</button><button class="btn sm primary" type="button" data-cfsave="' + esc(key) + '" data-then="q">Save &amp; Qualify</button><button class="btn sm bad" type="button" data-cfsave="' + esc(key) + '" data-then="n">Save &amp; Not a fit</button><button class="btn sm" type="button" data-cfx="1">Cancel</button></div></div>'; }
 function callSave(r, btn, then){ var g = function(id){ var e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : ''; };
-  var body = { candId: r.id, jobTitle: r.jobTitle, cur: g('cfCur'), exp: g('cfExp'), open: g('cfOpen'), np: g('cfNp'), yrs: g('cfYrs'), emp: g('cfEmp'), desig: g('cfDes'), city: g('cfCity'), reloc: g('cfRel'), notes: g('cfNotes') };
-  var bad = ['cur', 'exp', 'yrs'].filter(function(k){ return body[k] && isNaN(parseFloat(String(body[k]).replace(/,/g, ''))); });
+  var body = { candId: r.id, jobTitle: r.jobTitle, cur: g('cfCur'), exp: g('cfExp'), open: g('cfOpen'), np: g('cfNp'), yrs: g('cfYrs'), emp: g('cfEmp'), desig: g('cfDes'), city: g('cfCity'), reloc: g('cfRel'), notes: g('cfNotes'), fixed: g('cfFix'), variable: g('cfVar'), offers: g('cfOff'), reason: g('cfWhy'), linkedin: g('cfLi') };
+  var bad = ['cur', 'exp', 'yrs', 'fixed', 'variable'].filter(function(k){ return body[k] && isNaN(parseFloat(String(body[k]).replace(/,/g, ''))); });
   if(bad.length){ toastMsg('Use numbers for CTC and experience, e.g. 6.5'); return; }
   var all = btn.parentNode.querySelectorAll('button'); all.forEach(function(x){ x.disabled = true; }); var old = btn.textContent; btn.textContent = 'Saving…';
   post('callsave', body).then(function(j){
@@ -2117,10 +2150,10 @@ function rowHtml(it, parts){
         : it.pend.map(function(f){ return '<button class="btn sm" data-qremind="' + esc(f.id) + '" data-stop="1" title="Remind ' + esc(f.who) + ' on Cliq">🔔 ' + esc(String(f.who).split(' ')[0]) + '</button>'; }).join('')) +
       (it.sub.length ? '<button class="btn sm primary" data-qfile="' + esc(v.id) + '" data-stop="1">File evaluation</button>' : !it.pend.length ? '<button class="btn sm" data-remeval="' + esc(v.id) + '" data-stop="1" title="Send the panel a Cliq reminder to fill the evaluation">🔔 Remind</button><a class="btn sm" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener" data-stop="1" title="Open the interview in Recruit">Recruit ↗</a>' : '') +
       '<button class="btn sm ghostb" data-qskip="' + esc(v.id) + '" data-stop="1" title="Skip this evaluation (a reason is required)">⏭ Skip</button>'; }
-  if(it.k === 'passed'){ what = rl + ': <b class="tok">' + esc(v.status) + '</b> · nothing booked · still at ' + esc(it.r.status); btn = '<span class="btn sm primary" data-qgo="schedule" role="button">Schedule ' + esc(it.next) + ' →</span>'; }
+  if(it.k === 'passed'){ what = rl + ': <b class="tok">' + esc(v.status) + '</b> · nothing booked · still at ' + esc(it.r.status) + triesSpan(it.candId); btn = cfBtn(it.candId, it.job) + '<span class="btn sm primary" data-qgo="schedule" role="button">Schedule ' + esc(it.next) + ' →</span>'; }
   if(it.k === 'rejected'){ what = rl + ': <b class="tbad">' + esc(v.status) + '</b> · status still ' + esc(it.r.status); btn = '<span class="btn sm bad" data-qgo="reject" role="button">Close as rejected →</span>'; }
-  if(it.k === 'sched'){ what = esc(it.r.status) + ' · nothing booked'; btn = '<span class="btn sm primary" data-qgo="schedule" role="button">Schedule ' + esc(it.next) + '</span>'; }
-  if(it.k === 'cold'){ what = esc(it.r.status) + ' · no change and nothing booked'; btn = '<span class="btn sm">Open</span>'; }
+  if(it.k === 'sched'){ what = esc(it.r.status) + ' · nothing booked' + triesSpan(it.candId); btn = cfBtn(it.candId, it.job) + '<span class="btn sm primary" data-qgo="schedule" role="button">Schedule ' + esc(it.next) + '</span>'; }
+  if(it.k === 'cold'){ what = esc(it.r.status) + ' · no change and nothing booked' + triesSpan(it.candId); btn = cfBtn(it.candId, it.job) + '<span class="btn sm">Open</span>'; }
   if(parts) return { what: what, btn: btn, age: it.k === 'evalmiss' ? (it.age ? it.age + 'd since interview' : 'today') : it.k === 'passed' || it.k === 'rejected' ? (it.age ? it.age + 'd since evaluation' : 'today') : (it.age ? it.age + 'd in this status' : 'moved today') };
   var ageTxt = it.k === 'evalmiss' ? (it.age ? it.age + 'd since interview' : 'today') : it.k === 'passed' || it.k === 'rejected' ? (it.age ? it.age + 'd since evaluation' : 'today') : (it.age ? it.age + 'd in this status' : 'moved today');
   return '<div class="trow" tabindex="0" data-qc="' + esc(it.candId) + '" data-qj="' + esc(it.jobId) + '" style="--c:' + K[2] + '"><span class="tk">' + K[0] + ' ' + esc(K[1]) + '</span>' +
@@ -2935,6 +2968,7 @@ var HELP = [
  { h: 'Screening', items: [
   ['Screening', 'New applicants still waiting for a first look (New, Associated, Waiting for evaluation…) on open roles. Left bar → Screening, or My work → To screen.'],
   ['Qualify / Not a fit', 'Qualify moves them to Qualified on that role. Not a fit sets Unqualified and needs a reason, saved as the Rejection Reason and a note. Tick several to do them at once.'],
+  ['📵 Couldn’t reach', 'On Screening and My work rows. Pick No answer, Busy, Switched off, Asked to call later or Wrong number (plus an optional line). It adds a “Call attempt” note in Recruit and the row shows how many tries in the last 30 days and the last one. The status does not change.'],
   ['📞 Call', 'Notes the first call: current and expected CTC (in lakhs), notice period, experience, company, city and work location, plus anything else. Saved on the candidate in Recruit and as a “Screening call” note. Save & Qualify or Save & Not a fit does the next step too. 💰 6.5 L → 9 L on a row is current → expected CTC.']]},
  { h: 'My work lists', items: [
   ['Your feedback to give', 'Interviews you were on (Blitz included) where your feedback is still pending. Give feedback opens the form right there; it goes into Recruit like the Cliq card.'],
@@ -3073,6 +3107,9 @@ var TA = [
  ,{ id: 'give', ic: '✍️', name: 'Your feedback to give', isNew: true, where: 'My work, top', go: 'work', spot: function(){ return document.querySelector('.fbgive') || document.querySelector('.qjump'); },
    text: 'Interviews you sat on (Blitz too) with your feedback still pending, right on My work. Give feedback opens the form in place: scores, recommendation, comments. No more typing it into a note.',
    bul: ['Today\'s interviews show the same button once they end', 'Recruit gets it and the evaluation files itself when the panel has answered'] }
+ ,{ id: 'tries', ic: '📵', name: 'Log calls that didn’t connect', isNew: true, where: 'Screening and My work → 📵 on a candidate', go: 'screen', spot: function(){ return document.querySelector('[data-cfc]'); },
+   text: 'No answer, busy, switched off: one click logs the call attempt as a note in Recruit, and the row shows “📵 2 tries · last 29 Nov” for the whole team. No more “nr” notes by hand.',
+   bul: ['The candidate’s status stays as it is', 'The 📞 Call form now also asks fixed / variable, offers in hand, why they are moving and LinkedIn'] }
  ,{ id: 'period', ic: '📅', name: 'Overview for any month', isNew: true, where: 'Hiring overview → period picker, top right', go: 'dash', spot: function(){ return document.getElementById('perSel'); },
    text: 'See October, last quarter or your own dates: interviews held, evaluations, funnel, pass-through, team and weekly charts for that time, with the change against the period before.',
    bul: ['Active candidates, offers and role health stay as of today', 'Up to 6 months at a time, within the last year'] }
@@ -3104,7 +3141,7 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
