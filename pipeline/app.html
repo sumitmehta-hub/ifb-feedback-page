@@ -704,7 +704,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .wn-tx{font-size:13.5px;line-height:1.55;color:var(--ink2);margin:0}
 .wn-bx{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 14px}.wn-bx b{display:block;font-size:10.5px;letter-spacing:.08em;color:var(--muted);margin-bottom:6px}
 .wn-bx ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6;color:var(--ink2)}
-.wn-ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;justify-content:flex-end}
+.wn-ac{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}   /* 1 Dec (Sumit): right under the text, not pinned to the bottom of the panel */
 .wn-ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--bg);font-size:12.5px;color:var(--ink2)}.wn-ft .btn{margin-left:auto}
 .wn-spot{box-shadow:0 0 0 3px var(--brand),0 0 0 8px rgba(134,68,240,.18)!important;transition:box-shadow .3s}
 @media (max-width:700px){.wnb .wnl{display:none}.wnb{padding:6px 9px}.wn-ov{padding:0}.wn-md{max-width:none;max-height:none;height:100dvh;border-radius:0}.wn-hd{padding:18px 48px 14px}.wn-t{font-size:17px}
@@ -3536,7 +3536,7 @@ function draw(){
   var f = LIST[idx], dt = ov.querySelector('.wn-dt'); dt.setAttribute('aria-labelledby', 'wn-' + f.id);
   dt.innerHTML = '<h4>' + esc(f.name) + '</h4><div class="wn-wh">📍 <b>Where:</b> ' + esc(f.where) + '</div><p class="wn-tx">' + esc(f.text) + '</p>' +
     (f.bul ? '<div class="wn-bx"><b>GOOD TO KNOW</b><ul>' + f.bul.map(function(b){ return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></div>' : '') +
-    '<div class="wn-ac">' + (idx < LIST.length - 1 ? '<button type="button" class="btn" data-wnnext>Next →</button>' : '') + (f.clip ? '<button type="button" class="btn" data-wnclip>▶ Watch how</button>' : '') + (f.link ? '<a class="btn primary" href="' + esc(f.link) + '" target="_blank" rel="noopener">Open the guide ↗</a>' : '') + (f.spot ? '<button type="button" class="btn primary" data-wngo>Show me</button>' : '') + '</div>';   /* 1 Dec (Sumit): Show me last, on the right */
+    '<div class="wn-ac">' + (f.link ? '<a class="btn primary" href="' + esc(f.link) + '" target="_blank" rel="noopener">Open the guide ↗</a>' : '') + (f.spot ? '<button type="button" class="btn primary" data-wngo>Show me</button>' : '') + (f.clip ? '<button type="button" class="btn" data-wnclip>▶ Watch how</button>' : '') + (idx < LIST.length - 1 ? '<button type="button" class="btn" data-wnnext>Next →</button>' : '') + '</div>';
 }
 function next(){ if(!play) return; if(idx >= LIST.length - 1){ stop(); return; } idx++; draw(); var t = document.getElementById('wn-' + LIST[idx].id); if(t) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 function stop(){ play = false; if(ov) ov.querySelectorAll('.wn-pg').forEach(function(e){ e.remove(); }); }
