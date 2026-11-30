@@ -3484,8 +3484,17 @@ var TA = [
  ,{ id: 'guide', ic: '📘', name: 'Full team guide', isNew: true, where: 'Help → Full team guide', link: 'https://claude.ai/artifact/N7FLptPDC7R5KVaocSrNDM',
    text: 'One page with everything: what you no longer do by hand, booking a round, letting the candidate pick a time, the emails and Cliq messages people get, one-time setup, and answers to common questions.',
    bul: ['Opens in a new tab', 'Also linked at the bottom of Help'] }
+ ,{ id: 'fbview', ic: '👁', name: 'See what was filled', isNew: true, where: 'My interviews → My feedback → 👁 View feedback', go: 'mine', spot: function(){ return document.getElementById('myfbbox'); },
+   text: 'Click any row in My feedback to see what was filled, right under it: the interviewer’s scores and comments and the Recruit evaluation with every assessment answer.',
+   bul: ['Pick a recruiter in the sidebar to read their feedback (read only)', 'A row says Filled in Recruit as soon as the evaluation is filed, not at the next sweep'] }
+ ,{ id: 'ivfilled', ic: '🗓', name: 'Interview card shows what was filled', isNew: true, where: 'Interviews → click any row', go: 'iv', spot: function(){ return document.querySelector('.ivrow'); },
+   text: 'A held interview’s card now has 📝 What was filled: the Recruit evaluation and each panel member’s feedback. The panel list says evaluation due or evaluation filed, so it never contradicts the card.',
+   bul: ['Every list of interviews or evaluations opens the card (My work, Hiring overview, Interviews tiles)', '👤 Open candidate on the card goes to the candidate’s Rounds', 'Held interviews show only what fits: Remind, Open in Recruit, Reschedule'] }
 ];
 var IV = [
+ { id: 'givefb', ic: '✍️', name: 'Give feedback here or in Recruit', isNew: true, where: 'My interviews → Evaluations to fill', go: 'mine', spot: function(){ return document.querySelector('.mi-row.due') || document.querySelector('.mi-kpis'); },
+   text: 'Every evaluation you owe has ✍️ Give feedback: scores, comments and your recommendation, filled right here and sent to Recruit for you. Prefer Recruit? Fill in Recruit ↗ is right beside it.',
+   bul: ['Works straight after the interview, no waiting for the reminder', 'My feedback → 👁 View feedback shows what you filled; open it again to correct it'] },
  { id: 'mine', ic: '🎤', name: 'My interviews', isNew: true, where: 'This page', go: 'mine', spot: function(){ return document.querySelector('.mi-kpis'); },
    text: 'Your interviews from the last 30 days and the next 3 weeks, and the evaluations you still need to fill, with a link to each one.',
    bul: ['The Cliq heads-up card has the same links'] },
@@ -3503,7 +3512,7 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
