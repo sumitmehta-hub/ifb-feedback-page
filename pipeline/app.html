@@ -567,7 +567,8 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .recbox{margin-top:8px}.reclinks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}.reclinks .chip{text-decoration:none;cursor:pointer}
 .vfp{margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.vfl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:320px;overflow:auto}.vfr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
 .nextbox{margin-top:8px}.pk{display:flex;flex-direction:column;gap:6px}.pk-chips{display:flex;gap:6px;flex-wrap:wrap}.pk-chip{display:inline-flex;align-items:center;gap:4px}.pk-x{all:unset;cursor:pointer;font-size:11px;opacity:.7}.pk-in{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px}.pk-l{font-size:12.5px;font-weight:700;color:var(--ink2)}#shareBox{padding:0 16px}.nextbox textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
-.evq{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.evqh{padding:8px 12px;font-weight:800;background:#faf8ff;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.evqh::-webkit-details-marker{display:none}.evqh::before{content:'▸';color:var(--ink2);transition:transform .15s}.evq[open]>.evqh::before{transform:rotate(90deg)}.evq[open]>.evqh{border-bottom:1px solid var(--line)}.evqn{font-weight:600;font-size:12.5px;color:var(--ink2)}.evqt{margin-left:auto;font-weight:700;font-size:12.5px;color:var(--brand)}.evq[open] .evqt::after{content:''}.evq[open] .evqt{font-size:0}.evq[open] .evqt::before{content:'Hide answers';font-size:12.5px}.evqr{padding:9px 12px;border-bottom:1px solid var(--line)}.evqr:last-child{border-bottom:0}.evqq{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-weight:700;font-size:13.5px}.evqq .chip{flex:none}.nlink{overflow-wrap:anywhere;word-break:break-word}.gd-why{font-weight:500;font-size:12px;color:var(--muted)}
+.evq{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.evqh{padding:8px 12px;font-weight:800;background:#faf8ff;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px}.evqh::-webkit-details-marker{display:none}.evqh::before{content:'▸';color:var(--ink2);transition:transform .15s}.evq[open]>.evqh::before{transform:rotate(90deg)}.evq[open]>.evqh{border-bottom:1px solid var(--line)}.evqn{font-weight:600;font-size:12.5px;color:var(--ink2)}.evqt{margin-left:auto;font-weight:700;font-size:12.5px;color:var(--brand)}.evq[open] .evqt::after{content:''}.evq[open] .evqt{font-size:0}.evq[open] .evqt::before{content:'Hide answers';font-size:12.5px}.evqr{padding:9px 12px;border-bottom:1px solid var(--line)}.evqr:last-child{border-bottom:0}.evqq{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-weight:700;font-size:13.5px}.evqq .chip{flex:none}.nlink{overflow-wrap:anywhere;word-break:break-word}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:#f3f0f8;padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}.gd-why{font-weight:500;font-size:12px;color:var(--muted)}
 .av-when{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:4px 0 12px}.av-when label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink2)}.av-when input[type=date]{font:inherit;font-size:13.5px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px}
 .av-grid2{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px;align-items:start}.av-left{min-width:0}@media (max-width:1000px){.av-grid2{grid-template-columns:1fr}.av-prev{order:-1}}
 .av-prev{position:sticky;top:8px;border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px;background:#fff}.avp-t{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);margin:2px 2px 8px}
@@ -2052,6 +2053,7 @@ function drawNext(form){
   var go = document.getElementById('nxgo'); if(go) go.onclick = function(){ doStep(form); };
   if(f.canWrite && !form) f.steps.forEach(function(st){ if(st.kind === 'schedule'){ slotsFetch(st.panelId ? [st.panelId] : [], []).catch(function(){}); teamFetch().catch(function(){}); } });
   if(document.getElementById('nxSlots')) loadSlots();
+  if(document.getElementById('nxassess')) loadAssess();
   var cx = document.getElementById('nxcx'); if(cx) cx.onclick = function(){ drawNext(''); };
   if(auto && form){ var nf = box.querySelector('.nxform'); if(nf && nf.scrollIntoView) nf.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 }
@@ -2065,6 +2067,17 @@ function slotsFetch(ids, extra){ var key = ids.join(',') + '|' + extra.join(',')
   SL.cache[key] = { at: Date.now(), p: p }; return p; }
 function teamFetch(){ if(AV.team) return Promise.resolve(null); if(!SL.teamP) SL.teamP = post('availlist', {}).then(function(r){ if(r && r.ok){ AV.team = r.list; AV.people = r.people; } SL.teamP = null; return r; }, function(e){ SL.teamP = null; throw e; }); return SL.teamP; }
 function slTime(iso){ var d = new Date(iso); return hm12(d.getHours(), d.getMinutes()).replace(':00 ', ' '); }
+var ASSESS = {};
+function loadAssess(){ var sel = document.getElementById('nxassess'); if(!sel) return; var key = sel.dataset.job + '|' + sel.dataset.round;
+  var draw = function(r){ sel = document.getElementById('nxassess'); if(!sel || sel.dataset.job + '|' + sel.dataset.round !== key) return; var why = document.getElementById('nxassessWhy');
+    if(!r.ok){ sel.innerHTML = '<option value="">Auto (could not load the list)</option>'; if(why) why.textContent = r.error || ''; return; }
+    var cur = r.pick ? r.pick.id : '', grp = function(tag){ return r.options.filter(function(o){ return (o.tag || '') === tag; }); };
+    var opt = function(o){ return '<option value="' + esc(o.id) + '"' + (o.id === cur ? ' selected' : '') + '>' + esc(o.name) + (o.tag ? ' · ' + esc(o.tag) : '') + '</option>'; };
+    sel.innerHTML = '<option value=""' + (cur ? '' : ' selected') + '>No assessment</option>' + ['named for this round', 'used for this round', 'used on this job', ''].map(function(t){ return grp(t).map(opt).join(''); }).join('');
+    sel.dataset.ready = '1';
+    if(why) why.innerHTML = r.pick ? (r.pick.why === 'name' ? '✓ Named for this round.' : 'Last used for this round on this job. To set it for good, name one <span class="mono">' + esc(r.rule) + '</span> in Recruit.') : 'None found. Pick one, or name one <span class="mono">' + esc(r.rule) + '</span> in Recruit.'; };
+  if(ASSESS[key]) return draw(ASSESS[key]);
+  post('assesspick', { jobId: sel.dataset.job, round: sel.dataset.round, jobTitle: sel.dataset.title }).then(function(r){ if(r && r.ok) ASSESS[key] = r; draw(r); }).catch(function(e){ draw({ ok: false, error: e.message }); }); }
 function loadSlots(){ var box = document.getElementById('nxSlots'); if(!box) return; var ids = box.dataset.ids ? [box.dataset.ids] : []; if(SL.c !== box.dataset.c){ SL.c = box.dataset.c; SL.extra = []; }
   box.innerHTML = '<div class="hint">Checking the panel’s availability…</div>';
   Promise.all([slotsFetch(ids, SL.extra), teamFetch()]).then(function(r){ var j = r[0]; if(!document.getElementById('nxSlots')) return;
@@ -2166,6 +2179,8 @@ function nxForm(st, f){
     var d = new Date(Date.now() + 86400000);
     var v = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + 'T11:00';
     h += '' + whenPick('nxwhen', v, 'nxmin', 45) + '<div class="nx-slots" id="nxSlots" data-ids="' + esc(st.panelId || '') + '" data-c="' + esc(f.candId + '|' + st.k) + '"></div>' +
+      // 30 Nov (Sumit): the round's assessment: named by the rule, else last used on this job; TA can pick another
+      '<label class="nx-assess">Assessment<select id="nxassess" data-job="' + esc(f.jobId) + '" data-round="' + esc(st.round || '') + '" data-title="' + esc(f.jobTitle || '') + '"><option value="">Finding the assessment…</option></select></label><div class="hint" id="nxassessWhy" style="margin:-4px 0 8px"></div>' +
       '<div class="nxnote">Interviewer: ' + (st.panel ? '<b>' + esc(st.panel) + '</b> (from the job’s interview panel)' : '<b style="color:var(--warn)">none set on the job</b>, so add someone in Panel availability above (the first person you add becomes the interviewer)') + '. Recruit’s usual scheduling automations run, and the interviewer gets the heads-up card on Cliq. Once it is booked, the interview card opens so you can add people and send the Google Meet invite.</div>';
   }
   if(st.reason) h += '<label>' + (st.reason === 'withdrawal' ? 'Withdrawal reason' : 'Rejection reason') + ' (required)<textarea id="nxreason" placeholder="Why? Saved on the candidate and as a note with the stage, e.g. Rejected after R2."></textarea></label>';
@@ -2180,6 +2195,7 @@ function doStep(k){
   var f = S.nx, st = f && f.steps.filter(function(x){ return x.k === k; })[0]; if(!st) return;
   var g = function(id){ var el = document.getElementById(id); return el ? el.value : ''; };
   var body = { candId: f.candId, jobId: f.jobId, step: k, expect: f.status, reason: g('nxreason'), bypass: g('nxbypass'), note: g('nxnote'), start: g('nxwhen'), minutes: g('nxmin'), ivEmail: (SL.extra || [])[0] || '' };
+  var asel = document.getElementById('nxassess'); if(asel && asel.dataset.ready){ body.assessId = asel.value || 'none'; body.assessName = asel.value ? (asel.options[asel.selectedIndex] || {}).textContent || '' : ''; }
   if(st.reason && body.reason.trim().length < 5){ toastMsg('Please give a reason'); return; }
   if(st.gate && !st.gateOk && body.bypass.trim().length < 10){ toastMsg('File the evaluation first. Only if it can’t be had: open “Can’t get the evaluation at all?” and write why.'); return; }
   if(st.kind === 'schedule' && !body.start){ toastMsg('Pick the date and time'); return; }
@@ -3279,6 +3295,9 @@ var TA = [
  ,{ id: 'give', ic: '✍️', name: 'Your feedback to give', isNew: true, where: 'My work, top', go: 'work', spot: function(){ return document.querySelector('.fbgive') || document.querySelector('.qjump'); },
    text: 'Interviews you sat on (Blitz too) with your feedback still pending, right on My work. Give feedback opens the form in place: scores, recommendation, comments. No more typing it into a note.',
    bul: ['Today\'s interviews show the same button once they end', 'Recruit gets it and the evaluation files itself when the panel has answered'] }
+ ,{ id: 'assess', ic: '📋', name: 'Assessment on every booked round', isNew: true, where: 'Next step → Schedule R1 / R2 … → Assessment', go: '', spot: function(){ return document.getElementById('nxassess'); },
+   text: 'Rounds booked here now get their Recruit assessment, so interviewers see the questions and score each one. It picks the one named for the round, else the one last used for this round on this job; you can pick another in the list.',
+   bul: ['To set it for good, name the assessment “Job title || Round 1 || 2026” (Blitz, Round 2, Round 3, Vibe Check) in Recruit', 'Booking links use the same pick', 'No assessment found? Pick one from the list, or choose No assessment'] }
  ,{ id: 'avdates', ic: '🗓', name: 'Availability dates and preview', isNew: true, where: 'My interviews → My availability', go: 'mine', spot: function(){ return document.querySelector('.av-when'); },
    text: 'Like Google’s appointment schedule: hours repeat every week, or only between a start and an end date, with a preview of the next 7 days beside them. Outside the dates nobody can be booked.',
    bul: ['Recording, transcript and Gemini notes links now go on the candidate by themselves (weekday runs at 11:00 and 15:00); Save links now is still there', 'Reschedule comes first on the interview card, the new Meet invite on the right', 'Skipping an evaluation now sits behind ⋯ and “Can’t get the evaluation at all?”: file it first'] }
@@ -3328,7 +3347,7 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
