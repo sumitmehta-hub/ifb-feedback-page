@@ -591,6 +591,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .qmenu-p{position:absolute;right:0;top:34px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(43,17,96,.16);padding:6px;white-space:nowrap}
 .nxlock{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:#fff8e6;border:1px solid #f3d48a;font-size:13.5px;margin:8px 0}
 .skipx{margin:4px 0 8px}.skipx>summary{cursor:pointer;font-size:12.5px;color:var(--muted);list-style:none}.skipx>summary::-webkit-details-marker{display:none}.skipx>summary::before{content:'▸ '}.skipx[open]>summary::before{content:'▾ '}.skipx label{margin-top:6px}
+.resdoc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;max-height:calc(100vh - 250px);overflow:auto}.resdoc-b{font-size:13.5px;line-height:1.55;color:var(--ink)}.resdoc-b p{margin:0 0 6px}.resdoc-b h1,.resdoc-b h2,.resdoc-b h3{font-size:15px;margin:12px 0 6px}.resdoc-b ul,.resdoc-b ol{margin:0 0 8px;padding-left:20px}.resdoc-b table{border-collapse:collapse;width:100%;margin:6px 0}.resdoc-b td,.resdoc-b th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}.resdoc-b img{max-width:100%;height:auto}
 .resbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.resn{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .resview{display:block;width:100%;height:calc(100vh - 250px);min-height:420px;border:1px solid var(--line);border-radius:12px;background:#f6f5f9}
 .resimg{border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:calc(100vh - 250px)}.resimg img{display:block;width:100%;height:auto}
@@ -1898,8 +1899,17 @@ function loadResume(cid, attId){
     if(!cur || cur.big) h += '<div class="empty">This file is too large to show here. Open it in Recruit.</div>';
     else if(/pdf/.test(cur.type)) h += '<iframe class="resview" src="' + url + '#view=FitH" title="Resume: ' + esc(nm) + '"></iframe>';
     else if(/^image\//.test(cur.type)) h += '<div class="resimg"><img src="' + url + '" alt="Resume: ' + esc(nm) + '"></div>';
-    else h += '<div class="empty">Word files can’t be previewed here. Use Download or open it in Recruit.</div>';
+    else if(/wordprocessingml/.test(cur.type) || /\.docx$/i.test(nm)) h += '<div class="resdoc" id="resDoc"><div class="hint">Opening the Word file…</div></div>';
+    else h += '<div class="empty">This file type can’t be previewed here (old .doc). Use Download or open it in Recruit.</div>';
     box.innerHTML = h;
+    // 30 Nov (Sumit): Word (.docx) resumes shown as text, converted in the browser (mammoth.js); layout is simplified
+    var rd = document.getElementById('resDoc');
+    if(rd && cur && cur.b64) loadMammoth().then(function(M){ var bin = atob(cur.b64), a = new Uint8Array(bin.length); for(var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+        return M.convertToHtml({ arrayBuffer: a.buffer }); }).then(function(out){ var el = document.getElementById('resDoc'); if(!el) return;
+        var tmp = document.createElement('div'); tmp.innerHTML = out.value || ''; tmp.querySelectorAll('script,style,iframe,object,embed').forEach(function(x){ x.remove(); });
+        tmp.querySelectorAll('*').forEach(function(x){ Array.prototype.slice.call(x.attributes).forEach(function(at){ if(/^on/i.test(at.name) || (at.name === 'href' && /^\s*javascript:/i.test(at.value))) x.removeAttribute(at.name); }); if(x.tagName === 'A'){ x.target = '_blank'; x.rel = 'noopener'; } });
+        el.innerHTML = '<div class="hint" style="margin-bottom:8px">Word file shown as text; open it for the original layout.</div><div class="resdoc-b">' + (tmp.innerHTML || '<p>(empty document)</p>') + '</div>'; })
+      .catch(function(){ var el = document.getElementById('resDoc'); if(el) el.innerHTML = '<div class="empty">Could not read this Word file here. Use Download or open it in Recruit.</div>'; });
     box.querySelectorAll('[data-resatt]').forEach(function(b){ b.onclick = function(){ box.innerHTML = '<div class="hint">Loading…</div>'; loadResume(cid, b.dataset.resatt); }; }); };
   if(RES[key]) return draw(RES[key]);
   post('resume', { id: cid, attId: attId || '' }).then(function(r){ if(r && r.ok){ RES[key] = r; if(!attId && r.cur) RES[cid + '|' + r.cur.id] = r; var ks = Object.keys(RES); if(ks.length > 24){ var o = RES[ks[0]]; if(o && o.cur && o.cur._url && !Object.keys(RES).some(function(k){ return k !== ks[0] && RES[k] === o; })) URL.revokeObjectURL(o.cur._url); delete RES[ks[0]]; } } draw(r); })
@@ -2434,6 +2444,10 @@ function bindQRows(root){
 // Excel download (Sumit 25 Nov: "rather than csv only xl"). SheetJS is loaded only on the first click; numbers stay
 // numbers, columns are sized to the content, header row frozen. If the library can't load, a CSV is saved instead.
 var XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+var MAMMOTH_URL = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+function loadMammoth(){ if(window.mammoth) return Promise.resolve(window.mammoth); if(loadMammoth.p) return loadMammoth.p;
+  loadMammoth.p = new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = MAMMOTH_URL; sc.onload = function(){ window.mammoth ? ok(window.mammoth) : no(new Error('no mammoth')); }; sc.onerror = function(){ loadMammoth.p = null; no(new Error('Could not load the Word reader')); }; document.head.appendChild(sc); });
+  return loadMammoth.p; }
 function loadXlsx(){ if(window.XLSX) return Promise.resolve(window.XLSX); if(loadXlsx.p) return loadXlsx.p;
   loadXlsx.p = new Promise(function(ok, no){ var sc = document.createElement('script'); sc.src = XLSX_URL; sc.onload = function(){ window.XLSX ? ok(window.XLSX) : no(new Error('no XLSX')); }; sc.onerror = function(){ loadXlsx.p = null; no(new Error('blocked')); }; document.head.appendChild(sc); });
   return loadXlsx.p; }
