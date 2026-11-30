@@ -561,7 +561,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .cf-two{display:flex;gap:6px}.cf-two input{flex:1;min-width:0;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .recbox{margin-top:8px}.reclinks{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:4px}.reclinks .chip{text-decoration:none;cursor:pointer}
 .vfp{margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}.vfl{display:flex;flex-direction:column;gap:6px;margin:8px 0;max-height:320px;overflow:auto}.vfr{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px}
-.nextbox{margin-top:8px}.nextbox textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.nextbox{margin-top:8px}.pk{display:flex;flex-direction:column;gap:6px}.pk-chips{display:flex;gap:6px;flex-wrap:wrap}.pk-chip{display:inline-flex;align-items:center;gap:4px}.pk-x{all:unset;cursor:pointer;font-size:11px;opacity:.7}.pk-in{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:10px}.pk-l{font-size:12.5px;font-weight:700;color:var(--ink2)}#shareBox{padding:0 16px}.nextbox textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
 .evq{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.evqh{padding:8px 12px;font-weight:800;background:#faf8ff;border-bottom:1px solid var(--line)}.evqr{padding:9px 12px;border-bottom:1px solid var(--line)}.evqr:last-child{border-bottom:0}.evqq{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;font-weight:700;font-size:13.5px}.evqq .chip{flex:none}.evqc{margin-top:4px;font-size:13.5px;color:var(--ink2);white-space:pre-wrap}
 .home-link .sqn{margin-left:6px;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px;font-size:11px}
 @media (max-width:640px){.sq-row{grid-template-columns:auto auto minmax(0,1fr)}.sq-acts{grid-column:1/-1;justify-content:flex-end}}
@@ -1206,15 +1206,44 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
     box.innerHTML = j.files.length ? '<div class="reclinks">' + j.files.map(function(f){ return '<a class="chip" href="' + esc(f.url) + '" target="_blank" rel="noopener" title="' + esc(f.title) + '">' + (REC_LBL[f.kind] || '📎 File') + ' ↗</a>'; }).join('') + (S.ta ? '<button class="btn sm" type="button" data-ivfsave="' + esc(id) + '">📎 Save links on the candidate</button>' : '') + '</div><div class="hint">From the calendar invite' + (j.from ? ' of ' + esc(j.from) : '') + '. Opening them needs access in Google Drive (people invited to the interview have it).</div>'
       : '<div class="hint">' + esc(j.why || 'Nothing found yet.') + '</div>'; })
     .catch(function(er){ b.disabled = false; b.textContent = old; toastMsg(er.message); }); }, true);
+// people picker (30 Nov): type a name, pick from the team list (same list as My availability → Edit for), chips; or a full
+// leegality.com email
+function pickerHtml(){ return '<div class="pk"><div class="pk-chips"></div><input class="pk-in" list="pkList" autocomplete="off" placeholder="Type a name or email"><datalist id="pkList"></datalist></div>'; }
+function pickerValue(root){ return Array.prototype.map.call(root.querySelectorAll('.pk-chip'), function(c){ return { email: c.dataset.e, name: c.dataset.n }; }); }
+function bindPicker(root){ var inp = root.querySelector('.pk-in'), chips = root.querySelector('.pk-chips'), dl = document.getElementById('pkList');
+  var fill = function(){ if(dl && AV.people && !dl.childElementCount) dl.innerHTML = AV.people.map(function(p){ return '<option value="' + esc(p.name + ' <' + p.email + '>') + '"></option>'; }).join(''); };
+  if(typeof teamFetch === 'function') teamFetch().then(fill); fill();
+  var add = function(){ var v = inp.value.trim(); if(!v) return; var m = v.match(/<([^>]+)>/), e = (m ? m[1] : v).toLowerCase(), p = (AV.people || []).filter(function(x){ return x.email === e || x.name.toLowerCase() === v.toLowerCase(); })[0];
+    if(p) e = p.email; if(!/^[^@\s]+@leegality\.com$/.test(e)){ toastMsg('Pick someone from the list or type a leegality.com email'); return; }
+    if(chips.querySelector('[data-e="' + e + '"]')){ inp.value = ''; return; }
+    chips.insertAdjacentHTML('beforeend', '<span class="pk-chip chip" data-e="' + esc(e) + '" data-n="' + esc(p ? p.name : e.split('@')[0]) + '">' + esc(p ? p.name : e) + ' <button type="button" class="pk-x" aria-label="Remove">✕</button></span>'); inp.value = ''; };
+  inp.addEventListener('change', add); inp.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); add(); } });
+  chips.addEventListener('click', function(e){ var x = e.target.closest('.pk-x'); if(x) x.parentNode.remove(); }); }
+// 📤 Share for review (30 Nov, Sumit: "can't they do it in send to next round … update things in the comment"): the
+// assignment / Unberry / Goodfit hand-off before any interview: pick people, paste links + what to check (server: sharecand)
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-sharec],[data-sharego],[data-sharex]'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  var box = document.getElementById('shareBox'); if(!box) return;
+  if(b.hasAttribute('data-sharex')){ box.innerHTML = ''; return; }
+  if(b.hasAttribute('data-sharec')){ if(box.innerHTML){ box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="nextbox sq-why"><b>📤 Share for review</b><span class="hint">Each person gets a Recruit Bot card on Cliq with the candidate and your message; Recruit gets a note of who it went to. No more tagging people in a note.</span><label class="pk-l">Send to</label>' + pickerHtml() +
+      '<textarea rows="3" placeholder="Links (assignment, GitHub, Unberry, Goodfit) and what to look at, e.g. please review the assignment and share pass / not a fit"></textarea><div class="fbact"><button class="btn sm primary" type="button" data-sharego="' + esc(b.dataset.sharec) + '" data-sharej="' + esc(b.dataset.sharej || '') + '">Send</button><button class="btn sm" type="button" data-sharex="1">Cancel</button></div></div>';
+    bindPicker(box); box.querySelector('.pk-in').focus(); return; }
+  var to = pickerValue(box), note = (box.querySelector('textarea').value || '').trim();
+  if(!to.length){ toastMsg('Pick at least one person'); return; } if(!note){ toastMsg('Add the link or what they should look at'); return; }
+  b.disabled = true; b.textContent = 'Sending…';
+  post('sharecand', { candId: b.dataset.sharego, jobTitle: b.dataset.sharej, to: to, note: note }).then(function(j){
+    if(!j.ok){ b.disabled = false; b.textContent = 'Send'; toastMsg(j.error || 'Could not send'); return; }
+    box.innerHTML = '<div style="margin:6px 0"><span class="chip ok">✓ Sent to ' + esc(j.to.join(', ')) + ' on Cliq</span></div>'; toastMsg('📤 Sent to ' + j.to.join(', ')); })
+    .catch(function(er){ b.disabled = false; b.textContent = 'Send'; toastMsg(er.message); }); }, true);
 // 📤 Send to next round (30 Nov, Sumit): replaces tagging the next interviewers in a note with the links (server: nextround)
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-nextr],[data-nextgo],[data-nextx]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   var host = b.closest('.round') || b.parentNode, box = host.querySelector('.nextbox');
   if(b.hasAttribute('data-nextx')){ if(box) box.remove(); return; }
   if(b.hasAttribute('data-nextr')){ if(box){ box.remove(); return; } box = document.createElement('div'); box.className = 'nextbox sq-why';
-    box.innerHTML = '<b>📤 Send to the next round</b><span class="hint">The next round’s interviewers (the booked interview, else the job’s panel) get a Recruit Bot card on Cliq with this round’s evaluation and the recording / transcript links. Recruit gets a note of what was shared.</span><textarea rows="2" placeholder="Optional: anything they should check, e.g. go deeper on negotiation"></textarea><div class="fbact"><button class="btn sm primary" type="button" data-nextgo="' + esc(b.dataset.nextr) + '">Send</button><button class="btn sm" type="button" data-nextx="1">Cancel</button></div>';
-    b.parentNode.insertAdjacentElement('afterend', box); box.querySelector('textarea').focus(); return; }
+    box.innerHTML = '<b>📤 Send to the next round</b><span class="hint">The next round’s interviewers (the booked interview, else the job’s panel) get a Recruit Bot card on Cliq with this round’s evaluation and the recording / transcript links. Recruit gets a note of what was shared.</span><label class="pk-l">Also send to <span class="hint">(optional: reviewers, hiring manager)</span></label>' + pickerHtml() + '<textarea rows="2" placeholder="Optional: links (assignment, Unberry, Goodfit) and anything they should check, e.g. go deeper on negotiation"></textarea><div class="fbact"><button class="btn sm primary" type="button" data-nextgo="' + esc(b.dataset.nextr) + '">Send</button><button class="btn sm" type="button" data-nextx="1">Cancel</button></div>';
+    b.parentNode.insertAdjacentElement('afterend', box); bindPicker(box); box.querySelector('textarea').focus(); return; }
   var go = b; go.disabled = true; go.textContent = 'Sending…';
-  post('nextround', { ivId: go.dataset.nextgo, note: (box.querySelector('textarea').value || '').trim() }).then(function(j){
+  post('nextround', { ivId: go.dataset.nextgo, note: (box.querySelector('textarea').value || '').trim(), also: pickerValue(box) }).then(function(j){
     if(!j.ok){ go.disabled = false; go.textContent = 'Send'; toastMsg(j.error || 'Could not send'); return; }
     box.innerHTML = '<span class="chip ok">✓ Sent to ' + esc(j.to.join(', ')) + (j.files ? ' with ' + j.files + ' recording / transcript link' + (j.files === 1 ? '' : 's') : '') + '</span>';
     toastMsg('📤 Sent to ' + j.to.join(', ') + ' on Cliq'); })
@@ -1825,7 +1854,7 @@ function viewCandidate(){
   var nFb = (j.feedback || []).length, nIv = (j.interviews || []).length;
   var h = navBar() + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center">' + (j.jobs || []).map(function(x){ return '<span class="hint" style="font-size:12px">' + esc(x.title) + '</span> ' + chipFor(x.status); }).join(' ') + '</div></div>' +
-    '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Recruit ↗</a></div>';
+    '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start">' + (S.ta ? '<button class="btn sm" type="button" data-step="1" data-sharec="' + esc(c.id) + '" data-sharej="' + esc(((j.jobs || [])[0] || {}).title || '') + '" title="Send this candidate to people for a look: assignment / Unberry / Goodfit links, what to check">📤 Share for review</button>' : '') + '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Recruit ↗</a></span></div><div id="shareBox"></div>';
   var tabs = [['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['hist','History']];
   h += '<div class="tabs" role="tablist">' + tabs.map(function(t){ return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div class="db">';
   if(tab === 'over'){
@@ -3022,7 +3051,8 @@ var HELP = [
  { h: 'Screening', items: [
   ['Screening', 'New applicants still waiting for a first look (New, Associated, Waiting for evaluation…) on open roles. Left bar → Screening, or My work → To screen.'],
   ['Qualify / Not a fit', 'Qualify moves them to Qualified on that role. Not a fit sets Unqualified and needs a reason, saved as the Rejection Reason and a note. Tick several to do them at once.'],
-  ['📤 Send to next round', 'On a past Blitz / R1 / R2 / R3 round (TA). The next round’s interviewers (the booked interview, else the job’s panel) get a Recruit Bot card with this round’s evaluation, comments and the recording / transcript links, plus an optional line from you. A note in Recruit records what was shared.'],
+  ['📤 Share for review', 'Top of the candidate panel (TA). Pick people, paste the assignment / GitHub / Unberry / Goodfit link and what to check: each gets a Recruit Bot card; Recruit gets a note of who it went to. Use it instead of tagging people in a note.'],
+  ['📤 Send to next round', 'On a past Blitz / R1 / R2 / R3 round (TA). Also send to adds reviewers or the hiring manager. The next round’s interviewers (the booked interview, else the job’s panel) get a Recruit Bot card with this round’s evaluation, comments and the recording / transcript links, plus an optional line from you. A note in Recruit records what was shared.'],
   ['📥 Fill details from notes', 'On Screening (TA). Reads Vendor Submission, Notes and Call notes from the last 60 days and fills CTC, expected CTC, notice period, location and experience into the candidate’s fields. You see the list first; only empty fields are filled.'],
   ['🎥 Recording & transcript', 'On each past round with a Google Meet. Shows the recording, transcript and meeting notes Google attached to the invite (needs the booker to have connected Google). Save links on the candidate adds them as one note in Recruit.'],
   ['📵 Couldn’t reach', 'On Screening and My work rows. Pick No answer, Busy, Switched off, Asked to call later or Wrong number (plus an optional line). It adds a “Call attempt” note in Recruit and the row shows how many tries in the last 30 days and the last one. The status does not change.'],
@@ -3165,7 +3195,7 @@ var TA = [
    text: 'Interviews you sat on (Blitz too) with your feedback still pending, right on My work. Give feedback opens the form in place: scores, recommendation, comments. No more typing it into a note.',
    bul: ['Today\'s interviews show the same button once they end', 'Recruit gets it and the evaluation files itself when the panel has answered'] }
  ,{ id: 'nextr', ic: '📤', name: 'Send to next round', isNew: true, where: 'Candidate → Rounds → 📤 Send to next round', go: '', spot: function(){ return document.querySelector('[data-nextr]'); },
-   text: 'One click instead of tagging the next interviewers in a note: they get a Recruit Bot card on Cliq with this round’s evaluation, comments and the recording / transcript links, plus your line on what to check. Recruit gets a note of what was shared.',
+   text: 'One click instead of tagging people in a note. Send to next round (on a round) or Share for review (top of the candidate, e.g. an assignment before any interview): pick people, paste the links, they get a Recruit Bot card. Send to next round also carries this round’s evaluation and recording: they get a Recruit Bot card on Cliq with this round’s evaluation, comments and the recording / transcript links, plus your line on what to check. Recruit gets a note of what was shared.',
    bul: ['Goes to the booked next interview’s panel, else the job’s panel for that round', 'Fill each job’s interview panel in Recruit (Blitz / R1 / R2 / R3 / Vibe Check) so it can reach them before the next round is booked', 'Evaluations now show each question’s score and comment, like Recruit'] }
  ,{ id: 'rec', ic: '🎥', name: 'Recordings and transcripts', isNew: true, where: 'Candidate → Rounds → 🎥 Recording & transcript', go: '', spot: function(){ return document.querySelector('[data-ivfiles]'); },
    text: 'The recording, transcript and Gemini notes Google adds to the interview invite, one click away on each round. Save links on the candidate adds them to Recruit as one note, so nobody pastes Drive links by hand.',
