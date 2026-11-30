@@ -1096,7 +1096,7 @@ document.addEventListener('click', function(e){ var row = e.target.closest && e.
 /* 30 Nov (Sumit): "this section is feedback": View shows what was filled, read only (the feedback and the Recruit evaluation) */
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-mfvcand]'); if(b){ e.preventDefault(); openCandidate(b.dataset.mfvcand); } });
 function filledHtml(f, ev){ var h = '';
-  if(f){ var f2 = Object.assign({}, f, { rowId: '' }); h += fbPanel(f2); }
+  if(f){ var f2 = Object.assign({}, f, { rowId: '' }); h += fbPanel(f2).replace('<div class="hint">This interviewer filed straight in Recruit; see the Recruit evaluation tab.</div>', ev ? '' : '<div class="hint">Filed straight in Recruit, not through the Pipeline or Cliq.</div>'); }
   if(ev) h += '<div class="sec" style="margin-top:12px">Recruit evaluation</div>' + evalPanel(ev);
   else if(f && f.status === 'Filed in Recruit') h += '<div class="hint" style="margin-top:6px">The evaluation is filed in Recruit; open it there to read it.</div>';
   return h; }
