@@ -716,7 +716,8 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .mi-k.warn{border-top-color:var(--warn)}.mi-k.ok{border-top-color:var(--ok)}.mi-k.warn b{color:var(--warn)}.mi-k.ok b{color:var(--ok)}
 .av-day{align-items:center;padding:7px 0}.av-dl{padding-top:0}.av-ranges{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
 .av-un{padding-top:0;min-width:86px;color:var(--muted)}.av-day.off .av-dl b{color:var(--muted)}.av-day:not(.off){background:linear-gradient(90deg,var(--brand-ll),transparent 60%);margin:0 -12px;padding:7px 12px}
-@media (min-width:900px){.av-set{grid-template-columns:200px 200px minmax(0,1fr)}.av-set .av-note{grid-column:auto}}
+@media (min-width:900px){.av-set{grid-template-columns:repeat(4,minmax(0,1fr))}.av-set .av-note{grid-column:1/-1}}
+.av-dates{margin-top:8px}.avp-c.cust .avp-b i{background:linear-gradient(180deg,#99f6e4,#5eead4);border-color:#14b8a6}
 .av-team{margin-top:16px}.av-team summary{list-style:none;display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:13.5px}
 .av-team summary::-webkit-details-marker{display:none}.av-team summary:after{content:"▾";color:var(--ink2);transition:transform .15s}.av-team[open] summary:after{transform:rotate(180deg)}
 .av-team summary:hover{border-color:var(--brand-line);background:var(--brand-ll)}.av-team[open] summary{margin-bottom:6px}
@@ -1574,13 +1575,14 @@ function avTime(m){ return hm12(Math.floor(m / 60), m % 60).replace(':00 ', ' ')
 function avSummary(av){ if(!av) return 'Not set yet'; var parts = [];
   for(var d = 1; d <= 7; d++){ var w = (av.week || {})[d]; if(w && w.length) parts.push(AV_DAYS[d - 1] + ' ' + w.map(function(p){ return avTime(p[0]) + '–' + avTime(p[1]); }).join(', ')); }
   if(!parts.length) return 'No free slots marked';
-  return parts.join(' · ') + (av.max ? ' · max ' + av.max + '/day' : '') + (av.notice ? ' · ' + av.notice + 'h notice' : ''); }
+  var nd = Object.keys(av.dates || {}).length;
+  return parts.join(' · ') + (av.max ? ' · max ' + av.max + '/day' : '') + (av.notice ? ' · ' + av.notice + 'h notice' : '') + (av.buffer ? ' · ' + av.buffer + ' min gap' : '') + (av.window ? ' · up to ' + av.window + ' days ahead' : '') + (nd ? ' · different hours on ' + nd + ' date' + (nd > 1 ? 's' : '') : ''); }
 function avClone(w){ var o = {}; for(var d = 1; d <= 7; d++) if(w && w[d] && w[d].length) o[d] = w[d].map(function(p){ return [p[0], p[1]]; }); return o; }
 function loadAvail(){ var box = document.getElementById('avbox'); if(!box) return;
   AV.rep = ''; var calls = [post('availme', { who: AV.who })]; if(S.ta && !AV.team) calls.push(post('availlist', {}));
   Promise.all(calls).then(function(r){ var me = r[0]; if(r[1] && r[1].ok){ AV.team = r[1].list; AV.people = r[1].people; }
     if(!me.ok){ box.innerHTML = '<div class="card err">' + esc(me.error || 'Could not load availability') + '</div>'; return; }
-    AV.av = me.avail || { week: {}, max: 0, notice: 24, blocked: [], note: '' }; AV.week = avClone(AV.av.week); AV.dirty = false; drawAvail(); })
+    AV.av = me.avail || { week: {}, max: 0, notice: 24, blocked: [], note: '', buffer: 0, window: 0, dates: {} }; if(!AV.av.dates) AV.av.dates = {}; AV.week = avClone(AV.av.week); AV.dirty = false; drawAvail(); })
     .catch(function(e){ box.innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; }); }
 // Weekly hours in the Calendly / Google appointment-schedule pattern: a row per day, a tick to switch it on, from–to time
 // pickers (30-minute steps), + for another range, ⧉ to copy a day's hours to every weekday. Then days off and limits.
@@ -1588,9 +1590,9 @@ function loadAvail(){ var box = document.getElementById('avbox'); if(!box) retur
 function avPreview(W, av){
   var S0 = 8 * 60, S1 = 21 * 60, span = S1 - S0, now = new Date(Date.now() + 330 * 60000), cols = '';
   for(var i = 0; i < 7; i++){ var dt = new Date(now.getTime() + i * 864e5), key = dt.toISOString().slice(0, 10), dow = ((dt.getUTCDay() + 6) % 7) + 1;
-    var out = (av.blocked || []).indexOf(key) >= 0 ? 'Day off' : (av.from && key < av.from) ? 'Not yet' : (av.until && key > av.until) ? 'Ended' : '';
-    var rs = out ? [] : (W[dow] || []), blocks = rs.map(function(p){ var a = Math.max(p[0], S0), b = Math.min(p[1], S1); if(b <= a) return ''; return '<i style="top:' + ((a - S0) / span * 100).toFixed(2) + '%;height:' + ((b - a) / span * 100).toFixed(2) + '%" title="' + avTime(p[0]) + ' – ' + avTime(p[1]) + '"></i>'; }).join('');
-    cols += '<div class="avp-c' + (out ? ' off' : '') + (i === 0 ? ' today' : '') + '"><div class="avp-h"><small>' + AV_DAYS[dow - 1].slice(0, 3).toUpperCase() + '</small><b>' + dt.getUTCDate() + '</b></div><div class="avp-b">' + blocks + (out ? '<span>' + out + '</span>' : !rs.length ? '<span>—</span>' : '') + '</div></div>'; }
+    var out = (av.blocked || []).indexOf(key) >= 0 ? 'Day off' : (av.from && key < av.from) ? 'Not yet' : (av.until && key > av.until) ? 'Ended' : (av.window && i > av.window) ? 'Too far' : '';
+    var cust = !out && av.dates && av.dates[key], rs = out ? [] : (cust || W[dow] || []), blocks = rs.map(function(p){ var a = Math.max(p[0], S0), b = Math.min(p[1], S1); if(b <= a) return ''; return '<i style="top:' + ((a - S0) / span * 100).toFixed(2) + '%;height:' + ((b - a) / span * 100).toFixed(2) + '%" title="' + avTime(p[0]) + ' – ' + avTime(p[1]) + '"></i>'; }).join('');
+    cols += '<div class="avp-c' + (out ? ' off' : '') + (cust ? ' cust' : '') + (i === 0 ? ' today' : '') + '"' + (cust ? ' title="Different hours on this date"' : '') + '><div class="avp-h"><small>' + AV_DAYS[dow - 1].slice(0, 3).toUpperCase() + (cust ? ' ✎' : '') + '</small><b>' + dt.getUTCDate() + '</b></div><div class="avp-b">' + blocks + (out ? '<span>' + out + '</span>' : !rs.length ? '<span>—</span>' : '') + '</div></div>'; }
   var hrs = ''; for(var m = S0; m <= S1; m += 120) hrs += '<span style="top:' + ((m - S0) / span * 100).toFixed(2) + '%">' + avTime(m).replace(':00', '') + '</span>';
   return '<aside class="av-prev" aria-label="Preview of the next 7 days"><div class="avp-t">Next 7 days</div><div class="avp"><div class="avp-y">' + hrs + '</div>' + cols + '</div></aside>'; }
 function drawAvail(){ var box = document.getElementById('avbox'); if(!box) return; var av = AV.av, W = AV.week, mine = AV.who === ((S.me && S.me.email) || '');
@@ -1616,13 +1618,20 @@ function drawAvail(){ var box = document.getElementById('avbox'); if(!box) retur
   var opt = function(vals, cur, lab){ return vals.map(function(v){ return '<option value="' + v + '"' + (+cur === v ? ' selected' : '') + '>' + lab(v) + '</option>'; }).join(''); };
   h += '<h4 class="av-h4">Limits</h4><div class="av-set"><label>Daily max<select id="avMax">' + opt([0,1,2,3,4,5,6], av.max, function(v){ return v ? v + ' interview' + (v > 1 ? 's' : '') + ' a day' : 'No limit'; }) + '</select></label>' +
     '<label>Minimum notice<select id="avNotice">' + opt([0,4,12,24,48], av.notice, function(v){ return v ? v + ' hours' : 'Same day is fine'; }) + '</select></label>' +
+    '<label title="Kept free before and after each booked interview">Gap between interviews<select id="avBuf">' + opt([0,10,15,30,45,60], av.buffer || 0, function(v){ return v ? v + ' min before and after' : 'No gap'; }) + '</select></label>' +
+    '<label title="How far ahead the TA team can book you">Book me up to<select id="avWin">' + opt([0,7,14,30,60,90], av.window || 0, function(v){ return v ? v + ' days ahead' : 'Any date ahead'; }) + '</select></label>' +
     '<label class="av-note">Note for the TA team (optional)<input id="avNote" type="text" maxlength="200" placeholder="e.g. Prefer afternoons, one technical round a day" value="' + esc(av.note || '') + '"></label></div>';
-  h += '<h4 class="av-h4">Days off</h4><div class="av-row" style="max-width:340px"><input type="date" id="avOff" min="' + new Date().toISOString().slice(0, 10) + '" aria-label="Day off"><button type="button" class="btn sm" id="avOffAdd">Add day off</button></div>';
+  // 1 Dec (Sumit, Google's "Change a date's availability"): pick a date, then either a whole day off or different hours that day
+  h += '<h4 class="av-h4">Days off and different hours</h4><div class="hint" style="margin:-2px 0 8px">Pick a date, then take the whole day off or set different hours just for that day.</div><div class="av-row" style="max-width:520px;flex-wrap:wrap"><input type="date" id="avOff" min="' + new Date().toISOString().slice(0, 10) + '" aria-label="Date"><button type="button" class="btn sm" id="avOffAdd">Day off</button><button type="button" class="btn sm" id="avDateAdd">Different hours</button></div>';
+  var dks = Object.keys(av.dates || {}).sort();
+  if(dks.length) h += '<div class="av-days av-dates">' + dks.map(function(k){ var rs = av.dates[k]; return '<div class="av-day"><span class="av-dl"><b>' + esc(new Date(k + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) + '</b></span><div class="av-ranges">' +
+    rs.map(function(p, i){ return '<div class="av-rg"><select data-ds="' + k + '|' + i + '" aria-label="' + k + ' from">' + tOpts(p[0], AV_FROM, AV_TO - 30) + '</select><span>–</span><select data-de="' + k + '|' + i + '" aria-label="' + k + ' to">' + tOpts(p[1], AV_FROM + 30, AV_TO) + '</select>' + (rs.length > 1 ? '<button type="button" class="av-ib" data-drdel="' + k + '|' + i + '" title="Remove these hours" aria-label="Remove">✕</button>' : '') + '</div>'; }).join('') +
+    '<div class="av-parts"><button type="button" class="av-pt av-add" data-dadd="' + k + '">＋ Add time</button></div></div><div class="av-dacts"><button type="button" class="av-ib" data-dx="' + k + '" title="Back to the usual weekly hours" aria-label="Remove this date">✕</button></div></div>'; }).join('') + '</div>';
   h += '<div class="av-chips">' + (av.blocked || []).map(function(x){ return '<span class="chip">' + esc(new Date(x + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) + ' <button type="button" data-off="' + esc(x) + '" aria-label="Remove ' + esc(x) + '">✕</button></span>'; }).join('') + '</div>';
   h += '<div class="av-acts"><button class="btn primary" id="avSave"' + (AV.dirty ? '' : ' disabled') + '>Save availability</button><span class="hint">' + (av.at ? 'Last saved ' + esc(new Date(av.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) + (av.by && av.by !== AV.who ? ' by ' + esc(av.by) : '') : 'Not saved yet') + '</span></div>';
   if(S.ta && AV.team) h += '<details class="av-team"' + (AV.teamOpen ? ' open' : '') + '><summary>👥 Team availability (' + AV.team.length + ')</summary>' + (AV.team.length ? AV.team.map(function(t){ return '<div class="av-tr"><b>' + esc(t.name) + '</b><span>' + esc(avSummary(t.avail)) + (t.avail.note ? ' · “' + esc(t.avail.note) + '”' : '') + ((t.avail.blocked || []).length ? ' · ' + (t.avail.blocked || []).length + ' day(s) off' : '') + '</span><button class="btn sm" data-avedit="' + esc(t.email) + '">Edit</button></div>'; }).join('') : '<div class="hint">Nobody has marked availability yet.</div>') + '</details>';
   box.innerHTML = h;
-  function syncForm(){ av.max = +document.getElementById('avMax').value; av.notice = +document.getElementById('avNotice').value; av.note = document.getElementById('avNote').value;
+  function syncForm(){ av.max = +document.getElementById('avMax').value; av.notice = +document.getElementById('avNotice').value; av.buffer = +document.getElementById('avBuf').value; av.window = +document.getElementById('avWin').value; av.note = document.getElementById('avNote').value;
     var f = document.getElementById('avFrom'), u = document.getElementById('avUntil'); if(f){ av.from = f.value || ''; av.until = u.value || ''; } else { av.from = ''; av.until = ''; } }
   var rp = document.getElementById('avRep'); if(rp) rp.onchange = function(){ syncForm(); AV.rep = rp.value; if(!rp.value){ av.from = ''; av.until = ''; } else if(!av.from) av.from = td; AV.dirty = true; drawAvail(); };
   ['avFrom','avUntil'].forEach(function(id){ var el = document.getElementById(id); if(el) el.onchange = function(){ syncForm(); if(av.from && av.until && av.until < av.from) av.until = av.from; AV.dirty = true; drawAvail(); }; });
@@ -1640,14 +1649,25 @@ function drawAvail(){ var box = document.getElementById('avbox'); if(!box) retur
   box.querySelectorAll('[data-rcopy]').forEach(function(b){ b.onclick = function(){ var d = +b.dataset.rcopy; for(var x = 1; x <= 5; x++) W[x] = W[d].map(function(p){ return [p[0], p[1]]; }); redraw(); toastMsg('Copied ' + AV_DAYS[d - 1] + ' hours to Mon–Fri'); }; });
   box.querySelectorAll('[data-rs],[data-re]').forEach(function(sel){ sel.onchange = function(){ var isS = sel.hasAttribute('data-rs'), k = key(isS ? sel.dataset.rs : sel.dataset.re), p = W[k.d][k.i], v = +sel.value;
     if(isS){ p[0] = v; if(p[1] <= v) p[1] = Math.min(AV_TO, v + 60); } else { p[1] = v; if(p[0] >= v) p[0] = Math.max(AV_FROM, v - 60); } redraw(); }; });
-  ['avMax','avNotice','avNote'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){ AV.dirty = true; document.getElementById('avSave').disabled = false; }); });
-  document.getElementById('avOffAdd').onclick = function(){ var v = document.getElementById('avOff').value; if(!v) return; syncForm(); av.blocked = (av.blocked || []).filter(function(x){ return x !== v; }).concat([v]).sort(); AV.dirty = true; drawAvail(); };
+  ['avMax','avNotice','avNote','avBuf','avWin'].forEach(function(id){ document.getElementById(id).addEventListener('input', function(){ AV.dirty = true; document.getElementById('avSave').disabled = false; }); });
+  document.getElementById('avOffAdd').onclick = function(){ var v = document.getElementById('avOff').value; if(!v){ toastMsg('Pick a date first'); return; } syncForm(); av.blocked = (av.blocked || []).filter(function(x){ return x !== v; }).concat([v]).sort(); if(av.dates) delete av.dates[v]; AV.dirty = true; drawAvail(); };
+  document.getElementById('avDateAdd').onclick = function(){ var v = document.getElementById('avOff').value; if(!v){ toastMsg('Pick a date first'); return; } syncForm(); av.dates = av.dates || {};
+    if(!av.dates[v]){ var dw = ((new Date(v + 'T00:00:00Z').getUTCDay() + 6) % 7) + 1; av.dates[v] = (W[dw] && W[dw].length ? W[dw] : [[600, 780]]).map(function(p){ return [p[0], p[1]]; }); }
+    av.blocked = (av.blocked || []).filter(function(x){ return x !== v; }); AV.dirty = true; drawAvail(); };
+  var dkey = function(x){ var k = x.split('|'); return { k: k[0], i: +k[1] }; };
+  box.querySelectorAll('[data-ds],[data-de]').forEach(function(sel){ sel.onchange = function(){ var isS = sel.hasAttribute('data-ds'), k = dkey(isS ? sel.dataset.ds : sel.dataset.de), p = av.dates[k.k][k.i], v = +sel.value;
+    if(isS){ p[0] = v; if(p[1] <= v) p[1] = Math.min(AV_TO, v + 60); } else { p[1] = v; if(p[0] >= v) p[0] = Math.max(AV_FROM, v - 60); } av.dates[k.k] = avMerge(av.dates[k.k]); redraw(); }; });
+  box.querySelectorAll('[data-drdel]').forEach(function(b){ b.onclick = function(){ var k = dkey(b.dataset.drdel); av.dates[k.k].splice(k.i, 1); redraw(); }; });
+  box.querySelectorAll('[data-dadd]').forEach(function(b){ b.onclick = function(){ var k = b.dataset.dadd, rs = av.dates[k], st = null;
+    for(var m = 600; m + 60 <= AV_TO; m += 30){ if(!rs.some(function(p){ return m < p[1] + 30 && m + 60 > p[0] - 30; })){ st = m; break; } }
+    if(st === null){ toastMsg('This day is already full. Change the times instead.'); return; } av.dates[k] = rs.concat([[st, st + 60]]); redraw(); }; });
+  box.querySelectorAll('[data-dx]').forEach(function(b){ b.onclick = function(){ syncForm(); delete av.dates[b.dataset.dx]; AV.dirty = true; drawAvail(); }; });
   box.querySelectorAll('[data-off]').forEach(function(b){ b.onclick = function(){ syncForm(); av.blocked = (av.blocked || []).filter(function(x){ return x !== b.dataset.off; }); AV.dirty = true; drawAvail(); }; });
   var ws = document.getElementById('avWho'); if(ws) ws.onchange = function(){ if(AV.dirty && !confirmLeave()){ ws.value = AV.who; return; } AV.who = ws.value; loadAvail(); };
   box.querySelectorAll('[data-avedit]').forEach(function(b){ b.onclick = function(){ if(AV.dirty && !confirmLeave()) return; AV.who = b.dataset.avedit; AV.teamOpen = true; loadAvail(); box.scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
   var tm = box.querySelector('.av-team'); if(tm) tm.ontoggle = function(){ AV.teamOpen = tm.open; };
   document.getElementById('avSave').onclick = function(){ var sv = this; syncForm(); sv.disabled = true; sv.textContent = 'Saving…';
-    post('availsave', { who: AV.who, avail: { week: W, max: av.max, notice: av.notice, blocked: av.blocked || [], note: av.note, from: av.from || '', until: av.until || '' } }).then(function(r){
+    post('availsave', { who: AV.who, avail: { week: W, max: av.max, notice: av.notice, blocked: av.blocked || [], note: av.note, from: av.from || '', until: av.until || '', buffer: av.buffer || 0, window: av.window || 0, dates: av.dates || {} } }).then(function(r){
       if(!r.ok){ sv.disabled = false; sv.textContent = 'Save availability'; toastMsg(r.error || 'Could not save'); return; }
       AV.av = r.avail; AV.week = avClone(r.avail.week); AV.dirty = false; toastMsg('🗓 Availability saved'); confetti();
       if(S.ta) post('availlist', { fresh: true }).then(function(l){ if(l.ok){ AV.team = l.list; AV.people = l.people; } drawAvail(); }); else drawAvail(); })
@@ -2203,11 +2223,12 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
   j.people.forEach(function(p){
     h += '<div class="sl-p"><div class="sl-ph"><b>' + esc(p.name) + '</b>' + (p.hasHours ? '' : '<span class="sl-warn">has not set availability yet' + (S.ta && p.email ? ' · <a href="#" data-avfor="' + esc(p.email) + '">Fill it for them</a> (if they shared their free time)' : ', ask them to fill My interviews → availability') + '</span>') +
       '<span class="hint">' + (p.cal === 'ok' ? 'Google Calendar checked (orange = busy there)' : p.cal === 'error' ? 'Google Calendar could not be read' : 'Has not connected Google Calendar yet') + (p.max ? ' · max ' + p.max + '/day' : '') + (p.notice ? ' · ' + p.notice + 'h notice' : '') + (p.note ? ' · “' + esc(p.note) + '”' : '') + '</span></div>';
-    var rows = p.days.filter(function(d){ return d.wins.length || d.booked.length || d.off || d.full; });
+    var rows = p.days.filter(function(d){ return !d.beyond && (d.wins.length || d.booked.length || d.off || d.full); });
+    if(p.buffer || p.window) h += '<div class="hint" style="margin:-2px 0 4px">' + [p.buffer ? 'keeps ' + p.buffer + ' min free around interviews' : '', p.window ? 'can be booked up to ' + p.window + ' days ahead' : ''].filter(Boolean).join(' · ') + '</div>';
     if(!rows.length) h += '<div class="hint">' + (p.hasHours ? 'No free slots in this period.' : '') + '</div>';
     rows.forEach(function(d){ var dt = new Date(d.date + 'T00:00:00');
       h += '<div class="sl-day"><span class="sl-dl">' + esc(dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) + '</span><div class="sl-ch">' +
-        (d.off ? '<span class="sl-x">Day off</span>' : '') + (d.full ? '<span class="sl-x">Daily max reached</span>' : '') +
+        (d.off ? '<span class="sl-x">Day off</span>' : '') + (d.custom && !d.off ? '<span class="sl-x" style="opacity:.8">Different hours today</span>' : '') + (d.full ? '<span class="sl-x">Daily max reached</span>' : '') +
         d.wins.map(function(w){ return '<button type="button" class="sl-w' + (w.clash ? ' clash' : '') + '" data-ws="' + esc(w.s) + '" title="' + (w.clash ? 'Free by their hours, but Google Calendar shows something in this window' : 'Free') + '">' + (w.clash ? '⚠ ' : '') + esc(slTime(w.s)) + '–' + esc(slTime(w.e)) + '</button>'; }).join('') +
         d.booked.map(function(x){ return '<span class="sl-b" title="Already booked">' + esc(slTime(x.s)) + ' ' + esc(x.what) + '</span>'; }).join('') + '</div></div>'; });
     h += '</div>'; });
@@ -2285,7 +2306,8 @@ function slCheck(){ var el = document.getElementById('slCheck'), j = SL.data; if
   var p0 = v.split(/[-T:]/), s0 = new Date(+p0[0], +p0[1] - 1, +p0[2], +p0[3], +p0[4]).getTime(), e0 = s0 + mins * 60000, key = v.slice(0, 10);
   el.innerHTML = j.people.map(function(p){ var d = p.days.filter(function(x){ return x.date === key; })[0] || { wins: [], booked: [], busy: [] }, ok = d.wins.some(function(w){ return new Date(w.s).getTime() <= s0 && new Date(w.e).getTime() >= e0; });
     var bk = d.booked.filter(function(x){ return new Date(x.s).getTime() < e0 && new Date(x.e).getTime() > s0; })[0], bz = (d.busy || []).filter(function(x){ return new Date(x.s).getTime() < e0 && new Date(x.e).getTime() > s0; })[0];
-    var msg = bk ? '⚠ already has ' + bk.what + ' at ' + slTime(bk.s) : d.off ? '⚠ marked this day off' : d.full ? '⚠ already at their daily max' : !p.hasHours ? '• no availability set, check with them' : ok ? '✓ free by their hours' : '⚠ outside their available hours';
+    var gb = (p.buffer || 0) * 60000, near = !bk && gb && d.booked.filter(function(x){ return new Date(x.s).getTime() - gb < e0 && new Date(x.e).getTime() + gb > s0; })[0];
+    var msg = bk ? '⚠ already has ' + bk.what + ' at ' + slTime(bk.s) : d.beyond ? '⚠ beyond how far ahead they can be booked (' + p.window + ' days)' : near ? '⚠ too close to ' + near.what + ' at ' + slTime(near.s) + ' (they keep a ' + p.buffer + '-min gap)' : d.off ? '⚠ marked this day off' : d.full ? '⚠ already at their daily max' : !p.hasHours ? '• no availability set, check with them' : ok ? '✓ free by their hours' : '⚠ outside their available hours';
     if(bz) msg += (bz.kind === 'ooo' ? ' · ⚠ out of office in Google Calendar' : ' · ⚠ Google Calendar shows a meeting then');
     return '<div class="' + (/^✓/.test(msg) && !bz ? 'ok' : 'warn') + '"><b>' + esc(p.name) + ':</b> ' + esc(msg) + '</div>'; }).join(''); }
 function bindNxJob(){ var s = document.getElementById('nxjob'); if(s) s.onchange = function(){ S.nxJob = this.value; loadNext(); }; }
