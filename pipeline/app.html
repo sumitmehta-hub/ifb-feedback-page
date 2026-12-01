@@ -374,7 +374,7 @@ b.pn,.sub b,.hint b,.dtbl td b{color:var(--ink);font-weight:800}
 .fb{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
 .fb .c{white-space:pre-line;color:var(--ink2);font-size:13.5px;margin-top:4px}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap;background:#ecebf2;color:#4a4560}
-span.nmpick{display:inline-flex;gap:6px}.chip.nomeet{background:#fff1e6;color:#9a3412;border:1px solid #fdba74;font-weight:700}.btn.warnb{background:#c2410c;border-color:#c2410c;color:#fff}.btn.warnb:hover{background:#9a3412}.tile.hot b{color:#c2410c}.chip.ok{background:var(--ok-l);color:var(--ok)}.chip.pend{background:var(--warn-l);color:var(--warn)}.chip.bad{background:var(--bad-l);color:var(--bad)}.chip.br{background:var(--brand-l);color:var(--brand-d)}
+span.nmpick{display:inline-flex;gap:6px}.qclear{margin:2px 2px 12px;padding:8px 12px;border-radius:10px;background:var(--ok-l);color:var(--ok);font-size:13px;font-weight:600}.chip.nomeet{background:#fff1e6;color:#9a3412;border:1px solid #fdba74;font-weight:700}.btn.warnb{background:#c2410c;border-color:#c2410c;color:#fff}.btn.warnb:hover{background:#9a3412}.tile.hot b{color:#c2410c}.chip.ok{background:var(--ok-l);color:var(--ok)}.chip.pend{background:var(--warn-l);color:var(--warn)}.chip.bad{background:var(--bad-l);color:var(--bad)}.chip.br{background:var(--brand-l);color:var(--brand-d)}
 .tl{position:relative;padding-left:18px}
 .tl:before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--brand-line)}
 .ev{position:relative;margin-bottom:12px}
@@ -2558,7 +2558,9 @@ function viewWork(){
     '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + (k[0] === 'today' || k[0] === 'evalmiss' || k[0] === 'nomeet' ? ' · click to open the interview' : ' · click a name to open the candidate'), wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn);margin-top:6px">' + esc(S.sumErr) + '</div>' : '') + '</div>' +
     (MYFB.mine && !S.viewAs ? '<section class="card fbgive' + (giveRows.length ? '' : ' done') + '"><h3><span class="ci">✍️</span>Your feedback to give <span class="qn">' + giveRows.length + '</span></h3>' + (giveRows.length ? '<div class="hint" style="margin:-4px 0 8px">Interviews you sat on (Blitz too). Fill it here instead of a note: it goes into Recruit and the evaluation files itself once the panel has answered.</div>' + giveRows.join('') : '<div class="hint">All done 🎉 Nothing waiting for your feedback. Interviews you take show up here once they end.</div>') + '</section>' : '') +
-    '<div class="qgrid">' + cards.map(function(k){ return qCard(k[0], k[1], k[2], k[3], k[4], k[5]); }).join('') + '</div>' +
+    // 1 Dec (Sumit): an empty card is hidden; one line names what is all clear (the chips above still show the 0s)
+    (function(){ var clear = cards.filter(function(k){ return !k[4].length; }); return clear.length ? '<div class="qclear">🎉 All clear: ' + clear.map(function(k){ return k[1] + ' ' + esc(k[2]); }).join(' · ') + '</div>' : ''; })() +
+    '<div class="qgrid">' + cards.filter(function(k){ return k[4].length; }).map(function(k){ return qCard(k[0], k[1], k[2], k[3], k[4], k[5]); }).join('') + '</div>' +
     '<div class="hint" style="margin:12px 2px;font-size:12px">Older work is left out: ' + D.oldEval + ' missing evaluations over ' + EVAL_DAYS + ' days, ' + D.oldPass + ' passes over ' + PASS_DAYS + ' days, ' + D.dormant.length + ' candidates untouched ' + ACTIVE_DAYS + '–' + HIDE_DAYS + ' days, ' + D.hidden + ' older than ' + HIDE_DAYS + ' days.</div>';
   bindJobSelect();
   document.getElementById('wrf').onclick = function(){ loadSum(true, viewWork); };
