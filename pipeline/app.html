@@ -3517,6 +3517,9 @@ var TA = [
    bul: ['Every list of interviews or evaluations opens the card (My work, Hiring overview, Interviews tiles)', '👤 Open candidate on the card goes to the candidate’s Rounds', 'Held interviews show only what fits: Remind, Open in Recruit, Reschedule'] }
 ];
 var IV = [
+ { id: 'avlimits', ic: '⏱', name: 'Gap, booking window and different hours', isNew: true, where: 'My interviews → My availability', go: 'mine', spot: function(){ return document.getElementById('avBuf') || document.getElementById('avbox'); },
+   text: 'Three more ways to shape when you can be booked, like Google\'s appointment schedule: keep a gap before and after each interview, say how far ahead you can be booked, and set different hours for a single date.',
+   bul: ['Gap between interviews: slots right next to another interview are not offered', 'Book me up to: 7, 14, 30, 60 or 90 days ahead', 'Days off and different hours: pick a date, then Day off or Different hours (shown in green in the preview)'] },
  { id: 'givefb', ic: '✍️', name: 'Give feedback here or in Recruit', isNew: true, where: 'My interviews → Evaluations to fill', go: 'mine', spot: function(){ return document.querySelector('.mi-row.due') || document.querySelector('.mi-kpis'); },
    text: 'Every evaluation you owe has ✍️ Give feedback: scores, comments and your recommendation, filled right here and sent to Recruit for you. Prefer Recruit? Fill in Recruit ↗ is right beside it.',
    bul: ['Works straight after the interview, no waiting for the reminder', 'My feedback → 👁 View feedback shows what you filled; open it again to correct it'] },
@@ -3533,12 +3536,12 @@ var IV = [
  TA[7],
  TA[8]
 ];
-TA.push(IV[0]);   // 30 Nov: TA run Blitz rounds too, so they see Give feedback here or in Recruit
+TA.push(IV[0], IV[1]);   // 30 Nov: TA run Blitz rounds too, so they see Give feedback here or in Recruit; 1 Dec: and the availability limits (they fill it for others)
 var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
