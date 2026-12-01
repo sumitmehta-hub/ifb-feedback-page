@@ -2140,7 +2140,14 @@ function loadNext(){
   var cid = j.candidate.id;
   box.innerHTML = '<div class="nx"><span class="hint">Loading next steps…</span></div>';
   var pre = S.flowPre && S.flowPre.c === cid && S.flowPre.j === String(S.nxJob) && S.flowPre.at > Date.now() - 60000 ? S.flowPre.p : null; S.flowPre = null;
-  (pre || post('flow', { candId: cid, jobId: S.nxJob })).then(function(f){ if(!S.cj || S.cj.candidate.id !== cid) return; S.nx = f; drawNext(); })
+  // 1 Dec (Rashika saw "Assessment complete" twice): right after a move Recruit can still report the old status on the job
+  // for a few seconds, so the same buttons came back. If so, wait and ask again (up to ~10 s) instead of offering them.
+  var jm = S.justMoved && S.justMoved.c === cid && S.justMoved.j === String(S.nxJob) && S.justMoved.at > Date.now() - 30000 ? S.justMoved : null, tries = 0;
+  var got = function(f){ if(!S.cj || S.cj.candidate.id !== cid) return;
+    if(jm && f && f.ok !== false && f.status === jm.from && tries < 4){ tries++; box.innerHTML = '<div class="nx"><span class="hint"><span class="spin sm" aria-hidden="true"></span> Saved as ' + esc(jm.to) + '. Waiting for Recruit to show it…</span></div>'; setTimeout(function(){ post('flow', { candId: cid, jobId: S.nxJob }).then(got).catch(function(e){ box.innerHTML = '<div class="nx"><span class="hint">' + esc(e.message) + '</span></div>'; }); }, 2500); return; }
+    if(jm && f && f.status !== jm.from) S.justMoved = null;
+    S.nx = f; drawNext(); };
+  (pre || post('flow', { candId: cid, jobId: S.nxJob })).then(got)
     .catch(function(e){ box.innerHTML = '<div class="nx"><span class="hint">' + esc(e.message) + '</span></div>'; });
 }
 // ---------- interview guide (Sumit 26 Nov, from the Blitz vs R1 research) ----------
@@ -2347,7 +2354,7 @@ function doStep(k){
   var b = document.getElementById('nxgo'); b.disabled = true; b.textContent = 'Saving in Recruit…';
   post('move', body).then(function(r){
     if(!r.ok){ toastMsg(r.error || 'Could not save'); if(r.stale){ loadNext(); return; } b.disabled = false; b.textContent = 'Confirm: ' + st.label; return; }
-    toastMsg('🎉 Done: ' + st.label); confetti(); SL.cache = {};
+    toastMsg('🎉 Done: ' + st.label); confetti(); SL.cache = {}; S.justMoved = { c: f.candId, j: String(f.jobId), from: f.status, to: r.status || st.to, at: Date.now() };
     if(st.kind === 'schedule' && r.ivId) setTimeout(function(){ openIvCard(r.ivId, {}); }, 700);
     (S.rows || []).forEach(function(x){ if(x.id === f.candId && String(S.jobId) === String(f.jobId)){ x.Candidate_Status = r.status; x._st = stageOf(r.status); } });
     S.ivFresh = true;
