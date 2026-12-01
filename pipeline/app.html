@@ -579,7 +579,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .fbedit-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.fbedit-row .hint{font-size:12px}
 .fbform{display:grid;gap:10px}.fbform h4{margin:0;font-size:15px}.fbform label{display:grid;gap:5px;font-size:12.5px;font-weight:700;color:var(--ink2)}
 .fbform select,.fbform textarea,.fbform input{font:inherit;font-size:14px;font-weight:500;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink)}
-.fbgive{margin:12px 0;background:#fff;border:1px solid var(--line);border-top:4px solid var(--warn);border-radius:14px;padding:14px 16px}.fbgive.done{border-top-color:var(--ok);padding-top:10px;padding-bottom:10px}.fbgive h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}.fbgive .qrow{cursor:default}
+.fbgive{--c:var(--warn);margin:12px 0;background:#fff;border:1px solid var(--line);border-top:4px solid var(--warn);border-radius:14px;padding:14px 16px}.fbgive.done{--c:var(--ok);border-top-color:var(--ok);padding-top:10px;padding-bottom:10px}.fbgive h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}.fbgive .qrow{cursor:default}
 .myfb-form{margin:2px 0 12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--brand-ll)}.myfb-form .fbform{display:flex;flex-direction:column;gap:10px}.myfb-form h4{margin:6px 0 0;font-size:13px}.myfb-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}.myfb-form select,.myfb-form textarea,.myfb-form input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
 .myfb-q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.myfb-qt{font-size:13px}.myfb-q .myfb-qc{grid-column:1/-1}.myfb-late{padding:10px 12px;border-radius:10px;background:var(--warn-l);border:1px solid var(--warn-line);color:var(--warn);font-size:13px}
 @media (max-width:520px){.myfb-q{grid-template-columns:1fr}}
@@ -616,7 +616,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .qmenu{position:relative;display:inline-block}.qmenu>summary{list-style:none;cursor:pointer;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;border:1px solid transparent;color:var(--ink2);font-weight:800;font-size:16px;line-height:1}.qmenu>summary::-webkit-details-marker{display:none}.qmenu>summary:hover,.qmenu[open]>summary{border-color:var(--line);background:#fff}
 .qmenu-p{position:absolute;right:0;top:34px;z-index:30;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 28px rgba(43,17,96,.16);padding:6px;white-space:nowrap}
 .nxlock{display:flex;gap:8px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--warn-l);border:1px solid var(--warn-line);font-size:13.5px;margin:8px 0}
-.skipx{margin:4px 0 8px}.skipx>summary{cursor:pointer;font-size:12.5px;color:var(--muted);list-style:none}.skipx>summary::-webkit-details-marker{display:none}.skipx>summary::before{content:'▸ '}.skipx[open]>summary::before{content:'▾ '}.skipx label{margin-top:6px}
+.skipbox{display:grid;gap:8px;margin-top:8px}.skipbox label{display:grid;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink2)}.skipbox select,.skipbox textarea{font:inherit;font-weight:500;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:#fff;color:var(--ink)}.skipbox .skipn{justify-self:end;font-weight:600}.skipbox .skipn.ok{color:var(--ok)}.skipbox label.skipsure{display:flex;align-items:center;gap:8px;font-weight:600}.skipwait{display:flex;gap:8px;align-items:flex-start;margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--warn-l);border:1px solid var(--warn-line);color:var(--ink2);font-size:12.5px}.skipwait b{color:var(--warn)}.skipx{margin:4px 0 8px}.skipx>summary{cursor:pointer;font-size:12.5px;color:var(--muted);list-style:none}.skipx>summary::-webkit-details-marker{display:none}.skipx>summary::before{content:'▸ '}.skipx[open]>summary::before{content:'▾ '}.skipx label{margin-top:6px}
 .resdoc{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px 18px;max-height:calc(100vh - 250px);overflow:auto}.resdoc-b{font-size:13.5px;line-height:1.55;color:var(--ink)}.resdoc-b p{margin:0 0 6px}.resdoc-b h1,.resdoc-b h2,.resdoc-b h3{font-size:15px;margin:12px 0 6px}.resdoc-b ul,.resdoc-b ol{margin:0 0 8px;padding-left:20px}.resdoc-b table{border-collapse:collapse;width:100%;margin:6px 0}.resdoc-b td,.resdoc-b th{border:1px solid var(--line);padding:4px 6px;vertical-align:top}.resdoc-b img{max-width:100%;height:auto}
 .resbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.resn{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .resview{display:block;width:100%;height:calc(100vh - 250px);min-height:420px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
@@ -2244,7 +2244,7 @@ function drawNext(form){
   bindNxJob();
   box.querySelectorAll('[data-step]').forEach(function(b){ b.onclick = function(){ drawNext(b.dataset.step === form ? '' : b.dataset.step); var fi = box.querySelector('.nxform input, .nxform textarea'); if(fi) fi.focus(); }; });
   box.querySelectorAll('[data-fileeval]').forEach(function(b){ b.onclick = function(){ fileEval(b); }; });
-  var go = document.getElementById('nxgo'); if(go) go.onclick = function(){ doStep(form); };
+  var go = document.getElementById('nxgo'); if(go) go.onclick = function(){ doStep(form); }; skipBind(document.querySelector('.nxform'));
   if(f.canWrite && !form) f.steps.forEach(function(st){ if(st.kind === 'schedule'){ slotsFetch(st.panelId ? [st.panelId] : [], []).catch(function(){}); teamFetch().catch(function(){}); } });
   if(document.getElementById('nxSlots')) loadSlots();
   if(document.getElementById('nxassess')) loadAssess();
@@ -2382,8 +2382,9 @@ function nxForm(st, f){
       '<div class="nxnote">Interviewer: ' + (st.panel ? '<b>' + esc(st.panel) + '</b> (from the job’s interview panel)' : '<b style="color:var(--warn)">none set on the job</b>, so add someone in Panel availability above (the first person you add becomes the interviewer)') + '. Recruit’s usual scheduling automations run, and the interviewer gets the heads-up card on Cliq. Once it is booked, the interview card opens so you can add people and send the Google Meet invite.</div>';
   }
   if(st.reason) h += '<label>' + (st.reason === 'withdrawal' ? 'Withdrawal reason' : 'Rejection reason') + ' (required)<textarea id="nxreason" placeholder="Why? Saved on the candidate and as a note with the stage, e.g. Rejected after R2."></textarea></label>';
-  if(locked) h += '<div class="nxlock">🔒 <span><b>Evaluation first.</b> This round’s evaluation isn’t filed in Recruit yet. File it (or remind the panel from the line above), then come back to move the candidate.</span></div>' +
-    '<details class="skipx"><summary>Can’t get the evaluation at all?</summary><label>Reason to skip it (required, 10+ characters; saved as Evaluation Bypass Reason and seen in the overview)<textarea id="nxbypass" placeholder="e.g. Interviewer has left; decision taken on the call with the hiring manager."></textarea></label></details>';
+  if(locked){ var gt = (f.gates || {})[st.gate] || {}, opensMs = skipOpensMs(gt.end || gt.start);
+    h += '<div class="nxlock">🔒 <span><b>Evaluation first.</b> This round’s evaluation isn’t filed in Recruit yet. File it (or remind the panel from the line above), then come back to move the candidate.</span></div>' +
+    '<details class="skipx"><summary>Can’t get the evaluation at all?</summary>' + (opensMs > Date.now() ? skipWaitHtml(opensMs) : skipFieldsHtml('nxs')) + '</details>'; }
   if(!st.reason) h += '<label>Comment (optional)<textarea id="nxnote" rows="2" placeholder="Anything the team should know about this move. Saved as a note on the candidate."></textarea></label>';
   var cName = (S.cj && S.cj.candidate && S.cj.candidate.Full_Name) || 'the candidate';
   h += '<div class="nxnote">Candidate status: <b>' + esc(recLbl(f.status)) + '</b> → <b>' + esc(st.to) + '</b><br><span class="hint">Changes ' + esc(cName) + '’s status on the ' + esc(f.jobTitle) + ' job, the same as Change Status in Recruit, so any status emails to the candidate go out as usual.</span></div>';
@@ -2392,10 +2393,11 @@ function nxForm(st, f){
 function doStep(k){
   var f = S.nx, st = f && f.steps.filter(function(x){ return x.k === k; })[0]; if(!st) return;
   var g = function(id){ var el = document.getElementById(id); return el ? el.value : ''; };
-  var body = { candId: f.candId, jobId: f.jobId, step: k, expect: f.status, reason: g('nxreason'), bypass: g('nxbypass'), note: g('nxnote'), start: g('nxwhen'), minutes: g('nxmin'), ivEmail: (SL.extra || [])[0] || '' };
+  var body = { candId: f.candId, jobId: f.jobId, step: k, expect: f.status, reason: g('nxreason'), bypass: g('nxstxt'), bypassWhy: g('nxswhy'), bypassSure: !!(document.getElementById('nxssure') || {}).checked, note: g('nxnote'), start: g('nxwhen'), minutes: g('nxmin'), ivEmail: (SL.extra || [])[0] || '' };
   var asel = document.getElementById('nxassess'); if(asel && asel.dataset.ready){ body.assessId = asel.value || 'none'; body.assessName = asel.value ? ((asel.options[asel.selectedIndex] || {}).textContent || '').split(' · ')[0] : ''; }
   if(st.reason && body.reason.trim().length < 5){ toastMsg('Please give a reason'); return; }
-  if(st.gate && !st.gateOk && body.bypass.trim().length < 10){ toastMsg('File the evaluation first. Only if it can’t be had: open “Can’t get the evaluation at all?” and write why.'); return; }
+  if(st.gate && !st.gateOk){ var sk = document.getElementById('nxswhy') ? skipRead('nxs') : { err: 'File the evaluation first. Only if it truly can’t be had: “Can’t get the evaluation at all?”' + (document.querySelector('.skipx .skipwait') ? ' opens ' + SKIP_WAIT_H + ' h after the interview.' : '') };
+    if(sk.err){ var dt = document.querySelector('.skipx'); if(dt) dt.open = true; toastMsg(sk.err); return; } }
   if(st.kind === 'schedule' && !body.start){ toastMsg('Pick the date and time'); return; }
   var b = document.getElementById('nxgo'); b.disabled = true; b.textContent = 'Saving in Recruit…';
   post('move', body).then(function(r){
@@ -2548,7 +2550,7 @@ function rowHtml(it, parts){
         : it.pend.map(function(f){ return '<button class="btn sm" data-qremind="' + esc(f.id) + '" data-stop="1" title="Remind ' + esc(f.who) + ' on Cliq">🔔 ' + esc(String(f.who).split(' ')[0]) + '</button>'; }).join('')) +
       (it.sub.length ? '<button class="btn sm primary" data-qfile="' + esc(v.id) + '" data-stop="1">File evaluation</button>' : !it.pend.length ? '<button class="btn sm" data-remeval="' + esc(v.id) + '" data-stop="1" title="Send the panel a Cliq reminder to fill the evaluation">🔔 Remind</button><a class="btn sm" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener" data-stop="1" title="Open the interview in Recruit">Open in Recruit ↗</a>' : '') +
       // 30 Nov (Tabir via Sumit): the evaluation should be there; skipping sits behind ⋯, not as a button on every row
-      '<details class="qmenu" data-stop="1"><summary title="More" aria-label="More options">⋯</summary><div class="qmenu-p"><button class="btn sm ghostb" data-qskip="' + esc(v.id) + '" data-stop="1" title="Only when the evaluation can’t be had (a reason is required)">Skip evaluation…</button></div></details>'; }
+      '<details class="qmenu" data-stop="1"><summary title="More" aria-label="More options">⋯</summary><div class="qmenu-p"><button class="btn sm ghostb" data-qskip="' + esc(v.id) + '" data-qopen="' + skipOpensMs(v.end || v.start) + '" data-stop="1" title="Only when the evaluation can’t be had. Opens ' + SKIP_WAIT_H + ' h after the interview; needs a reason">Skip evaluation…' + (skipOpensMs(v.end || v.start) > Date.now() ? ' <span class="hint">opens in ' + skipLeft(skipOpensMs(v.end || v.start)) + '</span>' : '') + '</button></div></details>'; }
   if(it.k === 'passed'){ what = rl + ': <b class="tok">' + esc(recLbl(v.status)) + '</b> · nothing booked · still at ' + esc(it.r.status) + triesSpan(it.candId); btn = cfBtn(it.candId, it.job) + '<span class="btn sm primary" data-qgo="schedule" role="button">Schedule ' + esc(it.next) + ' →</span>'; }
   if(it.k === 'rejected'){ what = rl + ': <b class="tbad">' + esc(recLbl(v.status)) + '</b> · status still ' + esc(it.r.status); btn = '<span class="btn sm bad" data-qgo="reject" role="button">Close as rejected →</span>'; }
   if(it.k === 'sched'){ what = esc(it.r.status) + ' · nothing booked' + triesSpan(it.candId); btn = cfBtn(it.candId, it.job) + '<span class="btn sm primary" data-qgo="schedule" role="button">Schedule ' + esc(it.next) + '</span>'; }
@@ -2619,15 +2621,34 @@ function viewWork(){
   if(S.wf && S.wf !== 'all'){ var el = document.getElementById('q-' + S.wf); S.wf = ''; if(el) setTimeout(function(){ el.scrollIntoView({ block: 'start' }); }, 50); }
   bindQRows(main); bindQActions(main);
 }
+// 2 Dec 2026 (Tabir, meeting): skipping an evaluation should take effort, or it becomes the habit; never impossible.
+// Opens SKIP_WAIT_H h after the interview, needs a reason from a fixed list + SKIP_MIN+ characters + a "chased the panel"
+// tick. The server (skipCheck) enforces the same rules for ⋯ → Skip and for moving past an unfiled evaluation.
+var SKIP_WAIT_H = 24, SKIP_MIN = 25, SKIP_WHY = [['left','Interviewer has left or is away'],['dropped','Candidate withdrew or dropped out'],['decided','Decided with the hiring manager outside the evaluation'],['noround','Round was not a real interview (e.g. GoodFit test, intro call)'],['other','Other']];
+function skipOpensMs(iso){ var t = new Date(iso || '').getTime(); return isNaN(t) ? 0 : t + SKIP_WAIT_H * 3600000; }
+function skipLeft(ms){ var h = Math.ceil((ms - Date.now()) / 3600000); return h <= 1 ? 'under an hour' : h + ' h'; }
+function skipWaitHtml(ms){ return '<div class="skipwait">⏳ <span><b>Skipping opens ' + SKIP_WAIT_H + ' hours after the interview</b>, in ' + esc(skipLeft(ms)) + ' (' + esc(new Date(ms).toLocaleString('en-IN', { weekday: 'short', hour: 'numeric', minute: '2-digit' })) + '). The panel gets a day first: remind them, or file the evaluation once their feedback is in.</span></div>'; }
+function skipFieldsHtml(p){
+  return '<div class="skipbox"><label>Why can’t the evaluation be had? <span class="hint">(required)</span><select id="' + p + 'why"><option value="">Pick a reason…</option>' + SKIP_WHY.map(function(w){ return '<option value="' + w[0] + '">' + esc(w[1]) + '</option>'; }).join('') + '</select></label>' +
+    '<label>What happened <span class="hint">(required, ' + SKIP_MIN + '+ characters)</span><textarea id="' + p + 'txt" rows="2" placeholder="e.g. Aviraj left on 28 Nov; the hiring manager decided on the call that she moves to R2."></textarea><span class="hint skipn" id="' + p + 'n">0 / ' + SKIP_MIN + '</span></label>' +
+    '<label class="skipsure"><input type="checkbox" id="' + p + 'sure"> I reminded the panel and the evaluation still can’t be had</label>' +
+    '<div class="hint">Saved on the candidate as Evaluation Bypass Reason with your name, and listed in Hiring overview. Pending panel reminders stop.</div></div>'; }
+function skipBind(root){ (root || document).querySelectorAll('.skipbox textarea').forEach(function(t){ var n = document.getElementById(t.id.replace(/txt$/, 'n')); t.oninput = function(){ var l = t.value.trim().length; if(n){ n.textContent = l + ' / ' + SKIP_MIN; n.classList.toggle('ok', l >= SKIP_MIN); } }; }); }
+function skipRead(p){ var g = function(s){ return document.getElementById(p + s); }, why = (g('why') || {}).value || '', txt = ((g('txt') || {}).value || '').trim(), sure = !!(g('sure') || {}).checked;
+  var err = !why ? 'Pick why the evaluation can’t be had' : txt.length < SKIP_MIN ? 'Add a few more words on what happened (' + SKIP_MIN + '+ characters)' : !sure ? 'Tick that you reminded the panel first' : '';
+  if(err){ var el = !why ? g('why') : txt.length < SKIP_MIN ? g('txt') : g('sure'); if(el) el.focus(); }
+  return { why: why, txt: txt, sure: sure, err: err }; }
 function bindQActions(main){
   main.querySelectorAll('[data-qskip]').forEach(function(b){ b.onclick = function(e){ e.stopPropagation();
     var row = b.closest('.trow,.qrow'), id = b.dataset.qskip; if(row.nextElementSibling && row.nextElementSibling.classList.contains('skipf')){ row.nextElementSibling.remove(); return; }
-    var f = document.createElement('div'); f.className = 'skipf';
-    f.innerHTML = '<label>Why skip this evaluation? <span class="hint">(required, 10+ characters; saved on the candidate as Evaluation Bypass Reason, and pending panel reminders stop)</span><textarea rows="2" placeholder="e.g. Candidate already accepted the offer; R1 evaluation not needed"></textarea></label><div style="display:flex;gap:8px"><button class="btn sm bad" type="button">Skip evaluation</button><button class="btn sm" type="button">Cancel</button></div>';
-    row.after(f); var ta = f.querySelector('textarea'), bs = f.querySelectorAll('button'); ta.focus();
+    var f = document.createElement('div'), opensMs = +b.dataset.qopen || 0; f.className = 'skipf';
+    var dd = b.closest('details'); if(dd) dd.open = false;
+    if(opensMs > Date.now()){ f.innerHTML = skipWaitHtml(opensMs) + '<div style="display:flex;gap:8px"><button class="btn sm" type="button">Close</button></div>'; row.after(f); f.querySelector('button').onclick = function(){ f.remove(); }; return; }
+    f.innerHTML = skipFieldsHtml('qs' + id) + '<div style="display:flex;gap:8px"><button class="btn sm bad" type="button">Skip evaluation</button><button class="btn sm" type="button">Cancel</button></div>';
+    row.after(f); skipBind(f); var bs = f.querySelectorAll('.btn'); f.querySelector('select').focus();
     bs[1].onclick = function(){ f.remove(); };
-    bs[0].onclick = function(){ var r = ta.value.trim(); if(r.length < 10){ toastMsg('Please give a reason (10+ characters)'); ta.focus(); return; } bs[0].disabled = true; bs[0].textContent = 'Saving…';
-      post('skipeval', { ivId: id, reason: r }).then(function(j){ if(!j.ok){ bs[0].disabled = false; bs[0].textContent = 'Skip evaluation'; toastMsg(j.error || 'Could not skip'); return; }
+    bs[0].onclick = function(){ var sk = skipRead('qs' + id); if(sk.err){ toastMsg(sk.err); return; } bs[0].disabled = true; bs[0].textContent = 'Saving…';
+      post('skipeval', { ivId: id, why: sk.why, reason: sk.txt, sure: true }).then(function(j){ if(!j.ok){ bs[0].disabled = false; bs[0].textContent = 'Skip evaluation'; toastMsg(j.error || 'Could not skip'); return; }
         confetti(); toastMsg('✅ Evaluation skipped' + (j.closed ? '; ' + j.closed + ' reminder' + (j.closed === 1 ? '' : 's') + ' stopped' : ''));
         var cid = row.dataset.qc, jid = row.dataset.qj, jr = S.jr[jid]; if(jr) (jr.rows || []).forEach(function(x){ if(x.id === cid) x.Evaluation_Bypass_Reason = (x.Evaluation_Bypass_Reason ? x.Evaluation_Bypass_Reason + '\n' : '') + j.line; });
         (S.act.feedback || []).forEach(function(x){ if(x.iv === id && x.st === 'Pending') x.st = 'Cancelled'; });
@@ -3434,7 +3455,7 @@ var HELP = [
   ['📞 Call', 'Notes the first call: current and expected CTC (in lakhs), notice period, experience, company, city and work location, plus anything else. Saved on the candidate in Recruit and as a “Screening call” note. Save & Qualify or Save & Not a fit does the next step too. 💰 6.5 L → 9 L on a row is current → expected CTC.']]},
  { h: 'My work lists', items: [
   ['Your feedback to give', 'Interviews you were on (Blitz included) where your feedback is still pending. Give feedback opens the form right there; it goes into Recruit like the Cliq card.'],
-  ['Evaluation missing', 'Interviews held in the last ' + EVAL_DAYS + ' days with no evaluation in Recruit. 🔔 Remind sends the panel a Cliq card; File evaluation files it from the panel feedback already in; Skip needs a reason.'],
+  ['Evaluation missing', 'Interviews held in the last ' + EVAL_DAYS + ' days with no evaluation in Recruit. 🔔 Remind sends the panel a Cliq card; File evaluation files it from the panel feedback already in; Skip opens 24 h after the interview and needs a reason from the list, the story (25+ characters) and a tick that the panel was reminded.'],
   ['Passed, book next round', 'The evaluation says move on (last ' + PASS_DAYS + ' days) but nothing is booked yet. Schedule opens the candidate with the booking form ready.'],
   ['Rejected, still open', 'The evaluation says reject but the candidate status is still open. Close as rejected opens the rejection form.'],
   ['To schedule', 'Selected or no-show, and nothing booked.'],
@@ -3444,7 +3465,7 @@ var HELP = [
   ['Correct feedback after filing', 'Recruit can\'t change a filed evaluation, so your correction is saved on your feedback with a dated Edited line and your reason, added as a note on the candidate, and the TA team gets a Cliq card. Works from My feedback here or from Give feedback on the old Recruit Bot card.']]},
  { h: 'Candidate panel', items: [
   ['Next step', 'Only the moves the hiring process allows from the current status. Every move updates Recruit the same way as Change Status, with an optional comment saved as a note.'],
-  ['Evaluation gate', 'Moving on after a round needs its evaluation filed in Recruit. Only when it truly can’t be had: ⋯ → Skip evaluation (My work), or “Can’t get the evaluation at all?” in the step, with a written reason (10+ characters).'],
+  ['Evaluation gate', 'Moving on after a round needs its evaluation filed in Recruit. Only when it truly can’t be had: ⋯ → Skip evaluation (My work), or “Can’t get the evaluation at all?” in the step, 24 h after the interview at the earliest, with a reason from the list, what happened (25+ characters) and a tick that the panel was reminded.'],
   ['Blitz checklist', 'Three knockout questions for the role type. Ask at least two; a pass needs real answers, not a summary of the CV.'],
   ['Interview checks (R1, R2, R3)', 'Camera on, no second screen, first 10 minutes on their own project or assignment, and ask why when answers sound read out.'],
   ['Rating meaning', '5 clearly above the bar · 4 meets the bar, likely to clear the next round · 3 borderline, write the doubt · 2 below the bar · 1 clear no or integrity issue.'],
@@ -3474,7 +3495,7 @@ var HELP = [
 var HOWTO = [
  { v: 'find', h: 'Find a candidate', ta: 1, steps: ['Type a name, email or phone in the top search (or press /).', 'Pick them from the list. The panel opens on Overview: journey, next step and details.', 'Rounds shows every interview with the evaluation and each interviewer\'s feedback; History is the Recruit timeline.', '↑ Prev / Next ↓ (or K / J) move through the list you came from.'] },
  { v: 'book', h: 'Book an interview round', ta: 1, steps: ['Open the candidate and pick Schedule R1, R2… under Next step.', 'Choose the day, start time and length. The line underneath reads it back.', 'Panel availability shows free slots from each interviewer\'s hours. Click one to use it, or keep your own time.', 'Book. The interview card opens: create the Google Meet invite, add an interviewer, reschedule or cancel.'] },
- { v: 'remind', h: 'Chase a missing evaluation', ta: 1, steps: ['My work → Evaluation missing lists rounds held with no evaluation in Recruit.', '🔔 Remind sends the panel a Cliq card asking them to fill it (once every 30 minutes at most).', 'If panel feedback is already in, File evaluation files it in Recruit for you.', 'No evaluation coming? Skip, with a reason that is saved in Recruit.'] },
+ { v: 'remind', h: 'Chase a missing evaluation', ta: 1, steps: ['My work → Evaluation missing lists rounds held with no evaluation in Recruit.', '🔔 Remind sends the panel a Cliq card asking them to fill it (once every 30 minutes at most).', 'If panel feedback is already in, File evaluation files it in Recruit for you.', 'No evaluation coming? From 24 h after the interview: ⋯ → Skip evaluation, pick why, say what happened, tick that you reminded the panel. Saved in Recruit.'] },
  { v: 'interviews', h: 'See the interviews for a day', ta: 1, steps: ['Open Interviews in the left bar.', 'Pick All, Yesterday, Today, Tomorrow or Next 7 days, or Pick a day for any date.', 'Every tile is clickable and lists the interviews behind it.', 'Manage opens the interview card; Open in Recruit ↗ opens it in Recruit.'] },
  { v: 'availability', h: 'Set your interview availability', steps: ['Open My interviews and scroll to My availability.', 'Tap Morning, Afternoon or Evening for each day. Combine them as you like.', '+ Add time adds your own hours; change them with the dropdowns.', 'Set a daily max, minimum notice and days off, then Save availability.'] },
  { v: 'numbers', h: 'Read the numbers', ta: 1, steps: ['Open Hiring overview.', 'Click any number, chip, chart part or table cell to see the candidates behind it.', 'Filter the list, or ⬇ Excel to download it.', 'Esc or ✕ closes it.'] }
@@ -3550,7 +3571,7 @@ var TA = [
    bul: ['Interviewers from the job’s panel are suggested first', 'Or let the candidate pick a time from a link'] },
  { id: 'remind', ic: '🔔', name: 'Remind the panel to fill evaluations', isNew: true, where: 'My work → Evaluation missing, the Rounds tab, or the interview card', go: 'work', spot: function(){ return byHead('Evaluation missing'); }, clip: 'remind',
    text: '🔔 Remind sends the interviewer a Cliq card asking them to fill the evaluation. When the panel feedback is already in, File evaluation files it in Recruit for you.',
-   bul: ['At most one reminder every 30 minutes per interview', 'Skip needs a reason, saved in Recruit'] },
+   bul: ['At most one reminder every 30 minutes per interview', 'Skip opens 24 h after the interview, with a reason, what happened and a tick; saved in Recruit'] },
  { id: 'iv', ic: '🗓️', name: 'Interviews by day', where: 'Left bar → Interviews', go: 'iv', spot: function(){ return document.querySelector('.ivseg'); }, clip: 'interviews',
    text: 'Yesterday, today and the next 7 days in one list. Pick All, Yesterday, Today, Tomorrow, Next 7 days, or any date.',
    bul: ['Colours show whether feedback is in', 'Every tile opens the interviews behind it'] },
@@ -3631,6 +3652,10 @@ var IV = [
 ];
 TA.push(IV[0], IV[1]);
 // 1 Dec (Sumit): interviews booked without a video link were invisible; shown first for TA (after IV is built, so TA[n] refs above stay right)
+// 2 Dec (Tabir): skipping an evaluation takes effort now (24 h wait, reason list, 25+ characters, reminded-panel tick)
+TA.unshift({ id: 'skiprules', ic: '📝', name: 'Skipping an evaluation takes longer', isNew: true, where: 'My work → Evaluation missing → ⋯ · Candidate → Next step → Can’t get the evaluation at all?', go: 'work', spot: function(){ return document.getElementById('q-evalmiss') || document.querySelector('.qjump'); },
+  text: 'Evaluations are how hiring decisions are recorded, so skipping one is now the last resort. It opens 24 hours after the interview, so the panel gets a day to fill it. Then pick why it can’t be had, say what happened and tick that you reminded the panel.',
+  bul: ['Before 24 h: remind the panel, or File evaluation once their feedback is in', 'Reasons: interviewer left or away, candidate dropped out, decided with the hiring manager, not a real interview, other', 'Saved on the candidate as Evaluation Bypass Reason with your name and listed in Hiring overview'] });
 TA.unshift({ id: 'nomeet', ic: '🎥', name: 'No Meet link? You\'ll see it', isNew: true, where: 'My work → No Meet link yet · Interviews → No Meet link', go: 'work', spot: function(){ return document.getElementById('q-nomeet') || document.querySelector('.qjump'); },
   text: 'An upcoming interview with nothing to join now stands out: ⚠ No Meet link on the row, a No Meet link yet card in My work and a tile on Interviews. 🎥 Create Meet opens the interview card, where one click sends the Google Meet invite to the candidate, the panel and People Ops.',
   bul: ['GoodFit test or in-person round? Click No Meet needed → GoodFit / test or In person: it is noted in Recruit (Location) and the flag goes for everyone', 'Reference-check calls are never flagged', 'Booked in Recruit\'s own form? You get a Recruit Bot card on Cliq pointing here, because the Pipeline books, attaches the assessment and makes the Meet in one go'] });   // 30 Nov: TA run Blitz rounds too, so they see Give feedback here or in Recruit; 1 Dec: and the availability limits (they fill it for others)
@@ -3638,7 +3663,7 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
