@@ -2581,7 +2581,8 @@ function viewWork(){
   today = D.today.map(function(v, i){ var rid = myPend[v.id]; return rid && v.e < D.now ? today[i].replace('<div class="acts">', '<div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(rid) + '">✍️ Give feedback</button>') : today[i]; });
   today = today.map(function(x){ return x.replace(/^<!--QIV(\d+)-->(<div class="qrow" )/, '$2data-qiv="$1" '); });
   var nmList = D.ivs.filter(noMeet).sort(function(a, b){ return a.s - b.s; });
-  var nomeet = nmList.map(function(v){ return qRow(v.candId, v.jobId, '<b>' + esc(dayLabel(v.start)) + ' ' + esc(timeOf(v.start)) + '</b> ' + nm2(v.cand, v.job), esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : '') + (v.by ? ' · booked by ' + esc(v.by) : ''), MEET_CHIP + MEET_BTN(v.id)).replace('<div class="qrow" ', '<div class="qrow" data-qiv="' + esc(v.id) + '" '); });
+  // QA 1 Dec: the name first (it was cut off behind the day and time); the card title already says there is no link, so no chip
+  var nomeet = nmList.map(function(v){ return qRow(v.candId, v.jobId, nm2(v.cand, v.job), '<b>' + esc(dayLabel(v.start)) + ' ' + esc(timeOf(v.start)) + '</b> · ' + esc(String(v.round).replace(/ Interview$/, '')) + (v.panel.length ? ' · <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : '') + (v.by ? ' · booked by ' + esc(v.by) : ''), MEET_BTN(v.id)).replace('<div class="qrow" ', '<div class="qrow" data-qiv="' + esc(v.id) + '" '); });
   var cards = [['today','🗓','Interviews today','Who you are meeting and the join links',today,'#8644f0'],
     ['nomeet','🎥','No Meet link yet','Upcoming, nothing to join: create the Meet so the candidate and panel get the invite',nomeet,'#c2410c'],
     ['evalmiss','📝','Evaluation missing','Held in the last ' + EVAL_DAYS + ' days, no evaluation in Recruit',by('evalmiss'),'#c8102e'],
