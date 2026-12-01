@@ -1477,8 +1477,8 @@ var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash
   'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback',
-  availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording' };
-var US_DO = ['move', 'booklink', 'book', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
+  availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', formbook: 'Booked in Recruit’s form (nudged)' };
+var US_DO = ['move', 'booklink', 'book', 'formbook', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
 function usLabel(a){ return US_LABEL[a] || a; }
 function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); SPL.done();
   S.page = 'usage'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=usage'); closeDrawer(true); drawSide();
@@ -1487,7 +1487,7 @@ function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); 
     .catch(function(e){ main.innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; });
 }
 var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:home', 'view:job', 'view:cand', 'view:iv', 'view:ivcard', 'search']],
-  ['📅 Booking', ['slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec']],
+  ['📅 Booking', ['slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec', 'formbook']],
   ['➡️ Screening and moving candidates', ['view:screen', 'move']],
   ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
