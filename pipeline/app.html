@@ -2477,7 +2477,10 @@ var KIND = { evalmiss: ['📝','Evaluation missing','#d1003a',1], passed: ['✅'
 var NEXT = { blitz: 'R1', r1: 'R2', r2: 'R3', r3: 'Vibe check', vibe: 'reference check' };
 S.jr = S.jr || {};
 function isHead(){ return !!S.admin; }
-function scopeJobs(){ return (S.jobs || []).filter(function(x){ return x.group === 'open' && (!S.onlyMine || x.mine); }); }
+// 2 Dec (Sumit): the Hiring overview shows every open role to all TA, whatever My jobs / All jobs says; only an admin's
+// Recruiter filter narrows it. My work, Interviews and the job list still follow My jobs.
+function mineOnly(){ return S.onlyMine && !(S.page === 'dash' && S.ta && !S.viewAs); }
+function scopeJobs(){ var m = mineOnly(); return (S.jobs || []).filter(function(x){ return x.group === 'open' && (!m || x.mine); }); }
 function goWork(fromRoute){ hit('work'); if(S.page !== 'work') pageTop(); S.page = 'work'; S.jobId = ''; if(fromRoute !== true) writeHash('', ''); closeDrawer(true); drawSide(); loadSum(false, viewWork); }
 function goDash(fromRoute){ hit('dash'); if(S.page !== 'dash') pageTop(); S.page = 'dash'; S.jobId = ''; if(fromRoute !== true) writeHash('', ''); closeDrawer(true); drawSide(); loadSum(false, viewDash); }
 // Fast loading (25 Nov): 1) the last result is kept in this browser (per user, 12 h) and drawn at once; 2) fresh data
@@ -2542,7 +2545,7 @@ function buildSum(actIn){
   jobs.forEach(function(x){ ids[x.id] = x; });
   var rows = []; jobs.forEach(function(x){ ((S.jr[x.id] || {}).rows || []).forEach(function(r){ var u = tms(r.Updated_On || r.Created_Time);
     rows.push({ id: r.id, name: r.Full_Name, bypass: r.Evaluation_Bypass_Reason || '', status: r.Candidate_Status || '', st: String(r.Candidate_Status || '').toLowerCase(), stage: stageOf(r.Candidate_Status), upd: u, age: u ? Math.floor((now - u) / DAY) : 9999, created: tms(r.Created_Time), jobId: x.id, job: x.title }); }); });
-  var ivs = act.interviews.filter(function(v){ return !S.onlyMine || ids[v.jobId]; });
+  var ivs = act.interviews.filter(function(v){ return !mineOnly() || ids[v.jobId]; });
   var ivById = {}; ivs.forEach(function(v){ ivById[v.id] = v; v.rk = roundOf(v.round); v.s = tms(v.start); v.e = tms(v.end || v.start); v.rv = tms(v.reviewed); });
   var fb = act.feedback.filter(function(f){ return ivById[f.iv]; });
   var fbBy = {}; fb.forEach(function(f){ (fbBy[f.iv] = fbBy[f.iv] || []).push(f); });
@@ -2962,7 +2965,7 @@ function viewDash(){
   var heatOf = function(p, c){ return DP.ivs.filter(function(v){ var t = tms(v.created); return v.by === p && t >= c.s && t < c.s + 7 * DAY; }); };
   var heat = heatHtml(heatPeople, heatCols, function(p, c){ return heatOf(p, c).length; }, function(p, c){ return setDrill('ht_' + heatPeople.indexOf(p) + '_' + c.s, p + ': interviews booked, week of ' + c.label, 'booked by ' + p, heatOf(p, c).sort(function(a, b){ return b.s - a.s; }).map(ivItem), '#a3166a'); });
   // empty tables say why (Sumit 29 Nov: a bare "No data." looked broken while interviews were still loading)
-  var emptyWhy = !S.act ? (S.actErr ? 'Could not read interviews: ' + S.actErr + '. Use Refresh.' : '<span class="spin sm" aria-hidden="true"></span> Reading interviews…') : P && P.from < FB_SINCE ? 'Nothing here. Panel feedback is tracked from 16 Nov 2026.' : (S.onlyMine || S.viewAs ? 'Nothing in this view. Switch to All jobs or Recruiter: Everyone to see the whole team.' : P ? 'Nothing in ' + esc(PL) + '.' : 'Nothing in the last 30 days.');
+  var emptyWhy = !S.act ? (S.actErr ? 'Could not read interviews: ' + S.actErr + '. Use Refresh.' : '<span class="spin sm" aria-hidden="true"></span> Reading interviews…') : P && P.from < FB_SINCE ? 'Nothing here. Panel feedback is tracked from 16 Nov 2026.' : (mineOnly() ? 'Nothing in this view. Switch to All jobs or Recruiter: Everyone to see the whole team.' : P ? 'Nothing in ' + esc(PL) + '.' : 'Nothing in the last 30 days.');
   var tbl = function(id, head, body, num){ return '<div class="tblw"><table class="tbl dtbl" id="' + id + '"><thead><tr>' + head.map(function(h, i){ return '<th' + (i >= num ? ' class="n"' : '') + '>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
     (body.length ? body.map(function(r){ return '<tr>' + r.map(function(c, i){ return '<td' + (i >= num ? ' class="n"' : '') + '>' + (c && typeof c === 'object' ? (c.d && c.v !== 0 && c.v !== '0' ? '<span class="pcell" data-drill="' + c.d + '">' + esc(c.v) + '</span>' : esc(c.v)) : i === 0 ? '<b>' + esc(c) + '</b>' : esc(c)) + '</td>'; }).join('') + '</tr>'; }).join('') : '<tr><td colspan="' + head.length + '" class="hint">' + emptyWhy + '</td></tr>') + '</tbody></table></div>'; };
   var CARDC = { 'Screening quality': ['#b45309','🧭'], 'Candidate funnel': ['#7c6cf0','🔻'], 'Where active candidates are': ['#1d4ed8','🍩'], 'TA workload by week': ['#a3166a','🔥'], 'Interviews vs evaluations per week': ['#0f766e','📈'], 'Pass-through by round': ['#6a2bd6','🎯'], 'Interviews held per week': ['#0f766e','📈'], 'Role health': ['#c8102e','🩺'], 'TA team': ['#1d4ed8','👥'], 'Interviewer feedback pace': ['#b45309','⏱'] };
@@ -2988,7 +2991,7 @@ function viewDash(){
       { v: r[4], d: setDrill('pi_o_' + n, n + ': overdue', 'pending more than 24 h after the interview', mine.filter(function(f){ return f.st === 'Pending' && now - tms(f.end) > DAY; }).map(fbItem), '#d1003a') },
       r[5] === '0 min' ? 'during the call' : r[5], r[6]]; });
   main.innerHTML = jobSelect() +
-    '<div class="whead"><div><h1>Hiring overview</h1><div class="hint">' + (S.onlyMine ? '' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s' : 'Your') + '' : 'All') + ' ' + D.jobs.length + ' open roles · ' + (P ? esc(PL) + (P.prev ? ' vs the period before' : '') : 'this week so far vs the same point last week') + ' · candidates count as active if touched in the last ' + ACTIVE_DAYS + ' days</div></div>' +
+    '<div class="whead"><div><h1>Hiring overview</h1><div class="hint">' + (mineOnly() ? '' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s' : 'Your') + '' : 'All') + ' ' + D.jobs.length + ' open roles · ' + (P ? esc(PL) + (P.prev ? ' vs the period before' : '') : 'this week so far vs the same point last week') + ' · candidates count as active if touched in the last ' + ACTIVE_DAYS + ' days</div></div>' +
     '<div class="acts">' + perPicker() + sumHint() + '<button class="btn sm" id="drf">↻ Refresh</button><button class="btn sm" id="dwork">✅ Team to-do</button></div></div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn)">' + esc(S.sumErr) + '</div>' : '') + perNote(P) +
     '<div class="kpis">' +
