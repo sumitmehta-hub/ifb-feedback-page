@@ -1114,11 +1114,11 @@ function drawMyFb(){ var body = document.getElementById('myfbBody'), n = documen
     var roV = !!(MYFB.as && S.page === 'mine'), whoV = roV ? String(S.viewAs || '').split(' ')[0] : '';
     var hasRow = {}; MYFB.rows.forEach(function(r){ if(r.ivId) hasRow[r.ivId] = 1; });
     // no feedback row yet (the Recruit sweep makes them at 11:00 / 15:00): Give feedback makes it on the click
-    document.querySelectorAll('.mi-row.due[data-ivrow]').forEach(function(row){ var iv = row.dataset.ivrow; if(hasRow[iv] || row.querySelector('[data-myfb], [data-myfbnew], [disabled]')) return;
+    document.querySelectorAll('.mi-row.due[data-ivrow]').forEach(function(row){ var iv = row.dataset.ivrow; if(hasRow[iv] || row.querySelector('[data-myfb], [data-myfbnew], [disabled], .ns-done')) return;
       var rec = row.querySelector('.mrec'); if(rec){ rec.classList.remove('primary', 'mrec'); rec.classList.add('mq'); rec.textContent = 'Fill in Recruit ↗'; }
       var acts = row.querySelector('.mi-acts'); if(acts) acts.insertAdjacentHTML('afterbegin', roV ? '<button class="btn mb primary" type="button" disabled title="' + esc(whoV) + ' sees this button and fills it in their own My interviews">✍️ Give feedback</button>' : '<button class="btn mb primary" type="button" data-myfbnew="' + esc(iv) + '">✍️ Give feedback</button>'); });
     MYFB.rows.forEach(function(r){ if(r.status !== 'Pending' || !r.ivId) return;
-      document.querySelectorAll('.mi-row.due[data-ivrow="' + r.ivId + '"]').forEach(function(row){ if(row.querySelector('[data-myfb]')) return;
+      document.querySelectorAll('.mi-row.due[data-ivrow="' + r.ivId + '"]').forEach(function(row){ if(row.querySelector('[data-myfb], .ns-done')) return;
         var rec = row.querySelector('.mrec'); if(rec){ rec.classList.remove('primary', 'mrec'); rec.classList.add('mq'); rec.textContent = 'Fill in Recruit ↗'; }
         var acts = row.querySelector('.mi-acts'); if(acts) acts.insertAdjacentHTML('afterbegin', roV ? '<button class="btn mb primary" type="button" disabled title="' + esc(whoV) + ' sees this button and fills it in their own My interviews">✍️ Give feedback</button>' : '<button class="btn mb primary" type="button" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button>'); }); });
   }).catch(function(e){ body.textContent = e.message; });
@@ -1197,7 +1197,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
       post('myfbnoshow', { rowId: id, note: box.querySelector('.myfb-nsn').value.trim() }).then(function(r){
         if(!r.ok){ nsGo.disabled = false; nsGo.textContent = 'Confirm no show'; nsOut.style.color = 'var(--bad)'; nsOut.textContent = r.error || 'Could not save.'; return; }
         toastMsg(r.already ? 'Already marked as No Show' : r.moved ? '🚫 Marked as No Show: status is now ' + r.to : '🚫 Marked as No Show. The TA team has been told.'); drawMyFb();
-        document.querySelectorAll('[data-myfb="' + id + '"]').forEach(function(x){ if(!x.closest('#myfbBody')){ x.outerHTML = '<span class="chip">🚫 No show</span>'; } });
+        document.querySelectorAll('[data-myfb="' + id + '"]').forEach(function(x){ if(!x.closest('#myfbBody')){ x.outerHTML = '<span class="chip ns-done">🚫 No show</span>'; } });
         if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; });
         box.hidden = true; box.innerHTML = ''; })
       .catch(function(er){ nsGo.disabled = false; nsGo.textContent = 'Confirm no show'; nsOut.style.color = 'var(--bad)'; nsOut.textContent = er.message; }); };
