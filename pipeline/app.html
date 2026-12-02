@@ -1101,13 +1101,14 @@ function drawMyFb(){ var body = document.getElementById('myfbBody'), n = documen
       // 1 Dec: an empty My feedback card is hidden and named in the "None yet" line
       var box = document.getElementById('myfbbox'), mn = document.getElementById('miNone');
       if(box && mn){ box.hidden = true; var parts = (mn.dataset.n ? mn.dataset.n.split('|') : []).concat(['📝 My feedback (45 days)']); mn.textContent = 'None yet: ' + parts.join(' · '); mn.hidden = false; }
-      return; }
+      // 2 Dec fix: no early return, so due interviews still get their Give feedback button (first-time interviewers)
+    } else {
     body.className = ''; body.innerHTML = '<div class="hint" style="margin:-4px 0 8px">Your feedback from the last 45 days. Spotted a mistake? Open it and correct it, even after the evaluation is filed. You\'ll be asked why; the TA team sees the change.</div>' +
       MYFB.rows.map(function(r){ var d = r.end ? new Date(r.end) : null;
         return '<div class="mi-row myfb" data-myfbrow="' + esc(r.rowId) + '" data-myfbiv="' + esc(r.ivId || '') + '" title="' + (r.status === 'Pending' && !(MYFB.as && S.page === 'mine') ? 'Give your feedback' : 'See what was filled') + '"><div class="mi-when"><b>' + (d ? esc(d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })) : '—') + '</b><span>' + (d ? esc(timeOf(r.end)) : '') + '</span></div>' +
           '<div class="mi-main"><b>' + esc(r.candidate || 'Candidate') + '</b><span>' + esc(String(r.round || '').replace(/ Interview$/, '')) + (r.rec ? ' · ' + esc(recLbl(r.rec)) : '') + (r.rating ? ' · ' + esc(r.rating) + '/5' : '') + '</span></div>' +
           '<div class="mi-acts">' + myfbStat(r) + (r.status === 'Pending' && !(MYFB.as && S.page === 'mine') ? '<button class="btn mb primary" type="button" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button>' : '<button class="btn mb mfv" type="button" data-myfbv="' + esc(r.rowId) + '">👁 View feedback</button>') + '</div></div><div class="myfb-form" id="myfbf' + esc(r.rowId) + '" hidden></div>'; }).join('');
-    capRows(document.getElementById('myfbbox'), 5);
+    capRows(document.getElementById('myfbbox'), 5); }
     /* 30 Nov (Sumit): Evaluations to fill: Give feedback here first, "Fill evaluation in Recruit" kept for whoever prefers Recruit */
     // Recruiter filter: the same buttons the person sees, greyed (a form opened here would be filed under your name)
     var roV = !!(MYFB.as && S.page === 'mine'), whoV = roV ? String(S.viewAs || '').split(' ')[0] : '';
