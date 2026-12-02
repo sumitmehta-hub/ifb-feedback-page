@@ -181,6 +181,7 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.pnlp{width:min(820px,94vw)}.pnlb{overflow:auto;padding:0 0 4px}.pnl-hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px 10px;border-bottom:1px solid var(--line)}.pnl-hd h3{margin:0 0 4px;font-size:17px}.pnl-note{margin:10px 18px 0;padding:8px 12px;border-radius:10px;background:var(--brand-ll);color:var(--ink);font-size:13px}.pnl-rows{display:grid;gap:2px;padding:8px 18px}.pnl-row{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pnl-row:last-child{border-bottom:0}.pnl-lbl{font-weight:800;color:var(--ink);padding-top:4px}.pnl-who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pnl-who .mav{width:28px;height:28px;font-size:11px}.pnl-rd{display:inline-flex;gap:4px;flex-wrap:wrap}.pnl-sug{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.pnl-s{cursor:pointer;font:inherit;font-size:12.5px}.pnl-s.on{background:var(--brand);color:#fff;border-color:var(--brand)}.pnl-s b{margin-left:2px}.pnl-q{margin-top:6px;max-width:360px}.pnl-q input{width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px}.pnl-team{padding:0 18px 8px}.pnl-ft{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}.pnl-tell{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}.pnlcard .pnl-jrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}@media (max-width:560px){.pnl-row{grid-template-columns:1fr}.pnlcard .pnl-jrow{grid-template-columns:1fr auto}}
 .mdl{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px}.mdl .mbk{position:absolute;inset:0;background:rgba(27,21,48,.45);backdrop-filter:blur(2px);animation:fadeIn .18s ease}
 .mdl .mpn{position:relative;width:min(1100px,94vw);max-height:90vh;display:flex;flex-direction:column;background:#fff;border-radius:18px;border-top:5px solid var(--c);box-shadow:0 24px 60px rgba(43,17,96,.35);animation:fanIn .32s cubic-bezier(.2,.8,.2,1);transform-origin:50% 0}
 .mdl.out .mpn{animation:fanIn .18s ease reverse forwards}.mdl.out .mbk{animation:fadeIn .18s ease reverse forwards}
@@ -1524,9 +1525,9 @@ var US = { days: 28, data: null };
 var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash': 'Hiring overview', 'view:home': 'All jobs', 'view:job': 'Job board', 'view:cand': 'Candidate panel',
   'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
-  remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show',
+  remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show', panelset: 'Set an interview panel', panelnudge: 'Asked a panel member for hours',
   availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', formbook: 'Booked in Recruit’s form (nudged)', nomeetok: 'Marked No Meet needed' };
-var US_DO = ['move', 'booklink', 'book', 'formbook', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'myfbnoshow', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
+var US_DO = ['move', 'booklink', 'book', 'formbook', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'myfbnoshow', 'panelset', 'panelnudge', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
 function usLabel(a){ return US_LABEL[a] || a; }
 function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); SPL.done();
   S.page = 'usage'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=usage'); closeDrawer(true); drawSide();
@@ -1535,7 +1536,7 @@ function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); 
     .catch(function(e){ main.innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; });
 }
 var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:home', 'view:job', 'view:cand', 'view:iv', 'view:ivcard', 'search']],
-  ['📅 Booking', ['slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec', 'formbook', 'nomeetok']],
+  ['📅 Booking', ['panelset', 'panelnudge', 'slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec', 'formbook', 'nomeetok']],
   ['➡️ Screening and moving candidates', ['view:screen', 'move']],
   ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave', 'myfbnoshow']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
@@ -1874,7 +1875,7 @@ function viewJob(){
   var tiles = [['In process', sum(['screen','assess','blitz','r1','r2','r3','vibe','offer','hold']), '#8644f0'], ['Interviewing', sum(['blitz','r1','r2','r3','vibe']), '#0e7490'], ['Offer', sum(['offer']), '#1f7a00'], ['Hired', sum(['hired']), '#1f7a00'], ['Closed', S.scopeLoaded === 'all' ? sum(['closed']) : '—', '#d1003a'], ['All associated', S.scopeLoaded === 'all' ? rows.length : (job.candidates || rows.length), '#767085']];
   main.innerHTML = jobSelect() +
     '<div class="jh"><div style="min-width:0"><h1>' + esc(job.title) + '</h1><div class="meta">' + (job.group ? statusBadge(job) : '') + (job.dept ? '<span class="tag">' + esc(job.dept) + '</span>' : '') + (job.manager ? '<span class="jf"><i>Hiring manager</i><span class="pc">' + esc(job.manager) + '</span></span>' : '') + (job.recruiters && job.recruiters.length ? '<span class="jf"><i>Recruiters</i>' + job.recruiters.map(function(r){ return '<span class="pc">' + esc(r) + '</span>'; }).join('') + '</span>' : '') + (job.opened ? '<span class="jf"><i>Opened</i><b>' + esc(dt(job.opened)) + '</b></span>' : '') + '</div>' +
-      '<div class="panel"><span class="hint">Interview panel:</span>' + ((job.panel || []).length ? job.panel.map(function(p){ return '<span class="pr"><b>' + esc(p.round) + '</b> ' + esc(p.who) + '</span>'; }).join('') : '<span class="hint">not set on this job in Recruit</span>') + '</div></div>' +
+      '<div class="panel"><span class="hint">Interview panel:</span>' + ((job.panel || []).length ? job.panel.map(function(p){ return '<span class="pr"><b>' + esc(p.round) + '</b> ' + esc(p.who) + '</span>'; }).join('') : '<span class="hint" style="color:var(--warn)">not set yet</span>') + (S.ta || S.admin ? '<button class="btn sm' + ((job.panel || []).length ? '' : ' primary') + '" type="button" data-panelset="' + esc(job.id) + '">👥 ' + ((job.panel || []).length ? (S.ta ? 'Edit panel' : 'View panel') : (S.ta ? 'Set panel' : 'View panel')) + '</button>' : '') + '</div></div>' +
     '<div class="acts"><span class="hint">Updated ' + esc(ago(S.cachedAt) || 'now') + '</span><button class="btn sm" id="rf">↻ Refresh</button><a class="btn sm" href="' + RC + 'JobOpenings&id=' + esc(job.id) + '" target="_blank" rel="noopener">Open in Recruit ↗</a></div></div>' +
     // 1 Dec (Sumit): tiles at 0 (and Closed before it is loaded) are not drawn; zeros are named in one grey line
     '<div class="tiles jtiles">' + tiles.map(function(t, ti){ var ks = [['screen','assess','blitz','r1','r2','r3','vibe','offer','hold'], ['blitz','r1','r2','r3','vibe'], ['offer'], ['hired'], ['closed'], null][ti];
@@ -2621,6 +2622,9 @@ function viewWork(){
     '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + (k[0] === 'today' || k[0] === 'evalmiss' || k[0] === 'nomeet' ? ' · click to open the interview' : ' · click a name to open the candidate'), wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn);margin-top:6px">' + esc(S.sumErr) + '</div>' : '') + '</div>' +
     (MYFB.mine && !S.viewAs ? '<section class="card fbgive' + (giveRows.length ? '' : ' done') + '"><h3><span class="ci">✍️</span>Your feedback to give <span class="qn">' + giveRows.length + '</span></h3>' + (giveRows.length ? '<div class="hint" style="margin:-4px 0 8px">Interviews you sat on (Blitz too). Fill it here instead of a note: it goes into Recruit and the evaluation files itself once the panel has answered.</div>' + giveRows.join('') : '<div class="hint">All done 🎉 Nothing waiting for your feedback. Interviews you take show up here once they end.</div>') + '</section>' : '') +
+    // 2 Dec (Sumit): open roles in view with no interview panel; Set panel opens the editor pre-filled from history
+    (function(){ if(!S.ta || S.viewAs) return ''; var np = (S.jobs || []).filter(function(x){ return x.group === 'open' && (!S.onlyMine || x.mine) && !(x.panel || []).length; }); if(!np.length) return '';
+      return '<section class="card pnlcard"><h3><span class="ci">👥</span>No interview panel <span class="qn">' + np.length + '</span></h3><div class="hint" style="margin:-4px 0 8px">Without a panel, Schedule has no default interviewer and Send to next round has nobody to tell. Set panel suggests people from who interviewed for the job.</div>' + np.slice(0, 6).map(function(x){ return '<div class="pnl-jrow"><b>' + esc(x.title) + '</b><span class="hint">' + (x.candidates || 0) + ' candidates</span><button class="btn sm primary" type="button" data-panelset="' + esc(x.id) + '">👥 Set panel</button></div>'; }).join('') + (np.length > 6 ? '<div class="hint" style="margin-top:6px">+' + (np.length - 6) + ' more: open the job and use Set panel next to Interview panel.</div>' : '') + '</section>'; })() +
     // 1 Dec (Sumit): an empty card is hidden; one line names what is all clear (the chips above still show the 0s)
     (function(){ var clear = cards.filter(function(k){ return !k[4].length; }); return clear.length ? '<div class="qclear">🎉 All clear: ' + clear.map(function(k){ return k[1] + ' ' + esc(k[2]); }).join(' · ') + '</div>' : ''; })() +
     '<div class="qgrid">' + cards.filter(function(k){ return k[4].length; }).map(function(k){ return qCard(k[0], k[1], k[2], k[3], k[4], k[5]); }).join('') + '</div>' +
@@ -3131,6 +3135,67 @@ function whenRead(inp){
 document.addEventListener('input', function(e){ whenRead(e.target); }, true);
 new MutationObserver(function(){ document.querySelectorAll('input[type=datetime-local]').forEach(function(i){ if(!i.dataset.wr){ i.dataset.wr = '1'; whenRead(i); } }); }).observe(document.body, { childList: true, subtree: true });
 var GLOGO = '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M18.17 10.18c0-.63-.06-1.24-.16-1.82H10v3.44h4.59a3.93 3.93 0 01-1.7 2.58v2.14h2.74c1.61-1.48 2.54-3.66 2.54-6.34z" fill="#4285F4"/><path d="M10 18.5c2.3 0 4.24-.76 5.65-2.06l-2.74-2.14c-.77.52-1.75.82-2.91.82-2.24 0-4.13-1.51-4.81-3.54H2.36v2.2A8.49 8.49 0 0010 18.5z" fill="#34A853"/><path d="M5.19 11.58A5.07 5.07 0 014.92 10c0-.55.1-1.08.27-1.58V6.22H2.36A8.5 8.5 0 001.5 10c0 1.37.33 2.67.86 3.78l2.83-2.2z" fill="#FBBC05"/><path d="M10 4.88c1.26 0 2.39.43 3.28 1.28l2.46-2.46C14.23 2.32 12.3 1.5 10 1.5A8.49 8.49 0 002.36 6.22l2.83 2.2C5.87 6.39 7.76 4.88 10 4.88z" fill="#EA4335"/></svg>';
+/* 2 Dec 2026 (Sumit): interview panel editor. 17 of 19 open jobs had no panel, so Send to next round and the
+   Schedule default had nobody. Suggested from who actually interviewed each round of the job (last 120 days);
+   TA confirm or change; saved to the job in Recruit (one person per round); people newly added get a Recruit Bot
+   card asking them to set their interview hours. Readiness: hours set / Google connected. */
+var PNL = {};
+function panelReady(r, em){ var x = (r || {})[em] || {}; return '<span class="pnl-rd">' + (x.avail ? '<span class="chip br rok" title="Interview hours are set">🕒 hours set</span>' : '<span class="chip br rwarn" title="No interview hours yet: booking slots for them are guesses">🕒 no hours</span>') + (x.google ? '<span class="chip br" title="Google connected: calendar clashes are checked">📅 Google</span>' : '') + '</span>'; }
+function openPanel(jobId){
+  var old = document.getElementById('pnl'); if(old) old.remove();
+  var ov = document.createElement('div'); ov.className = 'mdl'; ov.id = 'pnl';
+  ov.innerHTML = '<div class="mbk"></div><section class="mpn pnlp" role="dialog" aria-modal="true" aria-labelledby="pnlT" style="--c:#8644f0"><div class="pnlb">' + loading('Reading who interviews for this job…') + '</div></section>';
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+  var close = function(){ ov.classList.add('out'); document.body.style.overflow = ''; setTimeout(function(){ ov.remove(); }, 180); };
+  ov.querySelector('.mbk').onclick = close;
+  var escK = function(e){ if(e.key === 'Escape' && document.getElementById('pnl')){ e.stopPropagation(); close(); document.removeEventListener('keydown', escK, true); } }; document.addEventListener('keydown', escK, true);
+  var body = ov.querySelector('.pnlb');
+  post('panel', { jobId: jobId }).then(function(j){
+    if(!document.getElementById('pnl')) return;
+    if(!j.ok){ body.innerHTML = '<div class="card err">' + esc(j.error || 'Could not read the panel.') + '</div>'; return; }
+    PNL = { j: j, pick: {}, sugg: {} };
+    j.rounds.forEach(function(r){ var c = j.current[r.k], s = (j.suggest[r.k] || [])[0];
+      if(c) PNL.pick[r.k] = { id: c.id, name: c.name, email: c.email };
+      else if(s && j.canEdit){ PNL.pick[r.k] = { id: s.id, name: s.name, email: s.email }; PNL.sugg[r.k] = 1; } else PNL.pick[r.k] = null; });
+    draw();
+  }).catch(function(e){ body.innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; });
+  function draw(){ var j = PNL.j, ed = j.canEdit;
+    var nSug = Object.keys(PNL.sugg).length;
+    var h = '<div class="pnl-hd"><div><h3 id="pnlT">👥 Interview panel</h3><div class="hint">' + esc(j.title) + ' · one person per round, saved on the job in Recruit. Schedule books this person by default; you can still add others on the interview card.</div></div><button class="btn sm" type="button" id="pnlX">✕ Close</button></div>' +
+      (nSug ? '<div class="pnl-note">✨ ' + nSug + ' round' + (nSug === 1 ? '' : 's') + ' pre-filled from who interviewed for this job recently. Check them, then Save.</div>' : '') + '<div class="pnl-rows">';
+    j.rounds.forEach(function(r){ var p = PNL.pick[r.k], sg = j.suggest[r.k] || [], cur = j.current[r.k];
+      h += '<div class="pnl-row" data-k="' + r.k + '"><div class="pnl-lbl">' + esc(r.label) + '</div><div class="pnl-main">' +
+        (p ? '<div class="pnl-who"><span class="mav" style="--c:' + hueOf(p.name) + '">' + esc(initials(p.name)) + '</span><b>' + esc(p.name) + '</b>' + (PNL.sugg[r.k] ? '<span class="chip br" style="--c:#8644f0">suggested</span>' : cur && cur.id !== p.id ? '<span class="chip br rwarn">changed</span>' : '') + panelReady(j.ready, p.email) +
+          (ed && p.email && !(j.ready[p.email] || {}).avail && cur && cur.id === p.id ? '<button class="btn sm" type="button" data-pnlnudge="' + esc(p.email) + '" title="Recruit Bot asks them in Cliq to set their interview hours">🔔 Ask for hours</button>' : '') +
+          (ed ? '<button class="btn sm" type="button" data-pnlclear="' + r.k + '" title="Nobody on this round">✕</button>' : '') + '</div>' : '<div class="hint">' + (ed ? 'Nobody yet: pick below.' : 'Not set.') + '</div>') +
+        (sg.length ? '<div class="pnl-sug"><span class="hint">Interviewed this round:</span>' + sg.map(function(x, i){ return '<button type="button" class="chip pnl-s' + (p && p.id === x.id ? ' on' : '') + '" data-pnls="' + r.k + '|' + i + '"' + (ed ? '' : ' disabled') + '>' + esc(x.name) + ' <b>' + x.n + '</b></button>'; }).join('') + '</div>' : '<div class="pnl-sug hint">No ' + esc(r.label) + ' interviews on this job in the last 4 months.</div>') +
+        (ed ? '<div class="pnl-q"><input type="text" autocomplete="off" placeholder="Search someone else…" data-pnlq="' + r.k + '"><div class="ivc-sug" data-pnlsug="' + r.k + '"></div></div>' : '') +
+        '</div></div>'; });
+    h += '</div>';
+    if((j.team || []).length) h += '<div class="pnl-team hint">On this job in Recruit: ' + j.team.map(function(t){ return esc(t.name); }).join(', ') + '</div>';
+    if(ed) h += '<div class="pnl-ft"><label class="pnl-tell"><input type="checkbox" id="pnlTell" checked> Tell people newly put on the panel in Cliq (asks them to set their interview hours)</label><div><button class="btn" type="button" id="pnlCancel">Cancel</button> <button class="btn primary" type="button" id="pnlSave">Save panel</button></div></div>';
+    body.innerHTML = h;
+    body.querySelector('#pnlX').onclick = close; var cb = body.querySelector('#pnlCancel'); if(cb) cb.onclick = close;
+    body.querySelectorAll('[data-pnls]').forEach(function(b){ b.onclick = function(){ var a = b.dataset.pnls.split('|'), x = (j.suggest[a[0]] || [])[+a[1]]; if(!x) return; PNL.pick[a[0]] = { id: x.id, name: x.name, email: x.email }; delete PNL.sugg[a[0]]; draw(); }; });
+    body.querySelectorAll('[data-pnlclear]').forEach(function(b){ b.onclick = function(){ PNL.pick[b.dataset.pnlclear] = null; delete PNL.sugg[b.dataset.pnlclear]; draw(); }; });
+    body.querySelectorAll('[data-pnlnudge]').forEach(function(b){ b.onclick = function(){ b.disabled = true; b.textContent = 'Asking…'; post('panelnudge', { jobId: j.jobId, email: b.dataset.pnlnudge }).then(function(r){ b.textContent = r.ok ? '✓ Asked in Cliq' : 'Try again'; if(!r.ok){ b.disabled = false; toastMsg(r.error || 'Could not send'); } }); }; });
+    body.querySelectorAll('[data-pnlq]').forEach(function(qi){ var k = qi.dataset.pnlq, sug = body.querySelector('[data-pnlsug="' + k + '"]');
+      var show = function(){ var q = qi.value.trim().toLowerCase(); if(!q){ sug.innerHTML = ''; return; }
+        var list = (j.people || []).filter(function(x){ return (x.name + ' ' + x.email).toLowerCase().indexOf(q) >= 0; }).slice(0, 6);
+        sug.innerHTML = list.length ? list.map(function(x, i){ return '<button class="ivc-s" data-i="' + i + '" type="button"><span class="mav" style="--c:' + hueOf(x.name) + '">' + esc(initials(x.name)) + '</span><b>' + esc(x.name) + '</b><small>' + esc(x.email) + '</small></button>'; }).join('') : '<div class="hint" style="padding:6px 8px">No Recruit user matches. Only Recruit users can be on a panel.</div>';
+        sug.querySelectorAll('.ivc-s').forEach(function(bb){ bb.onclick = function(){ var x = list[+bb.dataset.i]; PNL.pick[k] = { id: x.id, name: x.name, email: x.email }; delete PNL.sugg[k]; draw(); }; }); };
+      qi.oninput = show; });
+    var sv = body.querySelector('#pnlSave'); if(sv) sv.onclick = function(){ var panel = {}; j.rounds.forEach(function(r){ panel[r.k] = PNL.pick[r.k] ? PNL.pick[r.k].id : ''; });
+      sv.disabled = true; sv.textContent = 'Saving…';
+      post('panelset', { jobId: j.jobId, panel: panel, notify: body.querySelector('#pnlTell').checked }).then(function(r){
+        if(!r.ok){ sv.disabled = false; sv.textContent = 'Save panel'; toastMsg(r.error || 'Could not save'); return; }
+        toastMsg(r.changed.length ? '👥 Panel saved' + (r.notified ? ' · ' + r.notified + ' told in Cliq' : '') : 'No changes');
+        (S.jobs || []).forEach(function(x){ if(x.id === j.jobId) x.panel = j.rounds.filter(function(rr){ return PNL.pick[rr.k]; }).map(function(rr){ return { round: rr.label, who: PNL.pick[rr.k].name }; }); });
+        close(); if(S.page === 'work') viewWork(); else if(S.job && S.job.id === j.jobId) viewJob(); })
+      .catch(function(e){ sv.disabled = false; sv.textContent = 'Save panel'; toastMsg(e.message); }); };
+  }
+}
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-panelset]'); if(!b) return; e.preventDefault(); e.stopPropagation(); openPanel(b.dataset.panelset); });
 function openIvCard(ivId, opts){
   closeDrill(true); var old = document.getElementById('ivc'); if(old) old.remove();
   var ov = document.createElement('div'); ov.className = 'mdl'; ov.id = 'ivc';
@@ -3668,8 +3733,11 @@ TA.push(IV[0], IV[1]);
 // 2 Dec (TA ask): a no show takes one click, no ratings (interviewers and TA, who run Blitz rounds too)
 (function(){ var ns = { id: 'noshow', ic: '🚫', name: 'Candidate didn\'t show up? One click', isNew: true, where: 'Give feedback → Candidate didn\'t show up? · Recruit Bot card in Cliq → Didn\'t show up', go: 'mine', spot: function(){ return document.getElementById('myfbbox'); },
   text: 'If the candidate never joined, you no longer pick Rejected and invent a reason. Open Give feedback, choose Candidate didn\'t show up?, add a note if you like and confirm. No ratings.',
-  bul: ['The candidate moves to that round\'s No Show status (R1, R2, R3)', 'The interview is cancelled in Recruit as Candidate no-show and the rest of the panel stops getting reminders', 'The TA team gets a Cliq card and can schedule the round again from the Pipeline'] };
+  bul: ['The candidate moves to that round\'s No Show status (Blitz, R1, R2, R3)', 'The interview is cancelled in Recruit as Candidate no-show and the rest of the panel stops getting reminders', 'The TA team gets a Cliq card and can schedule the round again from the Pipeline'] };
   IV.unshift(ns); TA.unshift(ns); })();
+(function(){ TA.unshift({ id: 'panel', ic: '👥', name: 'Set each job\'s interview panel', isNew: true, where: 'Job page → Interview panel → Set panel · My work → No interview panel', go: 'work',
+  text: 'Most open jobs had no interview panel, so Schedule had no default interviewer and Send to next round had nobody to tell. Set panel now suggests the people who actually interviewed each round of the job; check them and save.',
+  bul: ['Saved on the job in Recruit: one person per round (Blitz, R1, R2, R3, Vibe Check)', 'People newly put on a panel get a Recruit Bot card asking them to set their interview hours', 'Each person shows 🕒 hours set or no hours; Ask for hours nudges them in Cliq'] }); })();
 // 1 Dec (Sumit): interviews booked without a video link were invisible; shown first for TA (after IV is built, so TA[n] refs above stay right)
 // 2 Dec (Tabir): skipping an evaluation takes effort now (24 h wait, reason list, 25+ characters, reminded-panel tick)
 TA.unshift({ id: 'skiprules', ic: '📝', name: 'Skipping an evaluation takes longer', isNew: true, where: 'My work → Evaluation missing → ⋯ · Candidate → Next step → Can’t get the evaluation at all?', go: 'work', spot: function(){ return document.getElementById('q-evalmiss') || document.querySelector('.qjump'); },
@@ -3682,7 +3750,7 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow', 'panel'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
