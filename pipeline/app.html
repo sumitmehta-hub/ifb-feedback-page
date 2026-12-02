@@ -845,7 +845,7 @@ var ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 var STAGES = [
   ['screen','Screening','#7c6cf0',/^(new|waiting-for-information|waiting-for-evaluation|contacted|not contacted|attempted-to-contact|screening evaluation|qualified|submitted-to-hiring manager|approved by hiring manager)$/],
   ['assess','Assessment','#1d4ed8',/unberry|technical assessment|hackerearth test (shared|qualified)|mettl|barraiser|^assignment(?! reject)/],
-  ['blitz','Blitz','#0e7490',/^blitz interview scheduled$/],
+  ['blitz','Blitz','#0e7490',/^(blitz interview scheduled|blitz - no show)$/],
   ['r1','R1','#8644f0',/^(r1 interview|interview-scheduled|interview-in-progress|r1 - no show)/],
   ['r2','R2','#0f766e',/^(selected-r1>>r2|r2 interview|r2 - no show)/],
   ['r3','R3 / R4','#a3166a',/^(selected-r2>>r3|r3 interview|r3 - no show|r4 interview)/],
@@ -1167,9 +1167,12 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   box.hidden = false; box.innerHTML = '<div class="hint">Opening your feedback…</div>';
   post('myfbform', { rowId: id }).then(function(f){
     if(!f.ok){ box.innerHTML = '<div class="hint" style="color:var(--bad)">' + esc(f.error || 'Could not open it.') + '</div>'; return; }
-    if(!f.canEdit){ box.innerHTML = '<div class="hint">This feedback can\'t be changed (the interview was cancelled or you were removed from it).</div>'; return; }
+    if(!f.canEdit){ box.innerHTML = '<div class="hint">' + (f.rec === 'No Show' ? 'Marked as No Show: the candidate didn\'t show up, so no feedback is needed.' : 'This feedback can\'t be changed (the interview was cancelled or you were removed from it).') + '</div>'; return; }
     var qs = []; (f.sections || []).forEach(function(sec){ (sec.questions || []).forEach(function(q){ qs.push({ sec: sec.title, q: q }); }); });
     var h = '<div class="fbform">' + (f.lateEdit ? '<div class="myfb-late">🔒 The evaluation is already filed in Recruit. You can still correct your feedback: say why, and the TA team gets the change and it\'s noted on the candidate.</div>' : '');
+    // 2 Dec (TA ask): the candidate didn't show up: no ratings, one confirm (ifb_page_api "noshow")
+    if(f.status === 'Pending' && !f.lateEdit) h += '<details class="myfb-ns"><summary>Candidate didn\'t show up?</summary><p class="hint">No ratings needed. The candidate moves to this round\'s No Show status, the interview is cancelled in Recruit and the TA team is told.</p>' +
+      '<label>Anything to add? <span class="hint">(optional)</span><input type="text" class="myfb-nsn" maxlength="300" placeholder="e.g. waited 15 min, no reply on call"></label><div class="fbact"><button class="btn myfb-nsgo" type="button">Confirm no show</button><span class="hint myfb-nsout" role="status"></span></div></details>';
     var lastSec = '';
     qs.forEach(function(x, i){ var q = x.q, mx = parseInt(q.max, 10) || 5;
       if(x.sec !== lastSec){ h += '<h4>' + esc(x.sec) + '</h4>'; lastSec = x.sec; }
@@ -1187,6 +1190,16 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
     box.querySelectorAll('.myfb-q').forEach(function(qd){ qd.querySelectorAll('[data-qs]').forEach(function(x){ x.onclick = function(){ qd.querySelectorAll('[data-qs]').forEach(function(y){ y.setAttribute('aria-checked', y === x); }); }; }); });
     box.querySelectorAll('[data-ov]').forEach(function(x){ x.onclick = function(){ var on = x.getAttribute('aria-checked') !== 'true'; box.querySelectorAll('[data-ov]').forEach(function(y){ y.setAttribute('aria-checked', on && y === x); }); ov = on ? x.dataset.ov : ''; }; });
     box.querySelector('.myfb-cancel').onclick = function(){ box.hidden = true; box.innerHTML = ''; };
+    var nsGo = box.querySelector('.myfb-nsgo'); if(nsGo) nsGo.onclick = function(){ var nsOut = box.querySelector('.myfb-nsout');
+      if(!confirm('Mark ' + (f.candidate || 'this candidate') + ' as a no show? This cancels the interview in Recruit.')) return;
+      nsGo.disabled = true; nsGo.textContent = 'Saving…'; nsOut.textContent = '';
+      post('myfbnoshow', { rowId: id, note: box.querySelector('.myfb-nsn').value.trim() }).then(function(r){
+        if(!r.ok){ nsGo.disabled = false; nsGo.textContent = 'Confirm no show'; nsOut.style.color = 'var(--bad)'; nsOut.textContent = r.error || 'Could not save.'; return; }
+        toastMsg(r.already ? 'Already marked as No Show' : r.moved ? '🚫 Marked as No Show: status is now ' + r.to : '🚫 Marked as No Show. The TA team has been told.'); drawMyFb();
+        document.querySelectorAll('[data-myfb="' + id + '"]').forEach(function(x){ if(!x.closest('#myfbBody')){ x.outerHTML = '<span class="chip">🚫 No show</span>'; } });
+        if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; });
+        box.hidden = true; box.innerHTML = ''; })
+      .catch(function(er){ nsGo.disabled = false; nsGo.textContent = 'Confirm no show'; nsOut.style.color = 'var(--bad)'; nsOut.textContent = er.message; }); };
     box.querySelector('.myfb-save').onclick = function(){ var sv = this, out = box.querySelector('.myfb-out'), bad = function(m, el){ out.style.color = 'var(--bad)'; out.textContent = m; if(el) el.focus(); };
       var answers = qs.map(function(x, i){ var qd = box.querySelector('[data-qi="' + i + '"]'), on = qd.querySelector('[data-qs][aria-checked="true"]');
         return { question: x.q.id, section: x.sec, text: x.q.text, score: on ? on.dataset.qs : '', max: x.q.max || 5, comment: qd.querySelector('.myfb-qc').value.trim() }; });
@@ -1510,9 +1523,9 @@ var US = { days: 28, data: null };
 var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash': 'Hiring overview', 'view:home': 'All jobs', 'view:job': 'Job board', 'view:cand': 'Candidate panel',
   'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
-  remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback',
+  remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show',
   availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', formbook: 'Booked in Recruit’s form (nudged)', nomeetok: 'Marked No Meet needed' };
-var US_DO = ['move', 'booklink', 'book', 'formbook', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
+var US_DO = ['move', 'booklink', 'book', 'formbook', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'myfbnoshow', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
 function usLabel(a){ return US_LABEL[a] || a; }
 function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); SPL.done();
   S.page = 'usage'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=usage'); closeDrawer(true); drawSide();
@@ -1523,7 +1536,7 @@ function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); 
 var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:home', 'view:job', 'view:cand', 'view:iv', 'view:ivcard', 'search']],
   ['📅 Booking', ['slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec', 'formbook', 'nomeetok']],
   ['➡️ Screening and moving candidates', ['view:screen', 'move']],
-  ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave']],
+  ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave', 'myfbnoshow']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
   ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew']], ['🔗 From Recruit', ['view:fromlink']]];
 US.open = US.open || {};
@@ -2428,7 +2441,7 @@ var ACTIVE_DAYS = 60, HIDE_DAYS = 180, COLD_DAYS = 10, EVAL_DAYS = 21, PASS_DAYS
 var IVNAME = { blitz: 'blitz interview', r1: 'round 1 interview', r2: 'round 2 interview', r3: 'round 3 interview', vibe: 'vibe check interview' };
 var RLABEL = { blitz: 'Blitz', r1: 'R1', r2: 'R2', r3: 'R3', vibe: 'Vibe check' };
 var WAIT_ROUND = { 'blitz interview scheduled': 'blitz', 'r1 interview-scheduled': 'r1', 'interview-scheduled': 'r1', 'r2 interview-scheduled': 'r2', 'r3 interview-scheduled': 'r3', 'f2f vibe check pending': 'vibe' };
-var TO_SCHED = { 'selected-r1>>r2': 'R2', 'selected-r2>>r3': 'R3', 'selected r3>> vibe check': 'Vibe check', 'r1 interview-to-be-scheduled': 'R1', 'r1 - no show': 'R1 again', 'r2 - no show': 'R2 again', 'r3 - no show': 'R3 again', 'technical assessment submitted': 'R1' };
+var TO_SCHED = { 'selected-r1>>r2': 'R2', 'selected-r2>>r3': 'R3', 'selected r3>> vibe check': 'Vibe check', 'r1 interview-to-be-scheduled': 'R1', 'r1 - no show': 'R1 again', 'r2 - no show': 'R2 again', 'r3 - no show': 'R3 again', 'blitz - no show': 'Blitz again', 'vibe check - no show': 'Vibe check again', 'technical assessment submitted': 'R1' };
 var OFFER_ST = /^(to-be-offered|offer-made|on hold after offer|offer discussion - pending|offer discussion - completed|selected-r3>>offer)$/;
 var ACTIVE_STAGE = { screen: 1, assess: 1, blitz: 1, r1: 1, r2: 1, r3: 1, vibe: 1, offer: 1 };
 var PASS = /move to next round|shortlist|strong hire|^hired|selected/i, FAIL = /reject/i, NOSHOW = /no show|no-show/i;
@@ -3651,6 +3664,11 @@ var IV = [
  TA[8]
 ];
 TA.push(IV[0], IV[1]);
+// 2 Dec (TA ask): a no show takes one click, no ratings (interviewers and TA, who run Blitz rounds too)
+(function(){ var ns = { id: 'noshow', ic: '🚫', name: 'Candidate didn\'t show up? One click', isNew: true, where: 'Give feedback → Candidate didn\'t show up? · Recruit Bot card in Cliq → Didn\'t show up', go: 'mine', spot: function(){ return document.getElementById('myfbbox'); },
+  text: 'If the candidate never joined, you no longer pick Rejected and invent a reason. Open Give feedback, choose Candidate didn\'t show up?, add a note if you like and confirm. No ratings.',
+  bul: ['The candidate moves to that round\'s No Show status (R1, R2, R3)', 'The interview is cancelled in Recruit as Candidate no-show and the rest of the panel stops getting reminders', 'The TA team gets a Cliq card and can schedule the round again from the Pipeline'] };
+  IV.unshift(ns); TA.unshift(ns); })();
 // 1 Dec (Sumit): interviews booked without a video link were invisible; shown first for TA (after IV is built, so TA[n] refs above stay right)
 // 2 Dec (Tabir): skipping an evaluation takes effort now (24 h wait, reason list, 25+ characters, reminded-panel tick)
 TA.unshift({ id: 'skiprules', ic: '📝', name: 'Skipping an evaluation takes longer', isNew: true, where: 'My work → Evaluation missing → ⋯ · Candidate → Next step → Can’t get the evaluation at all?', go: 'work', spot: function(){ return document.getElementById('q-evalmiss') || document.querySelector('.qjump'); },
@@ -3663,7 +3681,7 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}

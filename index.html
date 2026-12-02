@@ -39,6 +39,7 @@ a:hover{text-decoration:underline}
 .btn:hover{border-color:var(--brand-line);background:var(--brand-ll)}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 4px 12px rgba(134,68,240,.3)}
 .btn.primary:hover{background:var(--brand-d);border-color:var(--brand-d)}
+details.noshow summary{cursor:pointer;font-weight:700;color:var(--ink)}details.noshow[open] summary{margin-bottom:6px}
 .btn.link{border:0;background:none;color:var(--brand-d);padding:6px 4px}
 .btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
 .btn:focus-visible,.pill:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible,.item:focus-visible,.stat:focus-visible,.seg button:focus-visible{outline:3px solid #b99bf7;outline-offset:2px}
@@ -304,6 +305,9 @@ function viewForm(){
     (f.candidateId ? '<a href="' + RECRUIT_CAND + esc(f.candidateId) + '" target="_blank" rel="noopener">Candidate in Recruit ↗</a>' : '') +
     (f.ivId ? '<a href="' + RECRUIT_IV + esc(f.ivId) + '" target="_blank" rel="noopener">Interview in Recruit ↗</a>' : '') + '</div>' +
     (ro ? '<div class="ro">' + (f.evalDone && f.status === 'Submitted' ? 'The Recruit evaluation is filed, so this feedback can no longer be changed.' : !f.isMine ? 'Preview: this request belongs to ' + esc(f.interviewer) + '.' : 'This feedback can’t be changed.') + '</div>' : '') + '</div>';
+  // 2 Dec: the candidate didn't show up: no ratings, one click (ifb_page_api "noshow")
+  if(f.rec === 'No Show'){ app.innerHTML = h + '<div class="card"><b>Marked as No Show.</b> The candidate didn\u2019t show up, so no feedback is needed. The TA team has been told.</div>'; bar.hidden = false; document.getElementById('barsave').hidden = true; document.getElementById('barmsg').innerHTML = ''; document.getElementById('barback').onclick = function(){ loadList(); }; window.scrollTo(0, 0); return; }
+  if(!ro && f.status === 'Pending') h += '<details class="card noshow"><summary>Candidate didn\u2019t show up?</summary><p class="hint">No ratings needed. The candidate moves to this round\u2019s No Show status, the interview is cancelled in Recruit and the TA team is told.</p><label class="f" for="nsn">Anything to add? (optional)</label><textarea class="t" id="nsn" maxlength="300" placeholder="e.g. waited 15 min, no reply on call"></textarea><div style="margin-top:10px"><button class="btn" type="button" id="nsgo">Confirm no show</button></div></details>';
   if(!f.sections || !f.sections.length) h += '<div class="card hint">This interview has no assessment attached, so there are no questions. Add your overall comments below.</div>';
   var qnum = 0;
   (f.sections || []).forEach(function(s, si){
@@ -330,6 +334,15 @@ function viewForm(){
   bar.hidden = false; document.getElementById('barsave').hidden = ro; document.getElementById('barback').onclick = function(){ loadList(); };
   document.getElementById('barsave').textContent = f.status === 'Submitted' ? 'Update feedback' : 'Save feedback';
   document.getElementById('barsave').onclick = save;
+  var nsb = document.getElementById('nsgo'); if(nsb) nsb.onclick = function(){
+    if(!confirm('Mark ' + (f.candidate || 'this candidate') + ' as a no show? This cancels the interview in Recruit.')) return;
+    nsb.disabled = true; nsb.textContent = 'Saving\u2026';
+    call('noshow', { rowId: f.rowId, note: document.getElementById('nsn').value.trim() }).then(function(j){
+      nsb.disabled = false; nsb.textContent = 'Confirm no show';
+      if(!j.ok){ toast(j.error || 'Not saved'); return; }
+      toast(j.already ? 'Already marked as No Show' : j.moved ? 'Marked as No Show: status is now ' + j.to : 'Marked as No Show. The TA team has been told.'); state.tab = 'done'; loadList();
+    }).catch(function(e){ nsb.disabled = false; nsb.textContent = 'Confirm no show'; toast(e.message); });
+  };
   function upd(){ var all = 0, done = 0; (state.form.sections || []).forEach(function(s){ s.questions.forEach(function(q){ all++; if(q.score) done++; }); }); document.getElementById('barmsg').innerHTML = ro || !all ? '' : '<span>' + done + ' of ' + all + ' scored</span><span class="prog" aria-hidden="true"><i style="width:' + Math.round(100 * done / all) + '%"></i></span>'; }
   upd(); window.scrollTo(0, 0);
 }
