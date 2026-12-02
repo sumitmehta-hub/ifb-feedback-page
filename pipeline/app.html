@@ -1850,16 +1850,30 @@ function openJob(id, fresh, fromRoute, candToOpen){ hit('job'); SPL.done();
   var cached = S.cache[ck] || (scope === 'active' && S.cache[id + '|all']);
   // speed (26 Nov): reuse what My work / the overview already loaded for this role (same "active" list, under 10 min old)
   var jr0 = S.jr && S.jr[id]; if(!cached && !fresh && scope === 'active' && jr0 && jr0.full && jr0.at > Date.now() - 10 * 60000){ jr0.rows.forEach(function(r){ r._st = stageOf(r.Candidate_Status); }); cached = S.cache[ck] = { rows: jr0.rows, at: new Date(jr0.at).toISOString(), scope: 'active' }; }
-  if(cached && !fresh){ S.rows = cached.rows; S.cachedAt = cached.at; S.scopeLoaded = cached.scope; viewJob(); if(candToOpen) openCandidate(candToOpen, true); return; }
+  if(cached && !fresh){ S.rows = cached.rows; S.cachedAt = cached.at; S.scopeLoaded = cached.scope; viewJob(); if(candToOpen) openCandidate(candToOpen, true); bgLoadAll(id); return; }
   S.rows = null;
   main.innerHTML = jobSelect() + loading(scope === 'all' ? 'Loading all ' + (S.job.candidates ? S.job.candidates.toLocaleString('en-IN') + ' ' : '') + 'candidates' + (S.job.candidates > 400 ? ', this can take a few seconds' : '') + '…' : 'Loading candidates in process…'); bindJobSelect();
   post('job', { jobId: id, fresh: !!fresh, scope: scope }).then(function(j){
     if(S.jobId !== id) return;
     if(!j.ok){ main.innerHTML = jobSelect() + '<div class="card err">' + esc(j.error) + '</div>'; bindJobSelect(); return; }
     j.candidates.forEach(function(r){ r._st = stageOf(r.Candidate_Status); });
-    S.filterNote = j.filterNote || ''; S.rows = j.candidates; S.cachedAt = j.cachedAt; S.scopeLoaded = j.scope || scope; S.cache[id + '|' + S.scopeLoaded] = { rows: j.candidates, at: j.cachedAt, scope: S.scopeLoaded }; viewJob(); if(candToOpen) openCandidate(candToOpen, true);
+    S.filterNote = j.filterNote || ''; S.rows = j.candidates; S.cachedAt = j.cachedAt; S.scopeLoaded = j.scope || scope; S.cache[id + '|' + S.scopeLoaded] = { rows: j.candidates, at: j.cachedAt, scope: S.scopeLoaded }; viewJob(); if(candToOpen) openCandidate(candToOpen, true); bgLoadAll(id);
   }).catch(function(e){ main.innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; });
 }
+// 2 Dec (Tabir): Closed and All associated always filled in. The board opens with candidates in process (fast), then
+// everyone loads in the background and only the numbers change; the checkbox just shows or hides the two extra columns.
+var BG_ALL = {};
+function bgLoadAll(id){ if(!id || S.scopeLoaded === 'all' || BG_ALL[id]) return; var c = S.cache[id + '|all'];
+  var apply = function(rows, at){ if(S.jobId !== id || S.page !== 'job' || S.scopeLoaded === 'all') return;
+    var cq = document.getElementById('cq'); if(cq && document.activeElement === cq){ setTimeout(function(){ apply(rows, at); }, 1500); return; }
+    var y = window.scrollY, cols = {}; document.querySelectorAll('#bd .col').forEach(function(el){ var cs = el.querySelector('.cards'); if(cs) cols[el.dataset.st] = cs.scrollTop; });
+    S.rows = rows; S.cachedAt = at; S.scopeLoaded = 'all'; viewJob();
+    document.querySelectorAll('#bd .col').forEach(function(el){ var cs = el.querySelector('.cards'); if(cs && cols[el.dataset.st]) cs.scrollTop = cols[el.dataset.st]; }); window.scrollTo(0, y); };
+  if(c){ apply(c.rows, c.at); return; }
+  BG_ALL[id] = 1;
+  post('job', { jobId: id, scope: 'all' }).then(function(j){ if(!j || !j.ok) return; j.candidates.forEach(function(r){ r._st = stageOf(r.Candidate_Status); });
+    var sc = j.scope || 'all'; S.cache[id + '|' + sc] = { rows: j.candidates, at: j.cachedAt, scope: sc }; if(sc === 'all') apply(j.candidates, j.cachedAt); })
+    .catch(function(){}).then(function(){ delete BG_ALL[id]; }); }
 // hover a role in the sidebar and its candidates start loading, so the click opens it at once (26 Nov)
 var JOB_PF = {};
 function prefetchJob(id){ if(!id || S.cache[id + '|active'] || S.cache[id + '|all'] || JOB_PF[id]) return; JOB_PF[id] = 1;
@@ -1880,13 +1894,13 @@ function viewJob(){
     // 1 Dec (Sumit): tiles at 0 (and Closed before it is loaded) are not drawn; zeros are named in one grey line
     '<div class="tiles jtiles">' + tiles.map(function(t, ti){ var ks = [['screen','assess','blitz','r1','r2','r3','vibe','offer','hold'], ['blitz','r1','r2','r3','vibe'], ['offer'], ['hired'], ['closed'], null][ti];
       var its = (ks ? rows.filter(function(r){ return ks.indexOf(r._st) >= 0; }) : rows).map(function(r){ return { candId: r.id, jobId: job.id, name: r.Full_Name, job: [r.Current_Job_Title, r.Current_Employer].filter(Boolean).join(' · '), detail: esc(r.Candidate_Status || '') + (r.Updated_On ? ' · ' + esc(ago(r.Updated_On)) : '') }; });
-      var dk = t[1] === '—' ? '' : regDrill('job_' + ti, job.title + ': ' + t[0], ti === 5 && S.scopeLoaded !== 'all' ? 'candidates loaded on this page (tick “Show closed” to load everyone)' : 'click a name to open the candidate', its, t[2]);
-      if(t[1] === '—') return '<div class="tile tile-off" style="--c:' + t[2] + '" title="Closed candidates are not loaded yet"><small>' + esc(t[0]) + '</small><b>—</b><span class="tile-h">Tick “Show closed” to count</span></div>';
+      var dk = t[1] === '—' ? '' : regDrill('job_' + ti, job.title + ': ' + t[0], ti === 5 && S.scopeLoaded !== 'all' ? 'candidates loaded so far (everyone is still loading)' : 'click a name to open the candidate', its, t[2]);
+      if(t[1] === '—') return '<div class="tile tile-off" style="--c:' + t[2] + '" title="Closed candidates are loading in the background"><small>' + esc(t[0]) + '</small><b>—</b><span class="tile-h">Counting…</span></div>';
       return '<div class="tile"' + (dk ? ' data-drill="' + dk + '"' : '') + ' style="--c:' + t[2] + '"><small>' + esc(t[0]) + '</small><b>' + (typeof t[1] === 'number' ? t[1].toLocaleString('en-IN') : t[1]) + '</b></div>'; }).join('') + '</div>' +
     '<div class="toolbar"><label class="search">' + ICON_SEARCH + '<input id="cq" type="search" placeholder="Search name, status, company or title" aria-label="Search candidates" value="' + esc(S.q) + '"><span class="k kbd">/</span></label>' +
     '<label class="chk"><input type="checkbox" id="all"' + (S.showAll ? ' checked' : '') + '> Show closed &amp; not in process' + (S.scopeLoaded !== 'all' && job.candidates > 300 ? ' <span class="hint">(loads all ' + job.candidates.toLocaleString('en-IN') + ')</span>' : '') + '</label>' +
     '<div class="seg" role="group" aria-label="View"><button data-v="board" aria-pressed="' + (S.view === 'board') + '">Board</button><button data-v="list" aria-pressed="' + (S.view === 'list') + '">List</button></div></div>' +
-    '<div class="hint" style="font-size:12.5px;margin:-4px 0 8px">Newest first · updated in the last 3 months' + (nOlder && !S.older ? ' (' + nOlder.toLocaleString('en-IN') + ' older hidden, <a href="#" id="olderAll">show them</a>)' : S.older ? ' and older (<a href="#" id="olderAll">hide older</a>)' : '') + '.' + (S.scopeLoaded !== 'all' ? ' Only candidates in process are loaded; tick the box for closed and not-in-process.' : '') + '</div>' +
+    '<div class="hint" style="font-size:12.5px;margin:-4px 0 8px">Newest first · updated in the last 3 months' + (nOlder && !S.older ? ' (' + nOlder.toLocaleString('en-IN') + ' older hidden, <a href="#" id="olderAll">show them</a>)' : S.older ? ' and older (<a href="#" id="olderAll">hide older</a>)' : '') + '.' + (S.scopeLoaded !== 'all' ? ' Closed and not-in-process candidates are loading in the background; the numbers fill in by themselves.' : '') + '</div>' +
     (S.filterNote ? '<div class="hint" style="font-size:11.5px;margin:-4px 0 8px">Admin note: Recruit refused the status filter, loaded everything instead: ' + esc(S.filterNote) + '</div>' : '') +
     '<div class="chips" id="chips"></div><div id="bd"></div>';
   bindJobSelect(); bindDrills(main);
