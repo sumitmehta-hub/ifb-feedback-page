@@ -683,6 +683,28 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 #main.quiet *,#main.quiet *:before,#main.quiet *:after{animation:none!important}
 .mgrp{display:flex;align-items:center;gap:8px;padding:10px 6px 4px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);position:sticky;top:0;background:#fff;z-index:1}.mgrp b{font-size:11px;background:var(--brand-l);color:var(--brand-d);border-radius:999px;padding:1px 8px}.mgrp span{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted)}
 .qmine{display:inline-block;margin-left:4px;font-size:12px;font-weight:700;color:var(--warn);background:var(--warn-l);border:1px solid var(--warn-line);border-radius:999px;padding:1px 9px;vertical-align:2px}
+/* Before you start (3 Dec): what is waiting on this person, on open */
+.rm-ov{position:fixed;inset:0;z-index:150;background:rgba(6,0,59,.42);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;animation:fadeIn .18s ease}
+.rm-md{position:relative;background:#fff;border-radius:22px;box-shadow:0 24px 70px rgba(6,0,59,.32);width:100%;max-width:560px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;animation:fanIn .28s cubic-bezier(.2,.8,.2,1)}
+.rm-hd{position:relative;padding:22px 56px 18px 24px;color:#fff;background:radial-gradient(120% 220% at 100% 0%,rgba(144,63,249,.55) 0%,rgba(144,63,249,0) 55%),linear-gradient(100deg,#06003B 0%,#1c0758 38%,#3d14a3 72%,#5A1FCC 100%)}
+.rm-hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,#DD4E4E,#F26966 22%,#FFAD26 45%,#903FF9 75%,#5A1FCC)}
+.rm-t{font-size:20px;font-weight:800;line-height:1.25}.rm-s{font-size:13px;color:rgba(255,255,255,.85);margin-top:5px}.rm-s b{color:#FFAD26}
+.rm-x{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:14px}.rm-x:hover{background:rgba(255,255,255,.25)}
+.rm-ls{display:flex;flex-direction:column;gap:8px;padding:16px;overflow:auto;background:var(--brand-ll)}
+.rm-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:11px 12px;animation:fanIn .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*45ms);transition:border-color .15s,box-shadow .15s}
+.rm-it:hover{box-shadow:0 4px 14px rgba(6,0,59,.08)}
+.rm-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:18px;background:color-mix(in srgb,var(--c) 12%,#fff)}
+.rm-tt{font-size:14px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rm-n{display:inline-block;min-width:22px;padding:1px 7px;border-radius:999px;background:var(--c);color:#fff;font-size:12px;font-weight:800;text-align:center}
+.rm-first{font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:6px;padding:1px 6px}
+.rm-d{font-size:12.5px;color:var(--muted,#5b6170);margin-top:2px}
+.rm-who{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rm-who span{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--ink);background:var(--brand-ll);border:1px solid var(--line);border-radius:999px;padding:2px 8px}.rm-who .more{color:var(--brand-d);background:#fff}
+.rm-ft{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--muted,#5b6170)}
+.rm-live{display:inline-flex;align-items:center;gap:6px}.rm-live i{width:7px;height:7px;border-radius:50%;background:#1f7a00;box-shadow:0 0 0 3px rgba(31,122,0,.15)}
+.rm-ft .btns{display:flex;gap:8px}
+.rm-done{padding:26px 16px;text-align:center;font-size:14px;color:var(--ink)}.rm-done span{display:block;font-size:30px;margin-bottom:6px}
+@media (max-width:520px){.rm-it{grid-template-columns:auto minmax(0,1fr)}.rm-it .btn{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.rm-it,.rm-md{animation:none}}
 /* What's new (26 Nov, same pattern as the Cliq Message Center widget) */
 .wnb{position:relative;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:13px;font-weight:700;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);color:#fff}
 .wnb:hover{background:rgba(255,255,255,.24);border-color:#fff}.wnb[hidden]{display:none}
@@ -1524,7 +1546,7 @@ function sqRun(list, step, reason){ if(SQ.busy || !list.length) return; SQ.busy 
 // ---------- 📈 Usage (26 Nov, Sumit only): who uses what in the Hiring Pipeline ----------
 var US = { days: 28, data: null };
 var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash': 'Hiring overview', 'view:home': 'All jobs', 'view:job': 'Job board', 'view:cand': 'Candidate panel',
-  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
+  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show', panelset: 'Added interviewers to a role', panelnudge: 'Asked an interviewer for hours',
   availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', formbook: 'Booked in Recruit’s form (nudged)', nomeetok: 'Marked No Meet needed' };
@@ -1541,7 +1563,7 @@ var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:h
   ['➡️ Screening and moving candidates', ['view:screen', 'move']],
   ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave', 'myfbnoshow']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
-  ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew']], ['🔗 From Recruit', ['view:fromlink']]];
+  ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew', 'view:remind', 'view:remind_go']], ['🔗 From Recruit', ['view:fromlink']]];
 US.open = US.open || {};
 function usHour(r){ var a = String(r.at || ''); if(!a) return -1; if(a.indexOf('T') > 0){ var d = new Date(a); return isNaN(d) ? -1 : (d.getUTCHours() + 5 + (d.getUTCMinutes() >= 30 ? 1 : 0)) % 24; } var h = parseInt(a.slice(11, 13), 10); return isNaN(h) ? -1 : h; }
 function drawUsage(){ var main = document.getElementById('main'), j = US.data; if(!main || !j) return;
@@ -3364,8 +3386,47 @@ function render(){
   loadJobs();
 }
 render();
+// 3 Dec (Sumit: "on open show them things which are pending from their side, like a reminder: please do this and this first").
+// What is waiting on the signed-in person, from data the page already loads. null = still loading (the caller waits).
+// TA: the same counts as My work (its scope), their own feedback to give, roles with no interviewers.
+// Interviewers: their feedback to give and whether their interview hours are set.
+var PEND = { av: null, avAsked: false };
+function pendingList(){
+  if(!S.token || !S.jobs || S.viewAs || S.ta == null) return null;
+  if(MYFB.mine == null){ fbGivePrefetch(); return null; }
+  var out = [], fb = MYFB.mine.length;
+  if(!S.ta){
+    if(fb) out.push({ k: 'fb', ic: '✍️', n: fb, t: 'Feedback to give', d: 'Interviews you took that have ended', who: MYFB.mine.map(function(r){ return r.candidate || 'Candidate'; }), go: 'mine', sel: '.mi-row.due' });
+    if(PEND.av == null){ if(!PEND.avAsked){ PEND.avAsked = true; post('availme', {}).then(function(r){ var w = (r && r.ok && r.avail && r.avail.week) || {}; PEND.av = Object.keys(w).some(function(d){ return (w[d] || []).length; }); }).catch(function(){ PEND.av = true; }); } return null; }
+    if(!PEND.av) out.push({ k: 'hours', ic: '🕒', n: 0, t: 'Set your interview hours', d: 'Until then the TA team books you without knowing when you are free', go: 'mine', sel: '#avbox' });
+    return out;
+  }
+  if(!S.act || S.sumBusy) return null;
+  // per person (Sumit: "pending things could be different for different people"): a TA's own roles whatever the
+  // My jobs / All jobs switch says; an admin with no roles of their own gets the whole team's (PEND.team says so)
+  var ownN = S.jobs.filter(function(x){ return x.group === 'open' && x.mine; }).length;
+  PEND.team = !ownN && !!S.admin; if(!ownN && !S.admin) PEND.team = false;
+  var pg = S.page, om = S.onlyMine; S.page = 'work'; S.onlyMine = !PEND.team; var D; try{ D = buildSum(); } finally { S.page = pg; S.onlyMine = om; }
+  var c = function(k){ return D.todo.filter(function(t){ return t.k === k; }).length; }, nmz = function(k){ return D.todo.filter(function(t){ return t.k === k; }).map(function(t){ return t.name; }); };
+  var nmL = D.ivs.filter(noMeet).sort(function(a, b){ return a.s - b.s; }), npL = (D.jobs || []).filter(function(x){ return x.group === 'open' && !(x.panel || []).length; });
+  var nm = nmL.length, np = npL.length, fbN = MYFB.mine.map(function(r){ return r.candidate || 'Candidate'; });
+  if(fb) out.push({ k: 'fb', ic: '✍️', n: fb, t: 'Your feedback to give', d: 'Interviews you sat on that have ended', who: fbN, go: 'work', sel: '.fbgive' });
+  if(c('evalmiss')) out.push({ k: 'evalmiss', ic: '📝', n: c('evalmiss'), t: 'Evaluation missing', d: 'Held, nothing filed in Recruit: remind the panel or file it', who: nmz('evalmiss'), go: 'work', wf: 'evalmiss' });
+  if(nm) out.push({ k: 'nomeet', ic: '🎥', n: nm, t: 'No Meet link yet', d: 'Upcoming interviews nobody can join', who: nmL.map(function(v){ return v.cand; }), go: 'work', wf: 'nomeet' });
+  if(c('passed')) out.push({ k: 'passed', ic: '✅', n: c('passed'), t: 'Passed, book next round', d: 'The evaluation says move on, nothing booked', who: nmz('passed'), go: 'work', wf: 'passed' });
+  if(c('rejected')) out.push({ k: 'rejected', ic: '✖️', n: c('rejected'), t: 'Rejected, still open', d: 'Close them so the candidate hears back', who: nmz('rejected'), go: 'work', wf: 'rejected' });
+  if(c('sched')) out.push({ k: 'sched', ic: '📅', n: c('sched'), t: 'To schedule', d: 'Selected or no-show, nothing booked', who: nmz('sched'), go: 'work', wf: 'sched' });
+  if(np) out.push({ k: 'panel', ic: '👥', n: np, t: 'Roles with no interviewers', d: 'Add interviewers so Schedule knows who to book', who: npL.map(function(x){ return x.title; }), go: 'work', sel: '.pnlcard' });
+  return out;
+}
+function pendingGo(it){
+  if(it.wf) S.wf = it.wf;
+  if(it.go === 'mine') goMine(); else goWork();
+  if(it.sel){ var n = 0; (function find(){ var el = document.querySelector(it.sel); if(!el){ if(++n < 40) setTimeout(find, 250); return; }
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600); })(); }
+}
 // the few helpers the add-ons below this scope use (remind button, logo home)
-window.HP = { hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: function(){ if(typeof drawRecBox === 'function') drawRecBox(); }, go: { screen: function(){ goScreen(); }, work: function(){ goWork(); }, dash: function(){ goDash(); }, mine: function(){ goMine(); }, iv: function(){ goInterviews(); } }, isTa: function(){ return S.ta !== false; }, signedIn: function(){ return !!S.token; }, candOpen: function(){ return !!S.candId; }, home: function(){ if(!S.token) return; if(S.ta === false) goMine(); else if(S.admin) goDash(); else goWork(); } };
+window.HP = { pending: pendingList, pendingGo: pendingGo, pendingTeam: function(){ return !!PEND.team; }, me: function(){ return (S.me && S.me.name) || ''; }, hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: function(){ if(typeof drawRecBox === 'function') drawRecBox(); }, go: { screen: function(){ goScreen(); }, work: function(){ goWork(); }, dash: function(){ goDash(); }, mine: function(){ goMine(); }, iv: function(){ goInterviews(); } }, isTa: function(){ return S.ta !== false; }, signedIn: function(){ return !!S.token; }, candOpen: function(){ return !!S.candId; }, home: function(){ if(!S.token) return; if(S.ta === false) goMine(); else if(S.admin) goDash(); else goWork(); } };
 })();
 
 /* ---- custom dropdowns (26 Nov) ---- */
@@ -3845,12 +3906,60 @@ function close(noReturn){ if(!ov) return; ov.remove(); ov = null; play = false; 
   markSeen(); dot();
   if(!noReturn){ var b = ret && document.contains(ret) ? ret : document.getElementById('wnBtn'); if(b) b.focus(); } }
 document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#wnBtn')){ e.preventDefault(); open(false); } });
-// open by itself once signed in, when nothing else is open
-var tried = false;
-setInterval(function(){ dot(); if(tried || !(window.HP && HP.signedIn && HP.signedIn())) return; tried = true;
-  if(!shouldOpen(state(), Date.now())) return;
-  setTimeout(function tryOpen(){ if(window.__hpFromLink) return; if(document.getElementById('mdl') || document.querySelector('.hpth') || (HP.candOpen && HP.candOpen())) return setTimeout(tryOpen, 1500); if(!ov && shouldOpen(state(), Date.now())) open(true); }, 1500);
+// 3 Dec (Sumit: "What's new should pop up after they scroll for 10 to 20 sec, not just when they open"): it no longer opens
+// on load. It waits until the person has been scrolling the page for SCROLL_MS (counted from the first scroll, with a
+// scroll in the last 5 s, so a page left open doesn't count), and never over the "Before you start" reminder or a window.
+var SCROLL_MS = 15000, firstScroll = 0, lastScroll = 0, tried = false;
+['scroll', 'wheel', 'touchmove'].forEach(function(ev){ window.addEventListener(ev, function(e){ if(e.target && e.target.closest && e.target.closest('.wn-ov,.rm-ov')) return; var t = Date.now(); if(!firstScroll) firstScroll = t; lastScroll = t; }, { capture: true, passive: true }); });
+function busyNow(){ return !!(document.getElementById('mdl') || document.querySelector('.hpth,.rm-ov,#gcPop') || (HP.candOpen && HP.candOpen())); }
+setInterval(function(){ dot(); if(tried || ov || window.__hpFromLink || !(window.HP && HP.signedIn && HP.signedIn())) return;
+  var now = Date.now(); if(!firstScroll || now - firstScroll < SCROLL_MS || now - lastScroll > 5000 || busyNow()) return;
+  tried = true; if(shouldOpen(state(), now)) open(true);
 }, 1000);
+})();
+
+// ---------- Before you start (3 Dec, Sumit): on open, what is waiting on this person, most urgent first ----------
+// Built from their own data (HP.pending: TA = their roles, interviewers = their feedback and hours) and kept live while
+// open (rechecked every 5 s; a row that is done disappears). Opens once the page has loaded, at most every 3 hours
+// unless more is waiting than last time. Nothing waiting = nothing opens. What's new waits until this is closed.
+(function(){
+var KEY = 'hp_remind', GAP = 3 * 3600000, ov = null, tick = 0, items = [], ret = null;
+var TONE = { fb: '#d1003a', evalmiss: '#d1003a', rejected: '#b4235a', nomeet: '#9a5200', passed: '#1f7a00', sched: '#1d4ed8', panel: '#8644f0', hours: '#0e7490' };
+var esc = function(x){ return String(x == null ? '' : x).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); };
+var total = function(L){ return L.reduce(function(a, x){ return a + (x.n || 1); }, 0); };
+function last(){ try{ return JSON.parse(localStorage.getItem(KEY) || 'null') || {}; }catch(e){ return {}; } }
+function mark(L){ try{ localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), n: total(L) })); }catch(e){} }
+function first(){ var n = String((window.HP && HP.me && HP.me()) || '').split(' ')[0]; return n; }
+function draw(){
+  var n = total(items), who = first(), team = !!(window.HP && HP.pendingTeam && HP.pendingTeam());
+  ov.querySelector('.rm-t').textContent = (who ? 'Hi ' + who + ', ' : '') + (items.length ? 'before you start 👋' : 'all clear 🎉');
+  ov.querySelector('.rm-s').innerHTML = items.length ? '<b>' + n + ' thing' + (n === 1 ? '' : 's') + '</b> ' + (team ? 'waiting across the team' : 'waiting on you') + '. The top one first.' : 'Nothing is waiting on you right now.';
+  ov.querySelector('.rm-ls').innerHTML = items.length ? items.map(function(it, i){ return '<div class="rm-it" style="--c:' + (TONE[it.k] || '#8644f0') + ';--i:' + i + '"><span class="rm-ic" aria-hidden="true">' + it.ic + '</span><div style="min-width:0"><div class="rm-tt">' + esc(it.t) + (it.n ? ' <span class="rm-n">' + it.n + '</span>' : '') + (i === 0 && items.length > 1 ? ' <span class="rm-first">DO FIRST</span>' : '') + '</div><div class="rm-d">' + esc(it.d) + '</div>' + ((it.who || []).length ? '<div class="rm-who">' + it.who.slice(0, 2).map(function(w){ return '<span>' + esc(w) + '</span>'; }).join('') + (it.who.length > 2 ? '<span class="more">+' + (it.who.length - 2) + ' more</span>' : '') + '</div>' : '') + '</div><button type="button" class="btn sm' + (i === 0 ? ' primary' : '') + '" data-rmgo="' + i + '">' + (it.k === 'hours' ? 'Set hours →' : 'Open →') + '</button></div>'; }).join('') : '<div class="rm-done"><span>🎉</span>Everything is done. Nice work!</div>';
+}
+function refresh(){ if(!ov) return; var L = HP.pending(); if(!L) return; if(JSON.stringify(L) !== JSON.stringify(items)){ items = L; draw(); } }
+function open(L){
+  items = L; mark(L); ret = document.activeElement; if(HP.hit) HP.hit('remind');
+  ov = document.createElement('div'); ov.className = 'rm-ov';
+  ov.innerHTML = '<div class="rm-md" role="dialog" aria-modal="true" aria-labelledby="rmT"><button type="button" class="rm-x" data-rmx aria-label="Close">✕</button><div class="rm-hd"><div class="rm-t" id="rmT"></div><div class="rm-s"></div></div><div class="rm-ls"></div>' +
+    '<div class="rm-ft"><span class="rm-live" title="Rechecked every few seconds while this is open"><i></i>Live: done items drop off</span><span class="btns"><button type="button" class="btn sm" data-rmx>Later</button></span></div></div>';
+  document.body.appendChild(ov); document.body.style.overflow = 'hidden'; draw();
+  ov.addEventListener('pointerdown', function(e){ if(e.target === ov) close(); });
+  ov.addEventListener('click', function(e){ var b = e.target.closest('button'); if(!b) return; if(b.hasAttribute('data-rmx')) close(); else if(b.hasAttribute('data-rmgo')){ var it = items[+b.dataset.rmgo]; if(HP.hit) HP.hit('remind_go'); close(true); HP.pendingGo(it); } });
+  ov.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ e.preventDefault(); close(); } });
+  tick = setInterval(refresh, 5000);
+  var b = ov.querySelector('[data-rmgo]') || ov.querySelector('[data-rmx]'); if(b) b.focus();
+}
+function close(noReturn){ if(!ov) return; clearInterval(tick); ov.remove(); ov = null; document.body.style.overflow = ''; if(!noReturn && ret && document.contains(ret)) try{ ret.focus(); }catch(e){} }
+// wait for the person's data (up to 45 s after sign-in), then open if something is waiting
+var start = 0, done = false;
+setInterval(function(){ if(done || !(window.HP && HP.signedIn && HP.signedIn() && HP.pending)) return; if(!start) start = Date.now();
+  if(window.__hpFromLink || Date.now() - start > 45000){ done = true; return; }
+  if(document.getElementById('mdl') || document.querySelector('.wn-ov,.hpth') || (HP.candOpen && HP.candOpen())) return;
+  var L = HP.pending(); if(!L) return; done = true; if(!L.length) return;
+  var p = last(); if(p.at && Date.now() - p.at < GAP && total(L) <= (p.n || 0)) return;
+  open(L);
+}, 1000);
+window.HPRM = { open: function(){ var L = HP.pending(); if(L) open(L); } };
 })();
 
 // ---------- Connect Google (26 Nov): one place for the TA team, always visible until done ----------
@@ -3872,7 +3981,7 @@ function pop(){ closePop(); var b = btn(); if(!b || b.hidden) return; var r = b.
   document.body.appendChild(p);
   var w = p.offsetWidth, left = Math.max(12, Math.min(window.innerWidth - w - 12, r.right - w + 20)); p.style.left = left + 'px'; p.style.top = (r.bottom + 12) + 'px'; p.style.setProperty('--ar', Math.max(14, Math.min(w - 28, r.left + r.width / 2 - left - 7)) + 'px');
   p.querySelector('[data-gcgo]').onclick = function(){ closePop(); go(); }; p.querySelector('[data-gclater]').onclick = closePop; }
-var tries = 0; function maybePop(){ if(!st || (st.connected && (st.rec || !ta()))) return; if(document.getElementById('mdl') || document.getElementById('wnOv') || document.querySelector('.pfx, .hpth') || (HP.candOpen && HP.candOpen())){ if(++tries < 30) setTimeout(maybePop, 4000); return; }
+var tries = 0; function maybePop(){ if(!st || (st.connected && (st.rec || !ta()))) return; if(document.getElementById('mdl') || document.getElementById('wnOv') || document.querySelector('.pfx, .hpth, .rm-ov') || (HP.candOpen && HP.candOpen())){ if(++tries < 30) setTimeout(maybePop, 4000); return; }
   var seen = 0; try{ seen = +localStorage.getItem(KEY) || 0; }catch(e){} if(Date.now() - seen < DAY) return;
   try{ localStorage.setItem(KEY, String(Date.now())); }catch(e){} setTimeout(pop, 600); }
 function go(){ HP.post('gconnect', { lite: !ta() }).then(function(r){ if(!r.ok){ HP.toast(r.error || 'Could not start Google sign-in'); return; }
