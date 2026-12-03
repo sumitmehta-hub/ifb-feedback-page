@@ -2500,6 +2500,7 @@ function doStep(k){
   if(st.gate && !st.gateOk){ var sk = document.getElementById('nxswhy') ? skipRead('nxs') : { err: 'File the evaluation first. Only if it truly can’t be had: “Can’t get the evaluation at all?”' + (document.querySelector('.skipx .skipwait') ? ' opens ' + SKIP_WAIT_H + ' h after the interview.' : '') };
     if(sk.err){ var dt = document.querySelector('.skipx'); if(dt) dt.open = true; toastMsg(sk.err); return; } }
   if(st.kind === 'schedule' && !body.start){ toastMsg('Pick the date and time'); return; }
+  if(st.kind === 'schedule' && wpPast('nxwhen')) return;
   var b = document.getElementById('nxgo'); b.disabled = true; b.textContent = 'Saving in Recruit…';
   post('move', body).then(function(r){
     if(!r.ok){ toastMsg(r.error || 'Could not save'); if(r.stale){ loadNext(); return; } b.disabled = false; b.textContent = 'Confirm: ' + st.label; return; }
@@ -3196,8 +3197,13 @@ function askIv(title, body, yes, tone, cb){
 // lands in a hidden input with the old id (nxwhen / ivcWhen; nxmin / ivcMin), so the code that reads them is unchanged.
 function hm12(h, m){ return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + ' ' + (h < 12 ? 'am' : 'pm'); }
 function whenPick(id, val, durId, dur){
-  var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(val || '') || [], d = m[1] || '', h = +(m[2] || 11), mi = Math.round(+(m[3] || 0) / 15) * 15;
-  if(mi === 60){ mi = 0; h = Math.min(23, h + 1); }
+  var m = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/.exec(val || '') || [], d = m[1] || '', h = +(m[2] || 11), mi = Math.ceil(+(m[3] || 0) / 15) * 15;
+  if(mi === 60){ mi = 0; h++; }
+  // 3 Dec (Sumit): the list runs 7:00 am to 10:45 pm; a time outside it used to fall back to 7:00 am (in the past late in
+  // the day). After 10:45 pm go to 11:00 am the next day; before 7 am, 7:00 am.
+  if(h > 22 && d){ var nd = new Date(d + 'T12:00:00'); nd.setDate(nd.getDate() + 1); d = nd.getFullYear() + '-' + ('0' + (nd.getMonth() + 1)).slice(-2) + '-' + ('0' + nd.getDate()).slice(-2); h = 11; mi = 0; }
+  else if(h > 22){ h = 22; mi = 45; }
+  if(h < 7){ h = 7; mi = 0; }
   var t = ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2), opts = '';
   for(var hh = 7; hh <= 22; hh++) for(var mm = 0; mm < 60; mm += 15){ var k = ('0' + hh).slice(-2) + ':' + ('0' + mm).slice(-2); opts += '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + hm12(hh, mm) + '</option>'; }
   dur = +dur || 45;
@@ -3214,6 +3220,10 @@ function wpSync(box){
   out.classList.toggle('bad', past);
 }
 document.addEventListener('change', function(e){ var box = e.target.closest && e.target.closest('.wp'); if(box) wpSync(box); }, true);
+// 3 Dec (Sumit): a time in the past can't be saved (the server refuses it too); true = blocked, with a toast
+function wpPast(id){ var box = document.querySelector('.wp[data-w="' + id + '"]'), v = (document.getElementById(id) || {}).value || '', m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(v);
+  if(!m) return false; if(new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() >= Date.now() - 300000) return false;
+  if(box) wpSync(box); toastMsg('That time is in the past. Pick a later date or time.'); return true; }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.durp'); if(!b) return; var box = b.closest('.wp');
   box.querySelectorAll('.durp').forEach(function(x){ x.classList.toggle('on', x === b); }); document.getElementById(box.dataset.dur).value = b.dataset.m; wpSync(box); }, true);
 new MutationObserver(function(){ document.querySelectorAll('.wp:not([data-ok])').forEach(function(b){ b.dataset.ok = '1'; wpSync(b); }); }).observe(document.body, { childList: true, subtree: true });
@@ -3345,10 +3355,14 @@ function openIvCard(ivId, opts){
     h += '</div><!--R1-->';
     if(!cancelled){
       // a held interview: evaluation first, and Reschedule for a no-show or a round that has to happen again (Sumit 26 Nov)
+      // 3 Dec (Sumit): once evaluated (Recruit evaluation, or feedback that isn't a No Show) the round happened: no Reschedule
+      if(iv.noResched && C.form === 're') C.form = '';
+      var reBtn = iv.noResched ? '' : '<button class="btn" data-ivform="re" data-ivact="1">🕑 Reschedule</button>';
       if(past) h += '<div class="ivc-acts">' + (iv.reviewed ? '<span class="chip ok">✓ Evaluation filed in Recruit</span>' : '<button class="btn primary" data-remeval="' + esc(iv.id) + '" data-ivact="1">🔔 Remind to fill evaluation</button>') +
-        '<a class="btn" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">✍️ Open the evaluation in Recruit ↗</a><button class="btn" data-ivform="re" data-ivact="1">🕑 Reschedule</button></div>';
+        '<a class="btn" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">✍️ Open the evaluation in Recruit ↗</a>' + reBtn + '</div>' +
+        (iv.noResched ? '<div class="hint ivc-norb">This round is done and evaluated, so it can’t be rescheduled. To meet the candidate again, book the next round from 👤 Open candidate.</div>' : '');
       // 30 Nov (Sumit): Reschedule first, the new Meet invite on the right
-      else h += '<div class="ivc-acts"><button class="btn" data-ivform="re" data-ivact="1">🕑 Reschedule</button><button class="btn bad" data-ivform="cx" data-ivact="1">✖ Cancel interview</button></div>';
+      else h += '<div class="ivc-acts">' + reBtn + '<button class="btn bad" data-ivform="cx" data-ivact="1">✖ Cancel interview</button></div>';
       // 30 Nov (Sumit): what the panel filled, right on the card (after the if/else above: QA 30 Nov, it once split them) (Recruit evaluation first, then each person's feedback)
       var fbl = (d.feedback || []).filter(function(f){ return f.status !== 'Pending' || !iv.reviewed; });
       if(past && !cancelled && !d.evaluation && !fbl.some(function(f){ return f.status !== 'Pending'; })) h += '<div class="ivc-nofill">📝 Nothing filled yet: no evaluation in Recruit and no panel feedback.</div>';
@@ -3400,7 +3414,7 @@ function openIvCard(ivId, opts){
       post('ivrec', { ivId: ivId }).then(function(r){ rcb.disabled = false; rcb.textContent = lbl; if(!r.ok){ if(r.code === 'gconnect'){ connectG(); return; } toastMsg(r.error || 'Could not switch it on'); return; }
         if(r.rec === 'on'){ toastMsg(r.transcript === 'on' ? '⏺ Recording + transcript are on for this Meet' : '⏺ Recording is on for this Meet'); C.d.iv.rec = { rec: 'on', transcript: r.transcript }; draw(); } else if(r.rec === 'reconnect'){ C.d.iv.rec = { rec: 'reconnect' }; draw(); } else { C.d.iv.rec = { rec: 'failed', why: r.why }; draw(); toastMsg(r.why || 'Google did not switch it on'); } })
         .catch(function(e){ rcb.disabled = false; rcb.textContent = lbl; toastMsg(e.message); }); };
-    var gr = document.getElementById('ivcGoRe'); if(gr) gr.onclick = function(){ act(gr, 'ivresched', { start: document.getElementById('ivcWhen').value, minutes: document.getElementById('ivcMin').value, note: document.getElementById('ivcNote').value }, function(r){ return '🕑 Rescheduled · ' + r.cal; }); };
+    var gr = document.getElementById('ivcGoRe'); if(gr) gr.onclick = function(){ if(wpPast('ivcWhen')) return; act(gr, 'ivresched', { start: document.getElementById('ivcWhen').value, minutes: document.getElementById('ivcMin').value, note: document.getElementById('ivcNote').value }, function(r){ return '🕑 Rescheduled · ' + r.cal; }); };
     var gc = document.getElementById('ivcGoCx'); if(gc) gc.onclick = function(){ var why = document.getElementById('ivcWhy').value; if(!why){ toastMsg('Pick a reason'); return; } act(gc, 'ivcancel', { reason: why, note: document.getElementById('ivcCNote').value }, function(r){ return '✖ Interview cancelled · ' + r.cal; }); };
     // add interviewer: suggestions from the job's panel and Recruit users; any leegality.com email works too
     var qi = document.getElementById('ivcQ'), sug = document.getElementById('ivcSug');
