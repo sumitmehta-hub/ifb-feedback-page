@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mic test (inner)</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;margin:16px;color:#1c1530;background:#faf8ff}b{color:#6a2bd4}button{font:inherit;font-weight:700;padding:8px 16px;border-radius:999px;border:1px solid #8644f0;background:#8644f0;color:#fff;cursor:pointer}#out{margin-top:10px;padding:10px;border:1px solid #e6e0f2;border-radius:10px;background:#fff;min-height:40px}</style></head><body>
+<!-- 7 Dec 2026: Hiring Pipeline mic test, INNER page (served from GitHub Pages like app.html). Embedded by the Recruit widget shell. -->
+<div>Inner page (our site). Mic allowed here: <b id="pol">?</b></div>
+<p><button id="go" type="button">🎤 Test: say something</button></p>
+<div id="out">Press the button, allow the microphone if asked, then speak.</div>
+<script>
+var pol = document.getElementById('pol'), out = document.getElementById('out');
+try{ pol.textContent = document.featurePolicy ? String(document.featurePolicy.allowsFeature('microphone')) : 'unknown'; }catch(e){ pol.textContent = 'error'; }
+document.getElementById('go').onclick = function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if(!SR){ out.textContent = 'No speech recognition in this browser.'; return; }
+  var r = new SR(); r.lang = 'en-IN'; r.interimResults = true;
+  r.onresult = function(ev){ var t = ''; for(var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript; out.textContent = '✅ Heard: ' + t; };
+  r.onerror = function(ev){ out.textContent = '❌ Error: ' + ev.error + (ev.error === 'not-allowed' ? ' (the frame or the browser blocked the mic)' : ''); };
+  try{ r.start(); out.textContent = '● Listening… speak now'; }catch(e){ out.textContent = '❌ ' + e.message; }
+};
+</script></body></html>
