@@ -639,7 +639,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .us-hrs{display:flex;gap:4px;align-items:flex-end;height:100px}.us-h{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.us-h i{display:block;width:100%;max-width:28px;min-height:2px;background:var(--warn);border-radius:4px 4px 0 0}.us-h em{font-style:normal;font-size:10px;color:var(--ink2)}
 .us-ad{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.us-a{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.us-a b{font-size:22px}.us-a span{font-weight:700;font-size:13px}.us-a small{color:var(--ink2);font-size:12px}.us-a .us-miss{color:var(--warn)}
 .us-strip{display:flex;gap:2px;margin:4px 0 8px;flex-wrap:wrap}.us-strip i{width:12px;height:12px;border-radius:3px;background:var(--surface-2)}.us-strip i.on{background:var(--brand)}.us-pf{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.us-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.us-bar select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;margin-left:6px}.us-tw{overflow-x:auto}.us-t{width:100%;border-collapse:collapse;font-size:13px}.us-t th{text-align:left;font-size:12px;color:var(--ink2);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}.us-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.us-t .chip{margin:2px 2px 2px 0}
+.us-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.us-bar select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;margin-left:6px}.us-cust{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.us-cust input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:10px;margin-left:6px;background:var(--card,#fff);color:inherit}.us-tw{overflow-x:auto}.us-t{width:100%;border-collapse:collapse;font-size:13px}.us-t th{text-align:left;font-size:12px;color:var(--ink2);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}.us-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.us-t .chip{margin:2px 2px 2px 0}
 .fbf2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
 .fbstars{display:flex;gap:6px}.fbstars button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;cursor:pointer;color:var(--ink2)}
 .fbstars button[aria-checked="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -1551,7 +1551,20 @@ function sqRun(list, step, reason){ if(SQ.busy || !list.length) return; SQ.busy 
       .catch(function(e){ fails.push({ r: r, e: e.message }); next(); }); })();
 }
 // ---------- 📈 Usage (26 Nov, Sumit only): who uses what in the Hiring Pipeline ----------
-var US = { days: 28, data: null };
+var US = { range: '7', from: '', to: '', data: null };
+// 7 Dec (Sumit: "date filter not working", wants custom dates). Tracking began 26 Nov, so 14/28/60/90 days all showed the
+// same rows. Now: Today, Yesterday, Last 7 / 14 days, This month, Since tracking started, Custom (from–to). The server
+// returns rows from a start day to today; the page asks from the chosen start and drops rows after the chosen end.
+var US_START = '2026-11-26', US_RANGES = [['today', 'Today'], ['yday', 'Yesterday'], ['7', 'Last 7 days'], ['14', 'Last 14 days'], ['month', 'This month'], ['all', 'Since tracking started'], ['custom', 'Custom dates…']];
+function usDay(t){ return new Date(t + 330 * 60000).toISOString().slice(0, 10); }
+function usSpan(){ var now = Date.now(), today = usDay(now), r = US.range, from = today, to = today;
+  if(r === 'yday') from = to = usDay(now - 864e5);
+  else if(r === '7' || r === '14') from = usDay(now - (+r - 1) * 864e5);
+  else if(r === 'month') from = today.slice(0, 8) + '01';
+  else if(r === 'all') from = US_START;
+  else if(r === 'custom'){ from = US.from || usDay(now - 6 * 864e5); to = US.to || today; if(to > today) to = today; if(from > to){ var x = from; from = to; to = x; } }
+  var min = usDay(now - 119 * 864e5); if(from < min) from = min;   // the server keeps the last 120 days
+  return { from: from, to: to, today: today }; }
 var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash': 'Hiring overview', 'view:home': 'All jobs', 'view:job': 'Job board', 'view:cand': 'Candidate panel',
   'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
@@ -1562,7 +1575,9 @@ function usLabel(a){ return US_LABEL[a] || a; }
 function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); SPL.done();
   S.page = 'usage'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=usage'); closeDrawer(true); drawSide();
   var main = document.getElementById('main'); main.innerHTML = loading('Loading usage…');
-  post('usage', { days: US.days }).then(function(j){ if(S.page !== 'usage') return; if(!j.ok){ main.innerHTML = '<div class="card err">' + esc(j.error || 'Could not load usage') + '</div>'; return; } US.data = j; drawUsage(); })
+  var sp = usSpan(), nd = Math.round((new Date(sp.today + 'T12:00:00Z') - new Date(sp.from + 'T12:00:00Z')) / 864e5) + 1;
+  post('usage', { days: nd }).then(function(j){ if(S.page !== 'usage') return; if(!j.ok){ main.innerHTML = '<div class="card err">' + esc(j.error || 'Could not load usage') + '</div>'; return; }
+    US.data = Object.assign({}, j, { rows: (j.rows || []).filter(function(r){ return r.day >= sp.from && r.day <= sp.to; }), since: sp.from, until: sp.to }); drawUsage(); })
     .catch(function(e){ main.innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; });
 }
 var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:home', 'view:job', 'view:cand', 'view:iv', 'view:ivcard', 'search']],
@@ -1576,7 +1591,8 @@ function usHour(r){ var a = String(r.at || ''); if(!a) return -1; if(a.indexOf('
 function drawUsage(){ var main = document.getElementById('main'), j = US.data; if(!main || !j) return;
   var rows = j.rows || [], ta = (j.ta || []).map(function(e){ return String(e).toLowerCase(); }), ppl = {}, feat = {}, byDay = {}, hours = [];
   for(var hh = 0; hh < 24; hh++) hours.push(0);
-  var weekAgo = new Date(new Date(j.today + 'T12:00:00+05:30').getTime() - 6 * 864e5).toISOString().slice(0, 10), twoAgo = new Date(new Date(j.today + 'T12:00:00+05:30').getTime() - 13 * 864e5).toISOString().slice(0, 10);
+  var END = j.until || j.today;   // last day of the chosen period
+  var weekAgo = new Date(new Date(END + 'T12:00:00+05:30').getTime() - 6 * 864e5).toISOString().slice(0, 10), twoAgo = new Date(new Date(END + 'T12:00:00+05:30').getTime() - 13 * 864e5).toISOString().slice(0, 10);
   rows.forEach(function(r){ var p = ppl[r.email] = ppl[r.email] || { email: r.email, name: r.uname || r.email, days: {}, acts: {}, actDays: {}, last: '', first: '9999', uses: 0 };
     p.days[r.day] = 1; p.acts[r.act] = (p.acts[r.act] || 0) + 1; (p.actDays[r.act] = p.actDays[r.act] || {})[r.day] = 1; if(r.day > p.last) p.last = r.day; if(r.day < p.first) p.first = r.day; if(r.uname) p.name = r.uname; if(US_DO.indexOf(r.act) >= 0) p.uses++;
     var f = feat[r.act] = feat[r.act] || { act: r.act, people: {}, uses: 0, pd: {}, last: '', wk: 0, pwk: 0 }; f.people[r.email] = (f.people[r.email] || 0) + 1; f.uses++; f.pd[r.email + r.day] = 1; if(r.day > f.last) f.last = r.day;
@@ -1589,9 +1605,12 @@ function drawUsage(){ var main = document.getElementById('main'), j = US.data; i
   var ago = function(d){ var n = Math.round((new Date(j.today + 'T12:00:00+05:30') - new Date(d + 'T12:00:00+05:30')) / 864e5); return n <= 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago'; };
   var first = function(n){ return String(n || '').split(' ')[0]; };
   // days in the period, oldest first
-  var days = []; for(var t = new Date(j.since + 'T12:00:00+05:30').getTime(); t <= new Date(j.today + 'T12:00:00+05:30').getTime(); t += 864e5) days.push(new Date(t + 330 * 60000).toISOString().slice(0, 10));
-  var h = '<div class="hero"><h1>📈 Usage</h1><div class="hint" style="margin-top:4px">Who used the Hiring Pipeline and how, since ' + esc(dd(j.since)) + (String(j.since || '') < '2026-11-26' ? ' (tracking started 26 Nov 2026, so earlier days are empty)' : '') + '. Pages count once per person a day; actions (⚡) count every time. Only you see this page; nothing typed is recorded.</div></div>' +
-    '<div class="us-bar"><label>Period <select id="usDays">' + [7, 14, 28, 60, 90].map(function(n){ return '<option value="' + n + '"' + (n === US.days ? ' selected' : '') + '>Last ' + n + ' days</option>'; }).join('') + '</select></label><button class="btn sm" id="usCsv" type="button">⬇ Excel (CSV)</button><button class="btn sm" id="usRef" type="button">↻ Refresh</button></div>' +
+  var days = []; for(var t = new Date(j.since + 'T12:00:00+05:30').getTime(); t <= new Date(END + 'T12:00:00+05:30').getTime(); t += 864e5) days.push(new Date(t + 330 * 60000).toISOString().slice(0, 10));
+  var span = j.since === END ? dd(j.since) : dd(j.since) + ' – ' + dd(END);
+  var h = '<div class="hero"><h1>📈 Usage</h1><div class="hint" style="margin-top:4px">Who used the Hiring Pipeline and how: <b>' + esc(span) + '</b>' + (String(j.since || '') < US_START ? ' (tracking started 26 Nov 2026, so earlier days are empty)' : '') + '. Pages count once per person a day; actions (⚡) count every time. Only you see this page; nothing typed is recorded.</div></div>' +
+    '<div class="us-bar"><label>Period <select id="usDays">' + US_RANGES.map(function(o){ return '<option value="' + o[0] + '"' + (o[0] === US.range ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
+      (US.range === 'custom' ? '<span class="us-cust"><label>From <input type="date" id="usFrom" value="' + esc(j.since) + '" min="' + esc(usDay(Date.now() - 119 * 864e5)) + '" max="' + esc(j.today) + '"></label><label>To <input type="date" id="usTo" value="' + esc(END) + '" min="' + esc(usDay(Date.now() - 119 * 864e5)) + '" max="' + esc(j.today) + '"></label><button class="btn sm primary" id="usApply" type="button">Apply</button></span>' : '') +
+      '<button class="btn sm" id="usCsv" type="button">⬇ Excel (CSV)</button><button class="btn sm" id="usRef" type="button">↻ Refresh</button></div>' +
     '<div class="mi-kpis us-k"><div class="mi-k ok"><b>' + list.length + '</b><span>people used it</span></div><div class="mi-k' + (nTa < ta.length ? ' warn' : ' ok') + '"><b>' + nTa + ' / ' + ta.length + '</b><span>TA team active</span></div><div class="mi-k"><b>' + (list.length - nTa) + '</b><span>others (not TA)</span></div><div class="mi-k"><b>' + totActs + '</b><span>actions done (⚡)</span></div><div class="mi-k"><b>' + (list.length ? (list.reduce(function(a, p){ return a + p.nd; }, 0) / list.length).toFixed(1) : '0') + '</b><span>avg days active</span></div></div>';
   // daily trend
   var maxP = Math.max.apply(null, days.map(function(d){ return byDay[d] ? Object.keys(byDay[d].ppl).length : 0; }).concat([1]));
@@ -1599,7 +1618,7 @@ function drawUsage(){ var main = document.getElementById('main'), j = US.data; i
     days.map(function(d){ var b = byDay[d], n = b ? Object.keys(b.ppl).length : 0, wk = new Date(d + 'T12:00:00+05:30').getDay(), names = b ? Object.keys(b.ppl).map(function(e){ return first(ppl[e].name); }).join(', ') : '';
       return '<div class="us-d' + (wk === 0 || wk === 6 ? ' we' : '') + '" data-tip="' + esc(dd(d) + ': ' + n + ' people' + (b ? ', ' + b.acts + ' actions · ' + names : '')) + '"><span class="us-n">' + (n || '') + '</span><i style="height:' + Math.round(n / maxP * 100) + '%"></i><small>' + (b && b.acts ? b.acts : '') + '</small><em>' + new Date(d + 'T12:00:00+05:30').getDate() + '</em></div>'; }).join('') + '</div></section>';
   // features by area, with drill-down
-  h += '<section class="card mi-sec" style="--c:#0e7490"><h3><span class="ci">🧩</span>Features</h3><div class="hint" style="margin:-4px 0 8px">Click a feature to see who uses it. “This week” is the last 7 days against the 7 before.</div>';
+  h += '<section class="card mi-sec" style="--c:#0e7490"><h3><span class="ci">🧩</span>Features</h3><div class="hint" style="margin:-4px 0 8px">Click a feature to see who uses it. “This week” is the last 7 days of the period against the 7 before it.</div>';
   US_CAT.forEach(function(c){ var fs = c[1].map(function(a){ return feat[a] || { act: a, people: {}, uses: 0, pd: {}, last: '', wk: 0, pwk: 0, none: true }; });
     h += '<h4 class="us-cat">' + esc(c[0]) + '</h4><div class="us-tw"><table class="us-t"><thead><tr><th>Feature</th><th>People</th><th>Uses</th><th>This week</th><th>Last used</th><th>Top users</th></tr></thead><tbody>' +
       fs.map(function(f){ var who = Object.keys(f.people).sort(function(a, b){ return f.people[b] - f.people[a]; }), open = US.open['f:' + f.act], tr = f.wk - f.pwk;
@@ -1634,7 +1653,11 @@ function drawUsage(){ var main = document.getElementById('main'), j = US.data; i
   if(notSeen.length) h += '<section class="card mi-sec" style="--c:#9a5200"><h3><span class="ci">🕑</span>TA team not seen in this period</h3><div>' + notSeen.map(function(e){ return '<span class="chip">' + esc(e) + '</span>'; }).join(' ') + '</div></section>';
   main.innerHTML = h;
   main.querySelectorAll('[data-usf],[data-usp]').forEach(function(tr){ var go = function(){ var k = tr.dataset.usf ? 'f:' + tr.dataset.usf : 'p:' + tr.dataset.usp; US.open[k] = !US.open[k]; drawUsage(); }; tr.onclick = go; tr.onkeydown = function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } }; });
-  document.getElementById('usDays').onchange = function(){ US.days = parseInt(this.value, 10) || 28; goUsage(true); };
+  document.getElementById('usDays').onchange = function(){ var v = this.value;
+    if(v === 'custom'){ if(!US.from){ US.from = j.since; US.to = END; } US.range = 'custom'; drawUsage(); return; }   // show the date boxes; Apply loads
+    US.range = v; goUsage(true); };
+  var ua = document.getElementById('usApply'); if(ua) ua.onclick = function(){ var f = document.getElementById('usFrom').value, t2 = document.getElementById('usTo').value;
+    if(!f || !t2){ toastMsg('Pick both dates'); return; } US.from = f; US.to = t2; goUsage(true); };
   document.getElementById('usRef').onclick = function(){ goUsage(true); };
   document.getElementById('usCsv').onclick = function(){ var csv = 'Day,Time,Name,Email,Feature,Type\n' + rows.slice().sort(function(a, b){ return (b.day + b.at).localeCompare(a.day + a.at); }).map(function(r){ return [r.day, r.at, r.uname, r.email, usLabel(r.act), US_DO.indexOf(r.act) >= 0 ? 'action' : 'page'].map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
     var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })); a.download = 'hiring-pipeline-usage-' + j.today + '.csv'; document.body.appendChild(a); a.click(); a.remove(); };
