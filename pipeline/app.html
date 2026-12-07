@@ -1440,13 +1440,24 @@ function bindPicker(root){ var inp = root.querySelector('.pk-in'), chips = root.
   chips.addEventListener('click', function(e){ var x = e.target.closest('.pk-x'); if(x) x.parentNode.remove(); }); }
 // 🎤 Dictate (7 Dec, Sumit: "in message can we not have mic"): the browser's own speech recognition types into a box
 // (same as Customer Journeys' Kickoff notes). Nothing is recorded or sent anywhere else; hidden where the browser can't.
-var MIC = null;
+var MIC = null, MICPOP = null;
+window.addEventListener('message', function(e){ var d = e.data; if(e.origin !== location.origin || !d || d.type !== 'hp-dictate' || !MICPOP || d.t !== MICPOP.t) return;
+  var ta = document.getElementById(MICPOP.id); MICPOP = null; if(!ta){ toastMsg('The box was closed. Open it again and dictate once more.'); return; }
+  var sep = ta.value && !/\s$/.test(ta.value) ? ' ' : ''; ta.value = (ta.value + sep + String(d.text || '').trim()).slice(0, +ta.getAttribute('maxlength') || 4000);
+  ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); toastMsg('🎤 Added what you said'); });
 function micBtn(target){ return (window.SpeechRecognition || window.webkitSpeechRecognition) && !micBtn.off ? '<button type="button" class="btn sm mic" data-mic="' + target + '" aria-pressed="false" title="Speak instead of typing (English, India)"><span>🎤 Dictate</span></button>' : ''; }
 function micStop(){ if(MIC){ try{ MIC.r.stop(); }catch(e){} } }
 function micSet(b, on){ if(!b) return; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); b.querySelector('span').textContent = on ? '● Listening… tap to stop' : '🎤 Dictate'; }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-mic]'); if(!b) return; e.preventDefault(); e.stopPropagation();
   if(MIC){ var same = MIC.b === b; micStop(); if(same) return; }
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, ta = document.getElementById(b.dataset.mic); if(!SR || !ta) return;
+  // inside Recruit's web tab the frame may not use the microphone: dictate in a small window instead (dictate.html)
+  var framed = false; try{ framed = window.top !== window.self; }catch(er){ framed = true; }
+  if(framed){ var tk = Math.random().toString(36).slice(2); MICPOP = { t: tk, id: b.dataset.mic };
+    var lbl = b.dataset.mic === 'shMsg' ? 'your share message' : S.shared ? 'your review' : 'the note';
+    var w = window.open(location.href.split('#')[0].replace(/[^\/]*$/, '') + 'dictate.html?t=' + tk + '&label=' + encodeURIComponent(lbl), 'hp_dictate', 'width=520,height=560');
+    if(!w) toastMsg('Your browser blocked the Dictate window. Allow pop-ups for this page, then press 🎤 again.'); else hit('dictate');
+    return; }
   var r; try{ r = new SR(); }catch(er){ return; } r.lang = 'en-IN'; r.continuous = true; r.interimResults = false;
   MIC = { r: r, b: b };
   r.onresult = function(ev){ var add = ''; for(var i = ev.resultIndex; i < ev.results.length; i++) if(ev.results[i].isFinal) add += ev.results[i][0].transcript;

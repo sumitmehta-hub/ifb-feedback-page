@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dictate · Hiring Pipeline</title>
+<!-- 7 Dec 2026 (Sumit): Recruit's web tab frame blocks the microphone, so the Hiring Pipeline opens this small window
+     for dictation. The browser's own speech recognition types what you say; "Add" sends the text back to the box that
+     opened it (same site only) and closes. Nothing is stored. -->
+<style>
+:root{--brand:#8644f0;--ink:#1c1530;--muted:#6b6385;--line:#e6e0f2;--bad:#d1003a;--bg:#faf8ff}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column;min-height:100vh}
+header{padding:14px 18px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;gap:10px}
+header b{font-size:16px}header span{color:var(--muted);font-size:13px}
+main{flex:1;padding:18px;display:flex;flex-direction:column;gap:12px}
+.st{display:flex;align-items:center;gap:10px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;background:#b9b3c9}.on .dot{background:var(--bad);animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.35}}
+textarea{flex:1;min-height:150px;width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit;resize:vertical;background:#fff;color:inherit}
+.live{color:var(--muted);font-style:italic;min-height:1.5em}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;font-weight:700;border-radius:999px;padding:9px 16px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.p{background:var(--brand);border-color:var(--brand);color:#fff}button:disabled{opacity:.5;cursor:default}
+.err{color:var(--bad);font-weight:600}
+</style></head><body>
+<header><b>🎤 Dictate</b><span id="for"></span></header>
+<main>
+  <div class="st" id="st"><span class="dot"></span><span id="stt">Starting the microphone…</span></div>
+  <div class="hint" style="color:var(--muted);font-size:13px">Speak in English. Say the words as you want them; links are easier to paste afterwards in the box.</div>
+  <textarea id="tx" placeholder="What you say appears here. You can correct it before adding."></textarea>
+  <div class="live" id="live"></div>
+  <div class="row"><button class="p" id="add" type="button">Add to the box</button><button id="tog" type="button">Stop</button><button id="cx" type="button">Cancel</button></div>
+  <div class="err" id="err" hidden></div>
+</main>
+<script>
+(function(){
+  var q = new URLSearchParams(location.search), label = q.get('label') || 'the box', tok = q.get('t') || '';
+  document.getElementById('for').textContent = 'for ' + label;
+  var tx = document.getElementById('tx'), live = document.getElementById('live'), st = document.getElementById('st'), stt = document.getElementById('stt'), tog = document.getElementById('tog'), err = document.getElementById('err');
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, r = null, want = true;
+  function set(on){ st.classList.toggle('on', on); stt.textContent = on ? 'Listening… speak now' : 'Paused'; tog.textContent = on ? 'Stop' : 'Listen again'; }
+  function fail(m){ err.hidden = false; err.textContent = m; set(false); want = false; }
+  function start(){
+    if(!SR){ fail('This browser has no speech recognition. Use Chrome or Edge, or type in the box.'); return; }
+    try{ r = new SR(); }catch(e){ fail('Could not start dictation here.'); return; }
+    r.lang = 'en-IN'; r.continuous = true; r.interimResults = true;
+    r.onresult = function(ev){ var fin = '', mid = '';
+      for(var i = ev.resultIndex; i < ev.results.length; i++){ if(ev.results[i].isFinal) fin += ev.results[i][0].transcript; else mid += ev.results[i][0].transcript; }
+      if(fin){ var sep = tx.value && !/\s$/.test(tx.value) ? ' ' : ''; tx.value += sep + fin.trim(); }
+      live.textContent = mid; };
+    r.onerror = function(ev){ if(ev && /not-allowed|service-not-allowed|audio-capture/.test(ev.error)) fail('The microphone is blocked. Allow it for this site (the 🔒 or 🎤 icon in the address bar), then press Listen again.'); };
+    r.onend = function(){ live.textContent = ''; if(want){ try{ r.start(); return; }catch(e){} } set(false); };
+    try{ r.start(); set(true); }catch(e){ fail('Could not start dictation here.'); }
+  }
+  tog.onclick = function(){ if(st.classList.contains('on')){ want = false; try{ r.stop(); }catch(e){} set(false); } else { err.hidden = true; want = true; start(); } };
+  document.getElementById('cx').onclick = function(){ want = false; try{ r && r.stop(); }catch(e){} window.close(); };
+  document.getElementById('add').onclick = function(){ want = false; try{ r && r.stop(); }catch(e){}
+    var text = (tx.value + (live.textContent ? ' ' + live.textContent : '')).trim();
+    if(!text){ fail('Nothing to add yet. Speak, or type in the box.'); return; }
+    if(!window.opener){ fail('The Hiring Pipeline window is closed. Copy the text instead.'); tx.select(); return; }
+    window.opener.postMessage({ type: 'hp-dictate', t: tok, text: text }, location.origin); window.close(); };
+  start();
+})();
+</script>
+</body></html>
