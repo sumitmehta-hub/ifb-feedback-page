@@ -639,7 +639,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .us-hrs{display:flex;gap:4px;align-items:flex-end;height:100px}.us-h{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.us-h i{display:block;width:100%;max-width:28px;min-height:2px;background:var(--warn);border-radius:4px 4px 0 0}.us-h em{font-style:normal;font-size:10px;color:var(--ink2)}
 .us-ad{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.us-a{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.us-a b{font-size:22px}.us-a span{font-weight:700;font-size:13px}.us-a small{color:var(--ink2);font-size:12px}.us-a .us-miss{color:var(--warn)}
 .us-strip{display:flex;gap:2px;margin:4px 0 8px;flex-wrap:wrap}.us-strip i{width:12px;height:12px;border-radius:3px;background:var(--surface-2)}.us-strip i.on{background:var(--brand)}.us-pf{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.us-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.us-bar select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;margin-left:6px}.us-cust{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.us-cust input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:10px;margin-left:6px;background:var(--card,#fff);color:inherit}.us-tw{overflow-x:auto}.us-t{width:100%;border-collapse:collapse;font-size:13px}.us-t th{text-align:left;font-size:12px;color:var(--ink2);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}.us-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.us-t .chip{margin:2px 2px 2px 0}
+.us-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}.us-bar select{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;margin-left:6px}.sh-nts{display:flex;flex-direction:column;gap:6px;max-height:240px;overflow:auto;margin:2px 0 10px;padding:2px}.sh-nt{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13px}.sh-nt:has(input:checked){border-color:var(--brand);background:var(--brand-ll)}.sh-nt input{margin-top:3px;accent-color:var(--brand)}.sh-nt small{display:block;color:var(--ink2);margin-top:2px;line-height:1.4}.sh-ban{margin:8px 18px 0;padding:10px 12px;border-radius:12px;background:var(--brand-ll);border:1px solid var(--brand-line);font-size:13.5px}.sh-msg{margin-top:6px;white-space:pre-wrap;color:var(--ink)}.us-cust{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}.us-cust input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:10px;margin-left:6px;background:var(--card,#fff);color:inherit}.us-tw{overflow-x:auto}.us-t{width:100%;border-collapse:collapse;font-size:13px}.us-t th{text-align:left;font-size:12px;color:var(--ink2);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line)}.us-t td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.us-t .chip{margin:2px 2px 2px 0}
 .fbf2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
 .fbstars{display:flex;gap:6px}.fbstars button{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:800;cursor:pointer;color:var(--ink2)}
 .fbstars button[aria-checked="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
@@ -1015,7 +1015,10 @@ function route(first){
   if(first && hl.get('from') !== 'recruit' && !route._ho){ route._ho = 1; post('handoff').then(function(r){ if(r && r.ok && r.q){ history.replaceState(null, '', location.pathname + location.search + '#from=recruit&' + r.q); route(true); } }).catch(function(){}); }
   if(hl.get('from') === 'recruit'){
     window.__hpFromLink = true; hit('fromlink'); var lraw = (hl.get('c') || '').trim(), lcode = /^ZR_\d+_CAND$/i.test(lraw) ? lraw : '', lc = /^\d{5,25}$/.test(lraw) ? lraw : '', li = /^\d{5,25}$/.test(hl.get('iv') || '') ? hl.get('iv') : '', base = location.pathname + location.search;
-    if(!S.ta && !S.admin) history.replaceState(null, '', base + '#view=mine');
+    var lsh = /^[a-f0-9]{32}$/.test(hl.get('sh') || '') ? hl.get('sh') : '';
+    // 7 Dec: a candidate shared for review (anyone it was shared with, TA or not): open it read-only over their home page
+    if(lsh){ history.replaceState(null, '', base + (S.ta || S.admin ? '#view=work' : '#view=mine')); setTimeout(function(){ openShared(lsh); }, 900); }
+    else if(!S.ta && !S.admin) history.replaceState(null, '', base + '#view=mine');
     else if(!li && hl.get('ivn')){ history.replaceState(null, '', base + '#view=iv'); var ivq = { name: hl.get('ivn'), job: hl.get('ivj') || '', round: hl.get('ivr') || '' };
       post('ivfind', ivq).then(function(r){ if(!r || !r.ok){ toastMsg('Could not find that interview here'); return; } var t2 = 0; (function waitIv2(){ if(S.page === 'iv' && S.ivs && !document.querySelector('#main .loading')) setTimeout(function(){ openIvCard(r.ivId); }, 300); else if(t2++ < 40) setTimeout(waitIv2, 300); })(); }).catch(function(){}); }
     else if(li){ history.replaceState(null, '', base + '#view=iv'); var tries = 0; (function waitIv(){ if(S.page === 'iv' && S.ivs && !document.querySelector('#main .loading')){ setTimeout(function(){ openIvCard(li); }, 300); } else if(tries++ < 40) setTimeout(waitIv, 300); })(); }
@@ -1441,15 +1444,21 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   var box = document.getElementById('shareBox'); if(!box) return;
   if(b.hasAttribute('data-sharex')){ box.innerHTML = ''; return; }
   if(b.hasAttribute('data-sharec')){ if(box.innerHTML){ box.innerHTML = ''; return; }
-    box.innerHTML = '<div class="nextbox sq-why"><b>📤 Share for review</b><span class="hint">Each person gets a Recruit Bot card on Cliq with the candidate and your message; Recruit gets a note of who it went to. No more tagging people in a note.</span><label class="pk-l">Send to</label>' + pickerHtml() +
+    // 7 Dec (Sumit): notes in Recruit are private, so TA tagged reviewers to let them read one. Now the sharer ticks which
+    // notes the reviewers may read; the card links to the candidate in the Pipeline (read-only, only those notes).
+    var nts = ((S.cj && S.cj.cnotes) || []).filter(function(n){ return !/^(Shared for review|Review: )/.test(n.title || ''); });
+    var ntH = !S.cj || S.cj.cnotes == null ? '' : '<label class="pk-l">Notes they can read <span class="hint">(only the ones you tick; nothing else is shown to them)</span>' + (nts.length > 1 ? ' <button type="button" class="btn sm" id="shAll">Tick all</button>' : '') + '</label>' +
+      (nts.length ? '<div class="sh-nts">' + nts.map(function(n){ return '<label class="sh-nt"><input type="checkbox" value="' + esc(n.id) + '"><span><b>' + esc(n.title || 'Note') + '</b> <span class="hint">' + esc(n.by || '') + (n.at ? ' · ' + esc(dt(n.at, true)) : '') + '</span><small>' + esc(String(n.text || '').replace(/\s+/g, ' ').slice(0, 140)) + '</small></span></label>'; }).join('') + '</div>' : '<div class="hint" style="margin:2px 0 8px">No notes on this candidate yet.</div>');
+    box.innerHTML = '<div class="nextbox sq-why"><b>📤 Share for review</b><span class="hint">Each person gets a Recruit Bot card on Cliq with your message and a link that opens this candidate in the Hiring Pipeline: read-only, with the notes you tick, and a box for their review. Recruit gets a note of who it went to. No more tagging people in a note.</span><label class="pk-l">Send to</label>' + pickerHtml() + ntH +
       '<textarea rows="3" placeholder="Links (assignment, GitHub, Unberry, Goodfit) and what to look at, e.g. please review the assignment and share pass / not a fit"></textarea><div class="fbact"><button class="btn sm primary" type="button" data-sharego="' + esc(b.dataset.sharec) + '" data-sharej="' + esc(b.dataset.sharej || '') + '">Send</button><button class="btn sm" type="button" data-sharex="1">Cancel</button></div></div>';
+    var sa = box.querySelector('#shAll'); if(sa) sa.onclick = function(ev){ ev.preventDefault(); ev.stopPropagation(); var all = box.querySelectorAll('.sh-nt input'), on = Array.prototype.some.call(all, function(x){ return !x.checked; }); all.forEach(function(x){ x.checked = on; }); sa.textContent = on ? 'Untick all' : 'Tick all'; };
     bindPicker(box); box.querySelector('.pk-in').focus(); return; }
-  var to = pickerValue(box), note = (box.querySelector('textarea').value || '').trim();
+  var to = pickerValue(box), note = (box.querySelector('textarea').value || '').trim(), picked = Array.prototype.map.call(box.querySelectorAll('.sh-nt input:checked'), function(x){ return x.value; });
   if(!to.length){ toastMsg('Pick at least one person'); return; } if(!note){ toastMsg('Add the link or what they should look at'); return; }
   b.disabled = true; b.textContent = 'Sending…';
-  post('sharecand', { candId: b.dataset.sharego, jobTitle: b.dataset.sharej, to: to, note: note }).then(function(j){
+  post('sharecand', { candId: b.dataset.sharego, jobTitle: b.dataset.sharej, to: to, note: note, notes: picked }).then(function(j){
     if(!j.ok){ b.disabled = false; b.textContent = 'Send'; toastMsg(j.error || 'Could not send'); return; }
-    box.innerHTML = '<div style="margin:6px 0"><span class="chip ok">✓ Sent to ' + esc(j.to.join(', ')) + ' on Cliq</span></div>'; toastMsg('📤 Sent to ' + j.to.join(', ')); })
+    box.innerHTML = '<div style="margin:6px 0"><span class="chip ok">✓ Sent to ' + esc(j.to.join(', ')) + ' on Cliq' + (j.linked ? ', with a link to this candidate' + (picked.length ? ' and ' + picked.length + ' note' + (picked.length === 1 ? '' : 's') : '') : '') + '</span></div>'; toastMsg('📤 Sent to ' + j.to.join(', ')); })
     .catch(function(er){ b.disabled = false; b.textContent = 'Send'; toastMsg(er.message); }); }, true);
 // 📤 Send to next round (30 Nov, Sumit): replaces tagging the next interviewers in a note with the links (server: nextround)
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-nextr],[data-nextgo],[data-nextx]'); if(!b) return; e.preventDefault(); e.stopPropagation();
@@ -1569,8 +1578,8 @@ var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash
   'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show', panelset: 'Added interviewers to a role', panelnudge: 'Asked an interviewer for hours',
-  availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', addnote: 'Added a note', resume: 'Opened a resume', assessattach: 'Attached an assessment', formbook: 'Booked in Recruit’s form (nudged)', nomeetok: 'Marked No Meet needed' };
-var US_DO = ['move', 'booklink', 'book', 'formbook', 'addnote', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'myfbnoshow', 'panelset', 'panelnudge', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
+  availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', addnote: 'Added a note', sharecand: 'Shared for review', sharedopen: 'Opened a shared candidate', sharedreply: 'Saved a review on a shared candidate', resume: 'Opened a resume', assessattach: 'Attached an assessment', formbook: 'Booked in Recruit’s form (nudged)', nomeetok: 'Marked No Meet needed' };
+var US_DO = ['move', 'booklink', 'book', 'formbook', 'addnote', 'sharecand', 'sharedreply', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'myfbnoshow', 'panelset', 'panelnudge', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
 function usLabel(a){ return US_LABEL[a] || a; }
 function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); SPL.done();
   S.page = 'usage'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=usage'); closeDrawer(true); drawSide();
@@ -1585,7 +1594,7 @@ var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:h
   ['➡️ Screening and moving candidates', ['view:screen', 'move']],
   ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave', 'myfbnoshow']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
-  ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew', 'view:remind', 'view:remind_go']], ['🔗 From Recruit', ['view:fromlink']]];
+  ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew', 'view:remind', 'view:remind_go']], ['📤 Sharing for review', ['sharecand', 'sharedopen', 'sharedreply']], ['🔗 From Recruit', ['view:fromlink']]];
 US.open = US.open || {};
 function usHour(r){ var a = String(r.at || ''); if(!a) return -1; if(a.indexOf('T') > 0){ var d = new Date(a); return isNaN(d) ? -1 : (d.getUTCHours() + 5 + (d.getUTCMinutes() >= 30 ? 1 : 0)) % 24; } var h = parseInt(a.slice(11, 13), 10); return isNaN(h) ? -1 : h; }
 function drawUsage(){ var main = document.getElementById('main'), j = US.data; if(!main || !j) return;
@@ -2018,7 +2027,20 @@ function emptyMsg(){ var outside = (S.rows || []).some(function(r){ return !isRe
 
 // candidate drawer with previous / next
 var dr = document.getElementById('dr'), drawer = document.getElementById('drawer');
-function closeDrawer(silent){ if(dr.hidden) return; dr.hidden = true; document.body.style.overflow = ''; S.candId = ''; if(!silent) writeHash(S.jobId, ''); markCurrent(); }
+function closeDrawer(silent){ if(dr.hidden) return; var wasShared = !!S.shared; dr.hidden = true; document.body.style.overflow = ''; S.candId = ''; S.shared = null; if(!silent && !wasShared) writeHash(S.jobId, ''); markCurrent(); }
+// 📤 Shared candidate (7 Dec, Sumit): opened from the "For your review" Cliq card. Read with the sharer's access on the
+// server; only the notes they ticked (+ reviews) come back, no pay, no history. Read-only: Overview, Rounds, Notes (with a
+// box for the reviewer's review), Resume.
+function openShared(sh){
+  S.shared = { sh: sh }; S.candId = ''; candTab = 'notes';
+  dr.hidden = false; document.body.style.overflow = 'hidden';
+  drawer.innerHTML = '<div class="dnav"><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div><div class="db">' + loading('Opening the shared candidate…') + '</div>';
+  document.getElementById('dx').onclick = function(){ closeDrawer(); };
+  post('shared', { sh: sh }).then(function(j){ if(!S.shared || S.shared.sh !== sh) return;
+    if(!j.ok){ drawer.innerHTML = '<div class="dnav"><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div><div class="db"><div class="card err">' + esc(j.error || 'Could not open it.') + '</div></div>'; document.getElementById('dx').onclick = function(){ closeDrawer(); }; return; }
+    S.shared.info = j.shared || {}; S.cj = j; S.candId = j.candidate.id; viewCandidate(); })
+    .catch(function(e){ drawer.innerHTML = '<div class="dnav"><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div><div class="db"><div class="card err">' + esc(e.message) + '</div></div>'; document.getElementById('dx').onclick = function(){ closeDrawer(); }; });
+}
 document.getElementById('scrim').onclick = function(){ closeDrawer(); };
 function markCurrent(){ document.querySelectorAll('[data-c]').forEach(function(el){ el.setAttribute('aria-current', el.dataset.c === S.candId); }); }
 function step(dx){ var i = S.visible.indexOf(S.candId); if(i < 0) return; var n = S.visible[i + dx]; if(n){ openCandidate(n); var el = document.querySelector('[data-c="' + n + '"]'); if(el && el.scrollIntoView) el.scrollIntoView({ block:'nearest', inline:'nearest' }); } }
@@ -2139,11 +2161,11 @@ function loadResume(cid, attId){
   var draw = function(r){ box = document.getElementById('resBox'); if(!box || box.dataset.c !== String(cid)) return;
     if(!r.ok){ box.innerHTML = '<div class="empty">' + esc(r.error || 'Could not load the resume.') + '</div>'; return; }
     var recruit = 'https://recruit.zoho.in/recruit/leegality/EntityInfo.do?module=Candidates&id=' + encodeURIComponent(cid);
-    if(!r.files.length){ box.innerHTML = '<div class="empty">No resume or file attached to this candidate in Recruit. <a href="' + recruit + '" target="_blank" rel="noopener">Open in Recruit ↗</a></div>'; return; }
+    if(!r.files.length){ box.innerHTML = '<div class="empty">No resume or file attached to this candidate in Recruit.' + (S.shared ? '' : ' <a href="' + recruit + '" target="_blank" rel="noopener">Open in Recruit ↗</a>') + '</div>'; return; }
     var cur = r.cur, h = '';
     if(r.files.length > 1) h += '<div class="resfiles" role="tablist">' + r.files.map(function(f){ return '<button type="button" class="resf" role="tab" data-resatt="' + esc(f.id) + '" aria-selected="' + (cur && f.id === cur.id) + '" title="' + esc(f.name) + '"><b>' + esc(f.cat || 'File') + '</b><span>' + esc(f.name) + '</span></button>'; }).join('') + '</div>';
     var nm = cur ? cur.name : '', url = cur && cur.b64 ? resUrl(cur) : '';
-    h += '<div class="resbar"><span class="resn" title="' + esc(nm) + '">📄 ' + esc(nm) + '</span>' + (url ? '<a class="btn sm" href="' + url + '" target="_blank" rel="noopener">Open ↗</a><a class="btn sm" href="' + url + '" download="' + esc(nm) + '">⬇ Download</a>' : '') + '<a class="btn sm" href="' + recruit + '" target="_blank" rel="noopener">In Recruit ↗</a></div>';
+    h += '<div class="resbar"><span class="resn" title="' + esc(nm) + '">📄 ' + esc(nm) + '</span>' + (url ? '<a class="btn sm" href="' + url + '" target="_blank" rel="noopener">Open ↗</a><a class="btn sm" href="' + url + '" download="' + esc(nm) + '">⬇ Download</a>' : '') + (S.shared ? '' : '<a class="btn sm" href="' + recruit + '" target="_blank" rel="noopener">In Recruit ↗</a>') + '</div>';
     if(!cur || cur.big) h += '<div class="empty">This file is too large to show here. Open it in Recruit.</div>';
     else if(/pdf/.test(cur.type)) h += '<iframe class="resview" src="' + url + '#view=FitH" title="Resume: ' + esc(nm) + '"></iframe>';
     else if(/^image\//.test(cur.type)) h += '<div class="resimg"><img src="' + url + '" alt="Resume: ' + esc(nm) + '"></div>';
@@ -2160,7 +2182,7 @@ function loadResume(cid, attId){
       .catch(function(){ var el = document.getElementById('resDoc'); if(el) el.innerHTML = '<div class="empty">Could not read this Word file here. Use Download or open it in Recruit.</div>'; });
     box.querySelectorAll('[data-resatt]').forEach(function(b){ b.onclick = function(){ box.innerHTML = '<div class="hint">Loading…</div>'; loadResume(cid, b.dataset.resatt); }; }); };
   if(RES[key]) return draw(RES[key]);
-  post('resume', { id: cid, attId: attId || '' }).then(function(r){ if(r && r.ok){ RES[key] = r; if(!attId && r.cur) RES[cid + '|' + r.cur.id] = r; var ks = Object.keys(RES); if(ks.length > 24){ var o = RES[ks[0]]; if(o && o.cur && o.cur._url && !Object.keys(RES).some(function(k){ return k !== ks[0] && RES[k] === o; })) URL.revokeObjectURL(o.cur._url); delete RES[ks[0]]; } } draw(r); })
+  (S.shared ? post('sharedresume', { sh: S.shared.sh, attId: attId || '' }) : post('resume', { id: cid, attId: attId || '' })).then(function(r){ if(r && r.ok){ RES[key] = r; if(!attId && r.cur) RES[cid + '|' + r.cur.id] = r; var ks = Object.keys(RES); if(ks.length > 24){ var o = RES[ks[0]]; if(o && o.cur && o.cur._url && !Object.keys(RES).some(function(k){ return k !== ks[0] && RES[k] === o; })) URL.revokeObjectURL(o.cur._url); delete RES[ks[0]]; } } draw(r); })
     .catch(function(e){ draw({ ok: false, error: e.message }); });
 }
 function evalPanel(e){ var bn = botNote(e.comments);
@@ -2221,15 +2243,17 @@ function bindNotes(cid){
 function viewCandidate(){
   var j = S.cj, c = j.candidate, tab = candTab;
   var nFb = (j.feedback || []).length, nIv = (j.interviews || []).length;
-  var h = navBar() + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
+  var SH = S.shared && S.shared.info ? S.shared.info : null;
+  var h = (SH ? '<div class="dnav"><span class="chip br">📤 Shared with you</span><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div>' : navBar()) + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center">' + (j.jobs || []).map(function(x){ return '<span class="hint" style="font-size:12px">' + esc(x.title) + '</span> ' + chipFor(x.status); }).join(' ') + '</div></div>' +
-    '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start">' + (S.ta ? '<button class="btn sm" type="button" data-step="1" data-sharec="' + esc(c.id) + '" data-sharej="' + esc(((j.jobs || [])[0] || {}).title || '') + '" title="Send this candidate to people for a look: assignment / Unberry / Goodfit links, what to check">📤 Share for review</button>' : '') + '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Open in Recruit ↗</a></span></div><div id="shareBox"></div>';
+    (SH ? '' : '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start">' + (S.ta ? '<button class="btn sm" type="button" data-step="1" data-sharec="' + esc(c.id) + '" data-sharej="' + esc(((j.jobs || [])[0] || {}).title || '') + '" title="Send this candidate to people for a look: assignment / Unberry / Goodfit links, what to check">📤 Share for review</button>' : '') + '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Open in Recruit ↗</a></span>') + '</div><div id="shareBox"></div>' +
+    (SH ? '<div class="sh-ban"><b>' + esc(SH.by) + '</b> shared this candidate with you for a look' + (SH.job ? ' · ' + esc(SH.job) : '') + '. Read-only' + (SH.until ? ', until ' + esc(new Date(SH.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : '') + '.' + (SH.msg ? '<div class="sh-msg">' + escLink(SH.msg) + '</div>' : '') + '</div>' : '');
   var nNt = (j.cnotes || []).length;
-  var tabs = [['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['notes','📝 Notes' + (nNt ? ' (' + nNt + ')' : '')],['resume','📄 Resume'],['hist','History']];
+  var tabs = [['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['notes','📝 Notes' + (nNt ? ' (' + nNt + ')' : '')],['resume','📄 Resume']].concat(SH ? [] : [['hist','History']]);
   h += '<div class="tabs" role="tablist">' + tabs.map(function(t){ return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div class="db">';
   if(tab === 'over'){
     // 30 Nov (Sumit): wide screens show the candidate centred, Next step left and the details right
-    h += journey(j) + '<div class="ov2"><div class="ov-l"><div id="nxs"></div></div><div class="ov-r">';
+    h += journey(j) + '<div class="ov2"><div class="ov-l">' + (SH ? '' : '<div id="nxs"></div>') + '</div><div class="ov-r">';
     var F = [['Candidate ID','Candidate_ID'],['Experience','Experience_in_Years','y'],['Notice period','Notice_Period'],['City','City'],['Source','Source'],['Owner','Owner'],['Email','Email'],['Mobile','Mobile'],['Qualification','Highest_Qualification_Held'],['Current salary','Current_Salary'],['Expected salary','Expected_Salary'],['Evaluation','Evaluation_Status'],['Rejection reason','Rejection_Reason'],['Withdrawal reason','Withdrawal_Reason'],['Added','Created_Time','t'],['Last updated','Updated_On','t']];
     h += '<div class="kv">' + F.filter(function(f){ return c[f[1]] != null && c[f[1]] !== ''; }).map(function(f){ var v = f[2] === 't' ? dt(c[f[1]], true) : f[2] === 'y' ? yrs(c[f[1]]) : /_Salary$/.test(f[1]) && +c[f[1]] >= 1000 ? '₹' + Number(c[f[1]]).toLocaleString('en-IN') + ' (' + (+(c[f[1]] / 1e5).toFixed(1)) + ' L)' : String(c[f[1]]); var wide = f[1] === 'Email' || v.length > 26; return '<div' + (wide ? ' class="w2"' : '') + '><small>' + esc(f[0]) + '</small><b' + (wide ? ' title="' + esc(v) + '"' : '') + (f[1] === 'Source' ? ' class="srcv"' : '') + '>' + (f[1] === 'Source' ? srcIcon(v) : '') + esc(v) + '</b></div>'; }).join('') + '</div>';
     var ub = [['Resume','Unberry_Resume_Score','Unberry_Resume_Result'],['Assessment','Unberry_Assessment_Score','Unberry_Assessment_Result'],['AI interview','Unberry_Interview_Score','Unberry_Interview_Result']].filter(function(u){ return c[u[1]] != null || c[u[2]]; });
@@ -2268,15 +2292,17 @@ function viewCandidate(){
     // 3 Dec (Sumit: "notes they can put, different people different notes"): write a free note here; it is saved in Recruit
     // as an ordinary note under the person's name. Everyone's notes on the candidate are listed below, newest first.
     var dr = (S.ntDraft || {})[c.id] || {}, NT = ['Notes', 'Screening', 'Assessment', 'Vendor Submission', 'Call', 'Interview'];
-    if(S.ta) h += '<div class="nt-new"><div class="nt-hd"><b>Add a note</b><span class="hint">Saved in Recruit under your name, like a note added there.</span></div>' +
+    if(SH) h += '<div class="nt-new"><div class="nt-hd"><b>Your review</b><span class="hint">Saved on the candidate in Recruit as “Review: your name”, so ' + esc(SH.by) + ' and the TA team see it. Let them know on Cliq once it’s in.</span></div>' +
+      '<textarea id="ntX" rows="4" maxlength="3800" placeholder="e.g. Reviewed the assignment: clean API design, weak tests. Pass for R1.">' + esc((S.ntDraft || {})['sh' + c.id] || '') + '</textarea><div class="nt-act"><span class="hint" id="ntN"></span><button class="btn sm primary" type="button" id="ntS">Save review</button></div></div>';
+    else if(S.ta) h += '<div class="nt-new"><div class="nt-hd"><b>Add a note</b><span class="hint">Saved in Recruit under your name, like a note added there.</span></div>' +
       '<div class="nt-row"><label class="nt-lb">Title <select id="ntT">' + NT.concat(['Other…']).map(function(t){ return '<option' + ((dr.t || 'Notes') === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
       '<input id="ntO" type="text" maxlength="80" placeholder="Your title" value="' + esc(dr.o || '') + '"' + (dr.t === 'Other…' ? '' : ' hidden') + '></div>' +
       '<textarea id="ntX" rows="4" maxlength="4000" placeholder="e.g. Spoke to the candidate: can join in 30 days, wants hybrid. Vendor says CTC 6.5 L.">' + esc(dr.x || '') + '</textarea>' +
       '<div class="nt-act"><span class="hint" id="ntN">' + (dr.x ? String(dr.x).length + ' / 4000' : '') + '</span><button class="btn sm primary" type="button" id="ntS">Save note</button></div></div>';
     var cn = j.cnotes;
     if(cn == null) h += '<div class="empty">Notes on this candidate are not visible to you.</div>';
-    else if(!cn.length) h += '<div class="empty">No notes on this candidate yet.</div>';
-    else h += '<div class="sec">All notes <span class="qn">' + cn.length + '</span></div><div class="nt-list">' + cn.map(function(n){ return '<div class="nt-it' + (n._new ? ' nt-fresh' : '') + '"><div class="nt-meta"><span class="nt-t">' + esc(n.title || 'Note') + '</span><span class="hint">' + esc(n.by || '') + (n.at ? ' · ' + esc(dt(n.at, true)) : '') + '</span></div><div class="nt-x">' + escLink(n.text || '') + '</div></div>'; }).join('') + '</div>';
+    else if(!cn.length) h += '<div class="empty">' + (SH ? 'No notes were shared with you.' : 'No notes on this candidate yet.') + '</div>';
+    else h += '<div class="sec">' + (SH ? 'Notes shared with you' : 'All notes') + ' <span class="qn">' + cn.length + '</span></div><div class="nt-list">' + cn.map(function(n){ return '<div class="nt-it' + (n._new ? ' nt-fresh' : '') + '"><div class="nt-meta"><span class="nt-t">' + esc(n.title || 'Note') + '</span><span class="hint">' + esc(n.by || '') + (n.at ? ' · ' + esc(dt(n.at, true)) : '') + '</span></div><div class="nt-x">' + escLink(n.text || '') + '</div></div>'; }).join('') + '</div>';
   } else if(tab === 'resume'){
     h += '<div id="resBox" data-c="' + esc(c.id) + '"><div class="hint">Loading the resume from Recruit…</div></div>';
   } else {
@@ -2293,10 +2319,22 @@ function viewCandidate(){
   bindNav();
   drawer.querySelectorAll('.tab').forEach(function(b){ b.onclick = function(){ candTab = b.dataset.t; viewCandidate(); }; });
   if(tab === 'resume') loadResume(c.id, '');
-  if(tab === 'notes') bindNotes(c.id);
+  if(tab === 'notes'){ if(SH) bindReview(c.id); else bindNotes(c.id); }
+  if(SH) drawer.querySelectorAll('.db [data-remind],.db [data-remeval],.db [data-ivcard],.db [data-nextr],.db [data-ivfiles],.db [data-fbedit],.db [data-step],.db a[href*="recruit.zoho"],.db .fbedit-row').forEach(function(x){ x.remove(); });
   drawer.querySelectorAll('.rtab').forEach(function(b){ b.onclick = function(){ var sc = drawer.querySelector('.db').scrollTop; S.rtab[b.dataset.iv] = b.dataset.k; viewCandidate(); drawer.querySelector('.db').scrollTop = sc; }; });
   bindRemind();
-  if(tab === 'over') loadNext();
+  if(tab === 'over' && !SH) loadNext();
+}
+// 7 Dec: the reviewer's reply on a shared candidate (server: sharedreply, saved through the sharer's sign-in)
+function bindReview(cid){
+  var X = document.getElementById('ntX'), B = document.getElementById('ntS'), k = 'sh' + cid; if(!X || !B || !S.shared) return;
+  S.ntDraft = S.ntDraft || {}; X.oninput = function(){ S.ntDraft[k] = X.value; };
+  B.onclick = function(){ var text = X.value.trim(); if(text.length < 2){ toastMsg('Write your review first'); X.focus(); return; }
+    B.disabled = true; B.textContent = 'Saving…';
+    post('sharedreply', { sh: S.shared.sh, text: text }).then(function(r){
+      if(!r.ok){ B.disabled = false; B.textContent = 'Save review'; toastMsg(r.error || 'Could not save your review'); return; }
+      delete S.ntDraft[k]; r.note._new = 1; (S.cj.cnotes = S.cj.cnotes || []).unshift(r.note); toastMsg('📝 Review saved on the candidate'); viewCandidate(); })
+    .catch(function(){ B.disabled = false; B.textContent = 'Save review'; toastMsg('Network error. Your review is kept here; try again.'); }); };
 }
 // ---------- Phase 2: next steps along the hiring blueprint (the server decides what is allowed) ----------
 function loadNext(){
