@@ -1472,13 +1472,13 @@ function aiEnhance(ta){
   if(ta._ai || ta.dataset.noai != null || ta.disabled || ta.readOnly) return; ta._ai = 1;
   if(!ta.id) ta.id = 'ta' + Math.random().toString(36).slice(2, 9);
   var bar = document.createElement('div'); bar.className = 'ai-bar'; bar.dataset.for = ta.id;
-  bar.innerHTML = '<button type="button" class="ai-mic-b ai-mic" aria-pressed="false" aria-label="Talk instead of typing" title="' + (AIW.framed ? 'Talk: works when the Pipeline is opened from your bookmark (Recruit blocks the mic)' : 'Talk instead of typing') + '">' + MIC_SVG + '</button><button type="button" class="ai-b ai-go" title="Tell the AI what to write here">✨ Write with AI</button>';
+  // 7 Dec (Sumit): mic removed: Recruit's web tab blocks the microphone and moving the live tab isn't worth it. AI stays.
+  bar.innerHTML = '<button type="button" class="ai-b ai-go" title="Tell the AI what to write here">✨ Write with AI</button>';
   ta.insertAdjacentElement('afterend', bar);
-  bar.querySelector('.ai-mic').onclick = function(e){ e.preventDefault(); e.stopPropagation(); micGo(this, ta); };
   bar.querySelector('.ai-go').onclick = function(e){ e.preventDefault(); e.stopPropagation(); var row = bar.nextElementSibling;
     if(row && row.classList.contains('ai-row')){ row.remove(); return; }
     row = document.createElement('div'); row.className = 'ai-row';
-    row.innerHTML = '<div class="ai-in"><input type="text" maxlength="600" placeholder="Say or type what to write, e.g. add the R1 recording and transcript, tag Pushkal"><button type="button" class="ai-mic-b ai-mic2" aria-label="Say it" title="Say it">' + MIC_SVG + '</button><button type="button" class="btn sm primary ai-run">Fill</button></div>' +
+    row.innerHTML = '<div class="ai-in"><input type="text" maxlength="600" placeholder="Type what to write, e.g. add the R1 recording and transcript, tag Pushkal"><button type="button" class="btn sm primary ai-run">Fill</button></div>' +
       '<div class="ai-chips">' + AI_CHIPS.map(function(c, i){ return '<button type="button" class="chip ai-chip" data-i="' + i + '">' + esc(c[0]) + '</button>'; }).join('') + '</div><div class="ai-out hint" aria-live="polite"></div>';
     bar.insertAdjacentElement('afterend', row);
     var inp = row.querySelector('input'), out = row.querySelector('.ai-out'), run = row.querySelector('.ai-run');
@@ -1486,12 +1486,13 @@ function aiEnhance(ta){
       var prev = ta.value; run.disabled = true; run.textContent = 'Writing…'; out.textContent = '✨ Reading the candidate’s links and notes…';
       post('aiwrite', Object.assign({ ask: ask, text: prev, field: ta.getAttribute('aria-label') || ta.placeholder.slice(0, 30) || 'note' }, aiCtx())).then(function(r){ run.disabled = false; run.textContent = 'Fill';
         if(!r.ok){ out.textContent = r.error || 'Could not write it'; return; }
+        // 7 Dec: the AI always answers in a sentence; with no text the box stays as it was
+        if(!r.text){ out.innerHTML = '✨ ' + esc(r.reply || 'Nothing to add for that.'); return; }
         ta.value = r.text; ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus();
-        out.innerHTML = '✨ Filled. Check it, then save as usual. ' + (r.missing && r.missing.length ? '<span class="ai-miss">Not found: ' + esc(r.missing.join('; ')) + '</span> ' : '') + '<button type="button" class="btn sm ai-undo">↩ Undo</button>';
+        out.innerHTML = '✨ ' + esc(r.reply || 'Filled.') + ' <span class="hint">Check it, then save as usual.</span> <button type="button" class="btn sm ai-undo">↩ Undo</button>';
         out.querySelector('.ai-undo').onclick = function(){ ta.value = prev; ta.dispatchEvent(new Event('input', { bubbles: true })); out.textContent = 'Undone.'; }; })
       .catch(function(er){ run.disabled = false; run.textContent = 'Fill'; out.textContent = er.message; }); };
     run.onclick = go; inp.onkeydown = function(ev){ if(ev.key === 'Enter'){ ev.preventDefault(); go(); } };
-    row.querySelector('.ai-mic2').onclick = function(ev){ ev.preventDefault(); micGo(this, inp, go); };   // say it: fills when you stop talking
     row.querySelectorAll('.ai-chip').forEach(function(c){ c.onclick = function(ev){ ev.preventDefault(); var t = AI_CHIPS[+c.dataset.i][1]; inp.value = inp.value ? inp.value + (/[.,]$/.test(inp.value) ? ' ' : ', ') + t : t; inp.focus(); }; });
     inp.focus(); };
 }
