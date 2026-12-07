@@ -1067,11 +1067,12 @@ function bindGSearch(){ var q = document.getElementById('gq'), box = document.ge
   var t = null, seq = 0, sel = -1;
   // 7 Dec (Sumit: "same names; who is the TA, who interviews, which job?"): each job with its own status and its TA
   // (the job's recruiters, else the candidate's owner). Simplified the same day: job title and TA only.
-  var taOf = function(jobId, owner){ var jb = (S.jobs || []).filter(function(x){ return String(x.id) === String(jobId); })[0]; var r = jb && jb.recruiters && jb.recruiters.length ? jb.recruiters : (owner ? [owner] : []); return r.map(function(n){ return String(n).split(' ')[0]; }).join(', '); };
+  // TA = the job's Assigned Recruiter (server reads it for open and closed jobs); never the candidate's record owner
+  var taOf = function(j){ var jb = (S.jobs || []).filter(function(x){ return String(x.id) === String(j.id); })[0]; var r = j.ta && j.ta.length ? j.ta : jb && jb.recruiters ? jb.recruiters : []; return r.map(function(n){ return String(n).split(' ')[0]; }).join(', '); };
   var paint = function(list, msg){ sel = -1; box.innerHTML = msg ? '<div class="gsm">' + esc(msg) + '</div>' : list.map(function(c, i){
     var jobs = c.jobs || [];
-    var jl = jobs.length ? jobs.slice(0, 2).map(function(j){ var ta = taOf(j.id, c.owner); return '<span class="gsj">' + esc(j.title) + (ta ? ' <span class="gsta">· TA ' + esc(ta) + '</span>' : '') + '</span>'; }).join('') + (jobs.length > 2 ? '<span class="gsj gsta">+' + (jobs.length - 2) + ' more job' + (jobs.length > 3 ? 's' : '') + '</span>' : '')
-      : (c.owner ? '<span class="gsj gsta">TA ' + esc(c.owner.split(' ')[0]) + '</span>' : '');
+    var jl = jobs.length ? jobs.slice(0, 2).map(function(j){ var ta = taOf(j); return '<span class="gsj">' + esc(j.title) + (ta ? ' <span class="gsta">· TA ' + esc(ta) + '</span>' : '') + '</span>'; }).join('') + (jobs.length > 2 ? '<span class="gsj gsta">+' + (jobs.length - 2) + ' more job' + (jobs.length > 3 ? 's' : '') + '</span>' : '')
+      : '';
     return '<button type="button" class="gsi" role="option" data-gc="' + esc(c.id) + '" data-i="' + i + '"><span class="mav" style="--c:' + hueOf(c.name) + '">' + esc(initials(c.name)) + '</span><span class="gst"><b>' + esc(c.name) + '</b><small>' + esc(c.email || c.title || '') + '</small>' + jl + '</span></button>'; }).join('');
     box.querySelectorAll('[data-gc]').forEach(function(b){ b.onmousedown = function(e){ e.preventDefault(); pick(b.dataset.gc); }; }); };
   var pick = function(id){ box.innerHTML = ''; q.blur(); S.focusJob = ''; S.nxJob = ''; S.visible = [id]; openCandidate(id); };
