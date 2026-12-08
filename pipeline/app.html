@@ -876,7 +876,7 @@ var ICON_SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" s
 var STAGES = [
   ['screen','Screening','#7c6cf0',/^(new|waiting-for-information|waiting-for-evaluation|contacted|not contacted|attempted-to-contact|screening evaluation|qualified|submitted-to-hiring manager|approved by hiring manager)$/],
   ['assess','Assessment','#1d4ed8',/unberry|technical assessment|hackerearth test (shared|qualified)|mettl|barraiser|^assignment(?! reject)/],
-  ['blitz','Blitz','#0e7490',/^(blitz interview scheduled|blitz - no show)$/],
+  ['blitz','Blitz','#0e7490',/^(blitz interview scheduled|blitz - no show|blitz to be scheduled)$/],   // 8 Dec: + Blitz to be scheduled
   ['r1','R1','#8644f0',/^(r1 interview|interview-scheduled|interview-in-progress|r1 - no show)/],
   ['r2','R2','#0f766e',/^(selected-r1>>r2|r2 interview|r2 - no show)/],
   ['r3','R3 / R4','#a3166a',/^(selected-r2>>r3|r3 interview|r3 - no show|r4 interview)/],
@@ -2668,7 +2668,7 @@ var ACTIVE_DAYS = 60, HIDE_DAYS = 180, COLD_DAYS = 10, EVAL_DAYS = 21, PASS_DAYS
 var IVNAME = { blitz: 'blitz interview', r1: 'round 1 interview', r2: 'round 2 interview', r3: 'round 3 interview', vibe: 'vibe check interview' };
 var RLABEL = { blitz: 'Blitz', r1: 'R1', r2: 'R2', r3: 'R3', vibe: 'Vibe check' };
 var WAIT_ROUND = { 'blitz interview scheduled': 'blitz', 'r1 interview-scheduled': 'r1', 'interview-scheduled': 'r1', 'r2 interview-scheduled': 'r2', 'r3 interview-scheduled': 'r3', 'f2f vibe check pending': 'vibe' };
-var TO_SCHED = { 'selected-r1>>r2': 'R2', 'selected-r2>>r3': 'R3', 'selected r3>> vibe check': 'Vibe check', 'r1 interview-to-be-scheduled': 'R1', 'r1 - no show': 'R1 again', 'r2 - no show': 'R2 again', 'r3 - no show': 'R3 again', 'blitz - no show': 'Blitz again', 'vibe check - no show': 'Vibe check again', 'technical assessment submitted': 'R1' };
+var TO_SCHED = { 'blitz to be scheduled': 'Blitz', 'selected-r1>>r2': 'R2', 'selected-r2>>r3': 'R3', 'selected r3>> vibe check': 'Vibe check', 'r1 interview-to-be-scheduled': 'R1', 'r1 - no show': 'R1 again', 'r2 - no show': 'R2 again', 'r3 - no show': 'R3 again', 'blitz - no show': 'Blitz again', 'vibe check - no show': 'Vibe check again', 'technical assessment submitted': 'R1' };
 var OFFER_ST = /^(to-be-offered|offer-made|on hold after offer|offer discussion - pending|offer discussion - completed|selected-r3>>offer)$/;
 var ACTIVE_STAGE = { screen: 1, assess: 1, blitz: 1, r1: 1, r2: 1, r3: 1, vibe: 1, offer: 1 };
 var PASS = /move to next round|shortlist|strong hire|^hired|selected/i, FAIL = /reject/i, NOSHOW = /no show|no-show/i;
