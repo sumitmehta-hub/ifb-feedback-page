@@ -1011,6 +1011,7 @@ function setIvAs(p){
   } else if(S.ivAs){ S.ta = S._ivReal.ta; S.admin = S._ivReal.admin; S.ivAs = null; S.viewAs = ''; }
   else return;
   hit(p ? 'ivas' : 'ivasoff');
+  if(window.HPGC && HPGC.viewChanged) HPGC.viewChanged();   /* 10 Dec: the Google button is about you; hide it while viewing as someone, recheck on return */
   document.body.classList.toggle('viewer', !S.ta); document.body.classList.toggle('ivonly', !S.ta && !S.admin); document.body.classList.toggle('ivas-on', !!S.ivAs);
   S.qOpen = {}; S.jobId = ''; closeDrawer(true); MYFB.as = ''; AV.who = '';
   if(p){ goMine(); return; }
@@ -3679,7 +3680,7 @@ function pendingGo(it){
     el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600); })(); }
 }
 // the few helpers the add-ons below this scope use (remind button, logo home)
-window.HP = { pending: pendingList, pendingGo: pendingGo, pendingTeam: function(){ return !!PEND.team; }, me: function(){ return (S.me && S.me.name) || ''; }, hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: function(){ if(typeof drawRecBox === 'function') drawRecBox(); }, go: { screen: function(){ goScreen(); }, work: function(){ goWork(); }, dash: function(){ goDash(); }, mine: function(){ goMine(); }, iv: function(){ goInterviews(); } }, isTa: function(){ return S.ta !== false; }, signedIn: function(){ return !!S.token; }, candOpen: function(){ return !!S.candId; }, home: function(){ if(!S.token) return; if(S.ta === false) goMine(); else if(S.admin) goDash(); else goWork(); } };
+window.HP = { pending: pendingList, pendingGo: pendingGo, pendingTeam: function(){ return !!PEND.team; }, me: function(){ return (S.me && S.me.name) || ''; }, hit: hit, post: post, toast: toastMsg, glogo: GLOGO, recRefresh: function(){ if(typeof drawRecBox === 'function') drawRecBox(); }, go: { screen: function(){ goScreen(); }, work: function(){ goWork(); }, dash: function(){ goDash(); }, mine: function(){ goMine(); }, iv: function(){ goInterviews(); } }, isTa: function(){ return S.ta !== false; }, realTa: function(){ return S.ivAs && S._ivReal ? S._ivReal.ta !== false : S.ta !== false; }, viewingAs: function(){ return !!S.ivAs; }, signedIn: function(){ return !!S.token; }, candOpen: function(){ return !!S.candId; }, home: function(){ if(!S.token) return; if(S.ta === false) goMine(); else if(S.admin) goDash(); else goWork(); } };
 })();
 
 /* ---- custom dropdowns (26 Nov) ---- */
@@ -4219,9 +4220,9 @@ window.HPRM = { open: function(){ var L = HP.pending(); if(L) open(L); } };
 (function(){
 var DAY = 864e5, KEY = 'hp_gc_seen', st = null, busy = false;
 var btn = function(){ return document.getElementById('gcBtn'); };
-var ta = function(){ return !!(window.HP && HP.isTa()); };
+var ta = function(){ return !!(window.HP && (HP.realTa ? HP.realTa() : HP.isTa())); };   /* 10 Dec: your own role, never the interviewer you are viewing as (Sumit: Reconnect Google stuck after Sapan's view) */
 function label(){ return !ta() ? 'Connect Google' : st && st.connected && !st.rec ? 'Allow Meet recording' : st && st.expired ? 'Reconnect Google' : 'Connect Google'; }
-function paint(){ var b = btn(); if(!b) return; var need = !!(window.HP && HP.signedIn() && st && !(st.connected && (st.rec || !ta())));
+function paint(){ var b = btn(); if(!b) return; var need = !!(window.HP && HP.signedIn() && st && !(HP.viewingAs && HP.viewingAs()) && !(st.connected && (st.rec || !ta())));
   b.hidden = !need; if(need){ b.querySelector('.gci').innerHTML = HP.glogo; b.querySelector('.gcl').textContent = label(); } }
 function check(force){ if(busy || !(window.HP && HP.signedIn())) return; busy = true;
   HP.post(ta() ? 'grecstatus' : 'gstatus', {}).then(function(g){ busy = false; if(g && g.ok){ st = g; paint(); maybePop(); } }).catch(function(){ busy = false; }); }
@@ -4250,7 +4251,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closePo
 window.addEventListener('resize', closePop);
 // someone connected Google elsewhere (interview card, My interviews): recheck
 window.addEventListener('message', function(e){ if(e.data && e.data.type === 'hire-gauth') setTimeout(function(){ check(true); }, 1200); });
-window.HPGC = { go: go, state: function(){ return st; }, check: check, box: null };
+window.HPGC = { go: go, state: function(){ return st; }, check: check, box: null, viewChanged: function(){ closePop(); paint(); busy = false; check(true); } };
 var started = false; setInterval(function(){ if(!started && window.HP && HP.signedIn && HP.signedIn() && HP.isTa){ started = true; setTimeout(check, 2500); } if(started && !(HP.signedIn())){ started = false; st = null; paint(); } }, 1000);
 setInterval(function(){ if(st && !(st.connected && (st.rec || !ta()))) check(); }, 10 * 60000);
 })();
