@@ -1729,7 +1729,7 @@ function usLabel(a){ return US_LABEL[a] || a; }
 // Every referral since 1 Jan 2025 (Recruit Source "Employee Referral"). Action = Blitz done and selected; the Blitz
 // evaluation's date sets the quarter it counts in, so a last-quarter referral cleared this quarter shows as such. Blitz
 // rejections sit next to it. Quarters: financial year (Apr–Jun = Q1) or calendar, switchable. Counts open the candidates.
-var REF = { d: null, basis: store('hire_refq') || 'fy', wq: '', more: 30, jobs: (function(){ try{ var o = JSON.parse(store('hire_refjobs') || 'null'); return o && o.at > Date.now() - 12 * 3600000 ? o.m : {}; }catch(e){ return {}; } })(), jobsBusy: false, jobsDone: 0, jobsNeed: 0, allQ: false, f: { q: '', ref: '', o: '', from: '', to: '' } };
+var REF = { d: null, basis: store('hire_refq') || 'fy', wq: '', more: 30, jobs: (function(){ try{ var o = JSON.parse(store('hire_refjobs2') || 'null'); return o && o.at > Date.now() - 12 * 3600000 ? o.m : {}; }catch(e){ return {}; } })(), jobsBusy: false, jobsDone: 0, jobsNeed: 0, allQ: false, f: { q: '', ref: '', o: '', from: '', to: '', job: '', dept: '' } };
 var REF_O = { pass: ['Cleared Blitz', '#1f7a00'], reject: ['Rejected at Blitz', '#d1003a'], hold: ['Blitz on hold', '#9a5200'], noshow: ['Blitz no-show', '#b45309'], other: ['Blitz, other result', '#767085'],
   booked: ['Blitz booked', '#8644f0'], skipped: ['Reached R1 without a Blitz', '#0e7490'], closed: ['Closed before Blitz', '#767085'], jobclosed: ['Job closed, no action', '#9ca3af'], hm: ['Hiring manager step', '#1d4ed8'], pending: ['Not acted on yet', '#b45309'] };
 function refQ(iso){ if(!iso) return null; var d = new Date(new Date(iso).getTime() + 330 * 60000), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1754,8 +1754,8 @@ function drawRefs(){ var main = document.getElementById('main'); if(!main || !RE
   // 10 Dec (Sumit: "also give filter"): search, referrer, outcome, referred between; every number below follows it
   var F = REF.f, ql = F.q.trim().toLowerCase(), day = function(t){ return String(new Date(new Date(t).getTime() + 330 * 60000).toISOString()).slice(0, 10); };
   var rows = all.filter(function(r){ return (!ql || (r.name + ' ' + (r.ref || '') + ' ' + r.status).toLowerCase().indexOf(ql) >= 0) && (!F.ref || (r.ref || '(not filled)') === F.ref) &&
-    (!F.o || (F.o === 'wait' ? WAIT[r.o] : F.o === 'acted' ? !WAIT[r.o] && r.o !== 'closed' : r.o === F.o)) && (!F.from || day(r.created) >= F.from) && (!F.to || day(r.created) <= F.to); });
-  var fOn = !!(ql || F.ref || F.o || F.from || F.to);
+    (!F.o || (F.o === 'wait' ? WAIT[r.o] : F.o === 'acted' ? !WAIT[r.o] && r.o !== 'closed' : r.o === F.o)) && (!F.from || day(r.created) >= F.from) && (!F.to || day(r.created) <= F.to) && (!F.job || (REF.jobs[r.id] || []).some(function(x){ return x.jobId === F.job; })) && (!F.dept || (REF.jobs[r.id] || []).some(function(x){ return (x.dept || '(no department)') === F.dept; })); });
+  var fOn = !!(ql || F.ref || F.o || F.from || F.to || F.job || F.dept);
   // 10 Dec (Sumit): tables show this quarter and last quarter; "Show all quarters" opens the rest
   var pq = refQ(new Date(new Date().getFullYear(), new Date().getMonth() - 3, 15).toISOString()), showK = function(k){ return REF.allQ || k === cq.k || k === pq.k; };
   var qToggle = function(n){ return n > 2 ? '<button class="btn sm" type="button" data-rfall style="margin-top:8px">' + (REF.allQ ? 'Show only this and last quarter' : 'Show all quarters (' + n + ')') + '</button>' : ''; };
@@ -1769,11 +1769,16 @@ function drawRefs(){ var main = document.getElementById('main'); if(!main || !RE
   var wait = rows.filter(function(r){ return WAIT[r.o]; }), waitOld = wait.filter(function(r){ return r.q.k < cq.k; });
   var oldPass = passQ.filter(function(r){ return r.q.k < cq.k; });
   var h = jobSelect() + '<div class="whead"><div><h1>🤝 Employee referrals</h1><div class="hint">Every employee referral since 1 Jan 2025 (' + rows.length.toLocaleString('en-IN') + '). <b>Acted on</b> = Blitz done and selected; the Blitz result’s date decides the quarter. Blitz started in Sep 2026, so older referrals show under “Reached R1, no Blitz”. Submitted to / approved by the hiring manager also counts as acted on. Updated ' + esc(ago(REF.d.at) || 'now') + '.</div>' +
-    '<div class="hint" id="rfJobs">' + (REF.jobsBusy ? '<span class="spin sm" aria-hidden="true"></span> Checking which referrals are on a job… ' + REF.jobsDone + ' / ' + REF.jobsNeed : noJob ? noJob + ' referrals that are not on any job are left out.' : '') + '</div></div>' +
+    '<div class="hint" id="rfJobs">' + (REF.jobsBusy ? '<span class="spin sm" aria-hidden="true"></span> Reading each referral’s job (for the Job filter)… ' + REF.jobsDone + ' / ' + REF.jobsNeed + (noJob ? ' · ' + noJob + ' not on any job are left out' : '') : noJob ? noJob + ' referrals that are not on any job are left out.' : '') + '</div></div>' +
     '<div class="acts"><div class="seg" role="group" aria-label="Quarters"><button data-rfb="fy" aria-pressed="' + (REF.basis === 'fy') + '">Financial year</button><button data-rfb="cal" aria-pressed="' + (REF.basis === 'cal') + '">Calendar</button></div><button class="btn sm" id="rfRf">↻ Refresh</button><button class="btn sm" id="rfCsv">⬇ Excel</button></div></div>';
   var refNames = {}; all.forEach(function(r){ var k = r.ref || '(not filled)'; refNames[k] = (refNames[k] || 0) + 1; });
   h += '<div class="rf-fb"><label class="search">' + ICON_SEARCH + '<input id="rfQ" type="search" placeholder="Candidate, referrer or status" value="' + esc(F.q) + '" aria-label="Search referrals"></label>' +
     '<select id="rfRef" aria-label="Referrer"><option value="">All referrers</option>' + Object.keys(refNames).sort().map(function(k){ return '<option value="' + esc(k) + '"' + (k === F.ref ? ' selected' : '') + '>' + esc(k) + ' (' + refNames[k] + ')</option>'; }).join('') + '</select>' +
+    (function(){ var jobs = {}, depts = {}; all.forEach(function(r){ (REF.jobs[r.id] || []).forEach(function(x){ var o = jobs[x.jobId] = jobs[x.jobId] || { t: x.job, open: x.open, n: 0 }; o.n++; var d = x.dept || '(no department)'; depts[d] = (depts[d] || 0) + 1; }); });
+      var ids = Object.keys(jobs).sort(function(a, b){ return String(jobs[a].t).localeCompare(String(jobs[b].t)); }), busy = REF.jobsBusy ? ' (loading…)' : '';
+      var opt = function(id){ return '<option value="' + esc(id) + '"' + (id === F.job ? ' selected' : '') + '>' + esc(jobs[id].t) + (jobs[id].open ? '' : ' · closed') + ' (' + jobs[id].n + ')</option>'; };
+      return '<select id="rfJob" aria-label="Job"><option value="">All jobs' + busy + '</option>' + ids.filter(function(i){ return jobs[i].open; }).map(opt).join('') + ids.filter(function(i){ return !jobs[i].open; }).map(opt).join('') + '</select>' +
+        '<select id="rfDept" aria-label="Department"><option value="">All departments' + busy + '</option>' + Object.keys(depts).sort().map(function(d){ return '<option value="' + esc(d) + '"' + (d === F.dept ? ' selected' : '') + '>' + esc(d) + ' (' + depts[d] + ')</option>'; }).join('') + '</select>'; })() +
     '<select id="rfO" aria-label="Outcome"><option value="">All outcomes</option><option value="acted"' + (F.o === 'acted' ? ' selected' : '') + '>Acted on (any)</option><option value="wait"' + (F.o === 'wait' ? ' selected' : '') + '>Waiting for action</option>' + Object.keys(REF_O).map(function(k){ return '<option value="' + k + '"' + (F.o === k ? ' selected' : '') + '>' + esc(REF_O[k][0]) + '</option>'; }).join('') + '</select>' +
     '<label class="rf-d">Referred from <input type="date" id="rfFrom" value="' + esc(F.from) + '"></label><label class="rf-d">to <input type="date" id="rfTo" value="' + esc(F.to) + '"></label>' +
     (fOn ? '<button class="btn sm" id="rfClr">✕ Clear filters</button><span class="hint">' + rows.length + ' of ' + all.length + ' referrals</span>' : '') + '</div>';
@@ -1816,26 +1821,29 @@ function drawRefs(){ var main = document.getElementById('main'); if(!main || !RE
   main.innerHTML = h; bindJobSelect(); bindDrills(main);
   var rfSet = function(k, v){ REF.f[k] = v; REF.more = 30; REF.wq = ''; drawRefs(); };
   var qi = document.getElementById('rfQ'), qt; if(qi){ qi.oninput = function(){ var v = this.value; clearTimeout(qt); qt = setTimeout(function(){ rfSet('q', v); var n = document.getElementById('rfQ'); if(n){ n.focus(); n.setSelectionRange(v.length, v.length); } }, 300); }; }
-  [['rfRef', 'ref'], ['rfO', 'o'], ['rfFrom', 'from'], ['rfTo', 'to']].forEach(function(x){ var el = document.getElementById(x[0]); if(el) el.onchange = function(){ rfSet(x[1], this.value); }; });
-  var clr = document.getElementById('rfClr'); if(clr) clr.onclick = function(){ REF.f = { q: '', ref: '', o: '', from: '', to: '' }; REF.more = 30; REF.wq = ''; drawRefs(); };
+  [['rfRef', 'ref'], ['rfJob', 'job'], ['rfDept', 'dept'], ['rfO', 'o'], ['rfFrom', 'from'], ['rfTo', 'to']].forEach(function(x){ var el = document.getElementById(x[0]); if(el) el.onchange = function(){ rfSet(x[1], this.value); }; });
+  var clr = document.getElementById('rfClr'); if(clr) clr.onclick = function(){ REF.f = { q: '', ref: '', o: '', from: '', to: '', job: '', dept: '' }; REF.more = 30; REF.wq = ''; drawRefs(); };
   main.querySelectorAll('[data-rfb]').forEach(function(b){ b.onclick = function(){ REF.basis = b.dataset.rfb; store('hire_refq', REF.basis); REF.wq = ''; drawRefs(); }; });
   main.querySelectorAll('[data-rfw]').forEach(function(b){ b.onclick = function(){ REF.wq = b.dataset.rfw; REF.more = 30; drawRefs(); var w = document.getElementById('rfWork'); if(w) w.scrollIntoView({ block: 'start' }); }; });
   main.querySelectorAll('[data-rfopen]').forEach(function(b){ b.onclick = function(){ S.visible = list.map(function(r){ return r.id; }); openCandidate(b.dataset.rfopen); }; });
   main.querySelectorAll('[data-rfall]').forEach(function(b){ b.onclick = function(){ REF.allQ = !REF.allQ; var y = window.scrollY; drawRefs(); window.scrollTo(0, y); }; });
   var mo = document.getElementById('rfMore'); if(mo) mo.onclick = function(){ REF.more += 30; drawRefs(); };
-  document.getElementById('rfRf').onclick = function(){ document.getElementById('rfRf').disabled = true; REF.jobs = {}; store('hire_refjobs', null); loadRefs(true); };
-  document.getElementById('rfCsv').onclick = function(){ hit('refscsv'); csvDownload('employee-referrals', ['Candidate', 'Referred by', 'Referred on', 'Referral quarter', 'Outcome', 'Blitz result', 'Blitz result date', 'Action quarter', 'Blitz panel', 'Current status'], rows.map(function(r){ return [r.name, r.ref, String(r.created || '').slice(0, 10), r.q.label, REF_O[r.o][0], r.bres, String(r.ad || '').slice(0, 10), r.aq ? r.aq.label : '', r.by, r.status]; })); };
+  document.getElementById('rfRf').onclick = function(){ document.getElementById('rfRf').disabled = true; REF.jobs = {}; store('hire_refjobs2', null); loadRefs(true); };
+  document.getElementById('rfCsv').onclick = function(){ hit('refscsv'); csvDownload('employee-referrals', ['Candidate', 'Referred by', 'Referred on', 'Referral quarter', 'Outcome', 'Blitz result', 'Blitz result date', 'Action quarter', 'Blitz panel', 'Current status', 'Job', 'Department', 'TA'], rows.map(function(r){ var J = REF.jobs[r.id] || []; return [r.name, r.ref, String(r.created || '').slice(0, 10), r.q.label, REF_O[r.o][0], r.bres, String(r.ad || '').slice(0, 10), r.aq ? r.aq.label : '', r.by, r.status, J.map(function(x){ return x.job; }).join(' | '), J.map(function(x){ return x.dept; }).filter(Boolean).join(' | '), J.map(function(x){ return x.ta; }).filter(Boolean).join(' | ')]; })); };
   // job + TA for the rows on screen (a few at a time; cached)
   var need = list.slice(0, REF.more).map(function(r){ return r.id; }).filter(function(id){ return !REF.jobs[id]; });
   if(need.length) post('refjobs', { ids: need.slice(0, 40) }).then(function(j){ if(!j || !j.ok) return; Object.keys(j.jobs || {}).forEach(function(id){ REF.jobs[id] = j.jobs[id]; var el = document.querySelector('[data-rfjob="' + id + '"]'); if(el) el.textContent = refJobTxt(j.jobs[id]); }); }).catch(function(){});
 }
 function refCheckJobs(){ if(REF.jobsBusy || !REF.d) return;
-  var need = (REF.d.rows || []).filter(function(r){ return (r.o === 'pending' || r.o === 'booked' || r.o === 'hm' || r.o === 'jobclosed') && !REF.jobs[r.id]; }).map(function(r){ return r.id; });
+  // 10 Dec (Sumit: "job-wise filter"): every referral's jobs, the waiting ones first (they decide no-job / job closed)
+  var W = { pending: 1, booked: 1, hm: 1, jobclosed: 1 }, todo = (REF.d.rows || []).filter(function(r){ return !REF.jobs[r.id]; });
+  var need = todo.filter(function(r){ return W[r.o]; }).concat(todo.filter(function(r){ return !W[r.o]; })).map(function(r){ return r.id; }), nW = todo.filter(function(r){ return W[r.o]; }).length;
   if(!need.length) return; REF.jobsBusy = true; REF.jobsNeed = need.length; REF.jobsDone = 0;
-  var save = function(){ try{ store('hire_refjobs', JSON.stringify({ at: Date.now(), m: REF.jobs })); }catch(e){} };
+  var save = function(){ try{ store('hire_refjobs2', JSON.stringify({ at: Date.now(), m: REF.jobs })); }catch(e){} };
   var step = function(i){ if(i >= need.length || S.page !== 'refs'){ REF.jobsBusy = false; save(); if(S.page === 'refs') drawRefs(); return; }
     post('refjobs', { ids: need.slice(i, i + 50) }).then(function(j){ if(j && j.ok) Object.keys(j.jobs || {}).forEach(function(id){ REF.jobs[id] = j.jobs[id]; });
-      REF.jobsDone = Math.min(need.length, i + 50); var el = document.getElementById('rfJobs'); if(el) el.innerHTML = '<span class="spin sm" aria-hidden="true"></span> Checking which referrals are on a job… ' + REF.jobsDone + ' / ' + REF.jobsNeed; step(i + 50); })
+      REF.jobsDone = Math.min(need.length, i + 50); if(i < nW && i + 50 >= nW && S.page === 'refs'){ save(); drawRefs(); }
+      if((i / 50) % 6 === 5) save(); var el = document.getElementById('rfJobs'); if(el) el.innerHTML = '<span class="spin sm" aria-hidden="true"></span> Reading each referral’s job (for the Job filter)… ' + REF.jobsDone + ' / ' + REF.jobsNeed; step(i + 50); })
       .catch(function(){ step(i + 50); }); };
   step(0); }
 function refJobTxt(L){ if(!L || !L.length) return 'Not on a job yet'; return L.slice(0, 2).map(function(x){ return x.job + (x.ta ? ' · TA: ' + x.ta.split(',').map(function(n){ return n.trim().split(' ')[0]; }).join(', ') : ''); }).join(' | ') + (L.length > 2 ? ' +' + (L.length - 2) : ''); }
