@@ -483,7 +483,9 @@ span.nmpick{display:inline-flex;gap:6px}.mi-two.one{grid-template-columns:1fr}.t
 .dd-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dd::after{content:'';flex:none;width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-2px) rotate(45deg);transition:transform .15s}
 .dd[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
-.vas .dd,.jsel .dd,.av-set .dd,.nxform .dd,.wprow .dd{width:100%}
+.ivas{display:grid;gap:4px;margin:2px 2px 10px;padding:10px;background:#fff;border:1px dashed var(--brand-line);border-radius:12px}.ivas label{font-size:12px;font-weight:800;color:var(--brand-d)}.ivas select{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit;font-weight:700;background:#fff}.ivas .hint{font-size:12px}.ivas .btn{justify-self:start}
+body.ivas-on #avbox input,body.ivas-on #avbox select,body.ivas-on #avbox button,body.ivas-on #avbox textarea{pointer-events:none;opacity:.55}body.ivas-on #avbox .av-save,body.ivas-on #avbox [data-avsave]{display:none!important}
+.vas .dd,.ivas .dd,.jsel .dd,.av-set .dd,.nxform .dd,.wprow .dd{width:100%}
 .jsel .dd{padding:10px 12px;border-radius:12px;font-weight:700}
 .dd-pop{position:fixed;z-index:1000;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 6px rgba(43,17,96,.06),0 16px 40px rgba(43,17,96,.16);padding:6px;display:flex;flex-direction:column;gap:6px;animation:ddIn .12s ease both}
 @keyframes ddIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -951,14 +953,15 @@ function drawSide(){ var qm = document.getElementById('main'); if(qm){ qm.classL
   sgm.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ S.onlyMine = b.dataset.m === '1'; store('hire_mine', S.onlyMine ? '1' : '0'); drawSide(); if(S.page === 'home') viewHome(); if(S.page === 'iv') viewInterviews(); if(S.page === 'work') loadSum(false, viewWork); if(S.page === 'dash') loadSum(false, viewDash); }; });
   sgs.querySelectorAll('button').forEach(function(b){ b.onclick = function(){ S.jstat = b.dataset.g; drawSide(); if(S.page === 'home') viewHome(); }; });
   var item = function(x){ return '<button class="ji" data-j="' + esc(x.id) + '" aria-current="' + (x.id === S.jobId) + '" title="' + esc(x.title) + '"><span class="dot" aria-hidden="true" style="--jc:' + hueOf(x.title) + '">' + esc(jobInitials(x.title)) + '</span><span class="tx"><span class="tt">' + esc(x.title) + '</span><span class="ss">' + esc(x.group === 'open' ? (x.dept || '') : (x.status || '') + (x.dept ? ' · ' + x.dept : '')) + '</span></span><span class="n">' + (x.candidates || 0).toLocaleString('en-IN') + '</span></button>'; };
-  if(!S.ta && !S.admin){ document.getElementById('sideTitle').textContent = 'Interviews'; el.innerHTML = '<button class="home-link" id="myi" aria-current="true">🎤 My interviews</button><div class="hint" style="padding:10px 12px;font-size:12.5px">Your interviews, the evaluations you owe and your availability. The pipeline and dashboard are for the TA team.</div>';
-    document.getElementById('myi').onclick = function(){ goMine(); }; return; }
+  if(!S.ta && !S.admin){ document.getElementById('sideTitle').textContent = 'Interviews'; el.innerHTML = (S.ivAs ? ivAsBox() : '') + '<button class="home-link" id="myi" aria-current="true">🎤 My interviews</button><div class="hint" style="padding:10px 12px;font-size:12.5px">Your interviews, the evaluations you owe and your availability. The pipeline and dashboard are for the TA team.</div>';
+    document.getElementById('myi').onclick = function(){ goMine(); }; bindIvAs(); return; }
   var mine = list.filter(function(x){ return x.mine; }), rest = list.filter(function(x){ return !x.mine; });
   el.innerHTML = '<button class="home-link" id="wk" aria-current="' + (S.page === 'work') + '">✅ My work</button><button class="home-link" id="scl" aria-current="' + (S.page === 'screen') + '">🧾 Screening' + (sqN() ? ' <b class="sqn" title="Applied in the last 30 days">' + sqN() + '</b>' : '') + '</button><button class="home-link" id="dsb" aria-current="' + (S.page === 'dash') + '">📊 Hiring overview</button><button class="home-link" id="hm" aria-current="' + (S.page === 'home') + '">⌂ All jobs</button><button class="home-link" id="ivl" aria-current="' + (S.page === 'iv') + '">🗓 Interviews</button><button class="home-link" id="myi" aria-current="' + (S.page === 'mine') + '">🎤 My interviews</button>' + (isUsageAdmin() ? '<button class="home-link" id="usl" aria-current="' + (S.page === 'usage') + '">📈 Usage</button>' : '') + (list.length ? (!S.onlyMine && mine.length && rest.length ? '<div class="grp">My jobs</div>' + mine.map(item).join('') + '<div class="grp">Other jobs</div>' + rest.map(item).join('') : list.map(item).join(''))
     : '<div class="hint" style="padding:12px">' + (S.jq ? 'No jobs match.' : S.onlyMine ? 'No ' + (S.jstat === 'open' ? 'open' : S.jstat === 'hold' ? 'on-hold' : 'closed') + ' jobs where ' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + ' is' : 'you are') + ' the recruiter or hiring manager. Try “All jobs”.' : 'No jobs here.') + '</div>');
   el.querySelectorAll('[data-j]').forEach(function(b){ b.onclick = function(){ openJob(b.dataset.j); }; var ht; b.onmouseenter = function(){ ht = setTimeout(function(){ prefetchJob(b.dataset.j); }, 120); }; b.onmouseleave = function(){ clearTimeout(ht); }; });
   if(realAdmin()){ var ppl = viewAsPeople(); if(ppl.length){ var va = document.createElement('div'); va.className = 'vas'; va.innerHTML = '<label for="vasel">🔎 Recruiter</label><select id="vasel" aria-label="Filter by recruiter"><option value="">Everyone</option>' + ppl.map(function(n){ return '<option' + (n === S.viewAs ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>';
-    el.insertBefore(va, el.firstChild); document.getElementById('vasel').onchange = function(){ setViewAs(this.value); }; } }
+    el.insertBefore(va, el.firstChild); document.getElementById('vasel').onchange = function(){ setViewAs(this.value); }; }
+    var iva = document.createElement('div'); iva.innerHTML = ivAsBox(); var vasEl = el.querySelector('.vas'); el.insertBefore(iva.firstChild, vasEl ? vasEl.nextSibling : el.firstChild); bindIvAs(); }
   document.getElementById('hm').onclick = goHome;
   document.getElementById('wk').onclick = function(){ goWork(); };
   var myb = document.getElementById('myi'); if(myb) myb.onclick = function(){ goMine(); };
@@ -989,20 +992,45 @@ function capRows(sec, n){ if(!sec) return; var rows = sec.querySelectorAll('.mi-
   for(var i = n; i < rows.length; i++) rows[i].classList.add('mi-x');
   sec.classList.add('capped'); var b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm mi-showall'; b.textContent = 'Show all ' + rows.length;
   b.onclick = function(){ var on = sec.classList.toggle('capped'); b.textContent = on ? 'Show all ' + rows.length : 'Show fewer'; }; rows[rows.length - 1].parentNode.appendChild(b); }
-function viewAsEmail(){ if(!S.viewAs) return ''; var p = (AV.people || []).filter(function(x){ return x.name === S.viewAs; })[0]; return p ? p.email : ''; }
+// ---------- Interviewer view (10 Dec, Sumit: "pick any interviewer and the whole tab shows exactly how they see it") ----------
+// Admins only, page-side only: the tab switches to the interviewer layout (only My interviews) and loads that person's
+// interviews, feedback and hours read only (the server already allows as=<email> for TA and admins). Buttons they would
+// press show greyed; nothing is written as them. Exit puts the admin's own view back.
+function ivAsPeople(){ return (AV.people || []).filter(function(p){ return p.email && String(p.email).indexOf('@') > 0 && p.email !== ((S.me && S.me.email) || '') && !TA_NAME_RX.test(p.name || ''); }); }
+function ivAsBox(){ var ppl = ivAsPeople(), cur = S.ivAs ? S.ivAs.email : '';
+  if(!AV.people && !SL.ivAsAsked){ SL.ivAsAsked = true; teamFetch().then(function(){ drawSide(); }).catch(function(){}); }
+  return '<div class="ivas"><label for="ivasel">🎤 Interviewer</label><select id="ivasel" aria-label="See the tab as an interviewer sees it"><option value="">' + (AV.people ? 'Nobody (my own view)' : 'Loading people…') + '</option>' + ppl.map(function(p){ return '<option value="' + esc(p.email) + '"' + (p.email === cur ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>' +
+    (S.ivAs ? '<div class="hint">You are seeing exactly what <b>' + esc(S.ivAs.name.split(' ')[0]) + '</b> sees. Read only.</div><button class="btn sm" type="button" id="ivasx">✕ Back to my view</button>' : '<div class="hint">See the whole tab as that person sees it.</div>') + '</div>'; }
+function bindIvAs(){ var s = document.getElementById('ivasel'); if(s) s.onchange = function(){ var e = this.value, p = ivAsPeople().filter(function(x){ return x.email === e; })[0]; setIvAs(p || null); };
+  var x = document.getElementById('ivasx'); if(x) x.onclick = function(){ setIvAs(null); }; }
+function setIvAs(p){
+  if(p){
+    if(!S.ivAs){ if(S.viewAs && S._real){ S.jobs.forEach(function(x){ x.mine = S._real.mine[x.id]; }); S.admin = S._real.admin; S.onlyMine = S._real.onlyMine; S._real = null; S.viewAs = ''; }
+      S._ivReal = { ta: S.ta, admin: S.admin, page: S.page }; }
+    S.ivAs = { name: p.name, email: p.email }; S.viewAs = p.name; S.ta = false; S.admin = false;
+  } else if(S.ivAs){ S.ta = S._ivReal.ta; S.admin = S._ivReal.admin; S.ivAs = null; S.viewAs = ''; }
+  else return;
+  hit(p ? 'ivas' : 'ivasoff');
+  document.body.classList.toggle('viewer', !S.ta); document.body.classList.toggle('ivonly', !S.ta && !S.admin); document.body.classList.toggle('ivas-on', !!S.ivAs);
+  S.qOpen = {}; S.jobId = ''; closeDrawer(true); MYFB.as = ''; AV.who = '';
+  if(p){ goMine(); return; }
+  var back = S._ivReal && S._ivReal.page; S._ivReal = null;
+  if(back === 'dash') goDash(); else if(back === 'iv') goInterviews(); else if(back === 'screen') goScreen(); else if(back === 'home') goHome(); else if(back === 'mine') goMine(); else if(S.admin && !S.ta) goDash(); else goWork();
+}
+function viewAsEmail(){ if(S.ivAs) return S.ivAs.email; if(!S.viewAs) return ''; var p = (AV.people || []).filter(function(x){ return x.name === S.viewAs; })[0]; return p ? p.email : ''; }
 function vaJob(id){ return !S.viewAs || (S.jobs || []).some(function(x){ return x.id === id && x.mine; }); }
-function previewBanner(){ return S.viewAs ? '<div class="pvbar" role="status">🔎 Showing <b>' + esc(S.viewAs) + '</b>’s roles only. <button class="btn sm" id="pvx">Show everyone</button></div>' : ''; }
+function previewBanner(){ if(S.ivAs) return '<div class="pvbar" role="status">🎤 You are seeing the tab exactly as <b>' + esc(S.ivAs.name) + '</b> sees it (read only). <button class="btn sm" id="pvx">Back to my view</button></div>'; return S.viewAs ? '<div class="pvbar" role="status">🔎 Showing <b>' + esc(S.viewAs) + '</b>’s roles only. <button class="btn sm" id="pvx">Show everyone</button></div>' : ''; }
 function jobSelect(){
   return previewBanner() + '<div class="jsel"><select id="jsel" aria-label="Choose a job"><option value="__work"' + (S.page === 'work' ? ' selected' : '') + '>✅ My work</option><option value="__dash"' + (S.page === 'dash' ? ' selected' : '') + '>📊 Hiring overview</option><option value=""' + (S.page === 'home' ? ' selected' : '') + '>⌂ All jobs</option><option value="__iv"' + (S.page === 'iv' ? ' selected' : '') + '>🗓 Interviews</option><option value="__mine"' + (S.page === 'mine' ? ' selected' : '') + '>🎤 My interviews</option>' + (S.ta || S.admin ? '<option value="__screen"' + (S.page === 'screen' ? ' selected' : '') + '>🧾 Screening</option>' : '') + '' + visibleJobs().map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === S.jobId ? ' selected' : '') + '>' + esc(x.title) + ' (' + (x.candidates || 0) + ')</option>'; }).join('') + '</select></div>';
 }
-function bindJobSelect(){ var px = document.getElementById('pvx'); if(px) px.onclick = function(){ setViewAs(''); }; var s = document.getElementById('jsel'); if(s) s.onchange = function(){ if(this.value === '__iv') goInterviews(); else if(this.value === '__mine') goMine(); else if(this.value === '__screen') goScreen(); else if(this.value === '__work') goWork(); else if(this.value === '__dash') goDash(); else if(this.value) openJob(this.value); else goHome(); }; }
+function bindJobSelect(){ var px = document.getElementById('pvx'); if(px) px.onclick = function(){ if(S.ivAs) setIvAs(null); else setViewAs(''); }; var s = document.getElementById('jsel'); if(s) s.onchange = function(){ if(this.value === '__iv') goInterviews(); else if(this.value === '__mine') goMine(); else if(this.value === '__screen') goScreen(); else if(this.value === '__work') goWork(); else if(this.value === '__dash') goDash(); else if(this.value) openJob(this.value); else goHome(); }; }
 
 function loadJobs(){
   root.innerHTML = loading('Loading open jobs…');
   post('jobs').then(function(j){ if(j.ok){
     // QA 1 Dec: 3 jobs have Date Opened in the future in Recruit (swapped with Target Date); such a date is not shown or counted
     var today0 = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10); (j.jobs || []).forEach(function(x){ if(x.opened && String(x.opened).slice(0, 10) > today0){ x.openedBad = x.opened; x.opened = ''; } });
-    var nOpen = (j.jobs || []).filter(function(x){ return x.group === 'open'; }).length; SPL.step(32, 'Signed in · ' + nOpen + ' open roles', 'auth'); SPL.step(34, null, 'roles', String(nOpen)); } else SPL.done(); if(!j.ok){ root.innerHTML = '<div style="padding:20px"><div class="card err">' + esc(j.error) + '</div></div>'; return; } var gsEl = document.getElementById('gs'); if(gsEl && (j.ta !== false || j.admin)){ gsEl.hidden = false; bindGSearch(); } S.jobs = j.jobs; S.admin = !!j.admin; S.ta = j.ta !== false; if(S.ta) setTimeout(function(){ if(!S.ivs && S.token) post('interviews', {}).then(function(r){ if(r && r.ok && !S.ivs){ S.ivs = r.interviews; S.ivAt = Date.now(); } }).catch(function(){}); }, 3000); document.body.classList.toggle('viewer', !S.ta); document.body.classList.toggle('ivonly', !S.ta && !S.admin); S.scope = S.admin ? 'all' : 'mine'; var sm = store('hire_mine'); S.onlyMine = sm === '1' ? true : sm === '0' ? false : !S.admin; shell(); route(true); })
+    var nOpen = (j.jobs || []).filter(function(x){ return x.group === 'open'; }).length; SPL.step(32, 'Signed in · ' + nOpen + ' open roles', 'auth'); SPL.step(34, null, 'roles', String(nOpen)); } else SPL.done(); if(!j.ok){ root.innerHTML = '<div style="padding:20px"><div class="card err">' + esc(j.error) + '</div></div>'; return; } var gsEl = document.getElementById('gs'); if(gsEl && (j.ta !== false || j.admin)){ gsEl.hidden = false; bindGSearch(); } S.jobs = j.jobs; if(S.ivAs){ S.ivAs = null; S.viewAs = ''; S._ivReal = null; document.body.classList.remove('ivas-on'); } S.admin = !!j.admin; S.ta = j.ta !== false; if(S.ta) setTimeout(function(){ if(!S.ivs && S.token) post('interviews', {}).then(function(r){ if(r && r.ok && !S.ivs){ S.ivs = r.interviews; S.ivAt = Date.now(); } }).catch(function(){}); }, 3000); document.body.classList.toggle('viewer', !S.ta); document.body.classList.toggle('ivonly', !S.ta && !S.admin); S.scope = S.admin ? 'all' : 'mine'; var sm = store('hire_mine'); S.onlyMine = sm === '1' ? true : sm === '0' ? false : !S.admin; shell(); route(true); })
     .catch(function(e){ root.innerHTML = '<div style="padding:20px"><div class="card err">' + esc(e.message) + '</div></div>'; });
 }
 function route(first){
