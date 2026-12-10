@@ -1137,6 +1137,7 @@ function goMine(fromRoute){ hit('mine'); SPL.done(); if(S.page !== 'mine') pageT
     // 30 Nov (Sumit): the Google connection near the top, so a long list of evaluations doesn't push it out of sight
     if(!va && !S.ta) h += '<section class="card mi-sec" id="gcalbox" style="--c:#1d4ed8"><h3><span class="ci">📅</span>Google account</h3><div id="gcalBody" class="hint">Checking your Google connection…</div></section>';
     if(!va && S.ta) h += '<section class="card mi-sec" id="recbox" style="--c:#1d4ed8"><h3><span class="ci">🎥</span>Google Meet recording</h3><div id="recBody" class="hint">Checking your Google connection…</div></section>';
+    h += '<section class="card mi-sec" id="hmbox" style="--c:#b45309" hidden></section>';
     if(j.pending.length || j.upcoming.length) h += '<div class="mi-two' + (j.pending.length && j.upcoming.length ? '' : ' one') + '">';
     if(j.pending.length) h += '<section class="card mi-sec" style="--c:#9a5200"><h3><span class="ci">✍️</span>Evaluations to fill <span class="qn">' + j.pending.length + '</span></h3>' + (j.pending.length ? '<div class="hint" style="margin:-4px 0 8px">Give feedback right here: scores, comments and your recommendation go into Recruit for you. Prefer Recruit? Fill the evaluation there instead. The TA team picks the outcome.</div>' + j.pending.map(function(v){ return row(v, 'due'); }).join('') : '<div class="empty-ok">All clear 🎉 No evaluations pending.</div>') + '</section>';
     if(j.upcoming.length) h += '<section class="card mi-sec" style="--c:#8644f0"><h3><span class="ci">🗓</span>Coming up <span class="qn">' + j.upcoming.length + '</span></h3>' + (j.upcoming.length ? j.upcoming.map(function(v){ return row(v, 'up'); }).join('') : '<div class="hint">No interviews booked for you in the next 3 weeks.</div>') + '</section>';
@@ -1146,7 +1147,7 @@ function goMine(fromRoute){ hit('mine'); SPL.done(); if(S.page !== 'mine') pageT
     main.innerHTML = h; bindJobSelect(); bindDrills(main);
     main.querySelectorAll('.mi-two .mi-sec').forEach(function(sec){ capRows(sec, 5); });
     if(!va){ if(S.ta) drawRecBox(); else drawCalBox(); }
-    drawMyFb();
+    drawMyFb(); drawHm();
     AV.who = va ? MYFB.as : ((S.me && S.me.email) || ''); loadAvail();
   }).catch(function(e){ main.innerHTML = jobSelect() + '<div class="card err">' + esc(e.message) + '</div>'; bindJobSelect(); });
 }
@@ -1154,6 +1155,39 @@ function goMine(fromRoute){ hit('mine'); SPL.done(); if(S.page !== 'mine') pageT
 // Every interviewer sees their own feedback here (last 45 days) and can open it, fill it, or correct it after the
 // evaluation is filed, without hunting for the old Cliq card. A correction asks why; the server adds an [Edited …] line,
 // a note on the candidate and a "Feedback corrected after filing" card to the TA.
+// ---------- 🧑‍⚖️ Waiting for your decision (10 Dec, Sumit, phase 1: read only) ----------
+// Hiring managers saw nothing here: My interviews lists only interviews where you are on the panel. Candidates on open jobs
+// where you are the Hiring Manager and whose status waits on you (server HM_WAIT) show here; Open shows them read only
+// (the Share for review panel, read with your own Recruit access). Hidden for people who manage no open job.
+function drawHm(){ var box = document.getElementById('hmbox'); if(!box) return; var as = MYFB.as && S.page === 'mine' ? MYFB.as : '';
+  post('hmqueue', as ? { as: as } : {}).then(function(q){ box = document.getElementById('hmbox'); if(!box) return;
+    if(!q || !q.ok) return;   // older server or a Recruit hiccup: the section just stays hidden
+    if(!(q.jobs || []).length) return;   // not a hiring manager on any open job
+    var rows = q.rows || [], who = as ? String(S.viewAs || '').split(' ')[0] : '';
+    if(!rows.length){ var mn = document.getElementById('miNone'); if(mn){ var parts = (mn.dataset.n ? mn.dataset.n.split('|') : []); if(parts.indexOf('🧑‍⚖️ Waiting for your decision') < 0) parts.unshift('🧑‍⚖️ Waiting for your decision'); mn.dataset.n = parts.join('|'); mn.textContent = 'None yet: ' + parts.join(' · '); mn.hidden = false; } return; }
+    hit('hm');
+    var days = function(t){ var d = Math.floor((Date.now() - new Date(t).getTime()) / 864e5); return isNaN(d) ? '' : d <= 0 ? 'today' : d + 'd'; };
+    box.hidden = false;
+    box.innerHTML = '<h3><span class="ci">🧑‍⚖️</span>Waiting for ' + (who ? esc(who) + '’s' : 'your') + ' decision <span class="qn">' + rows.length + '</span></h3><div class="hint" style="margin:-4px 0 8px">Candidates on roles where ' + (who ? esc(who) + ' is' : 'you are') + ' the hiring manager (' + esc((q.jobs || []).map(function(x){ return x.title; }).join(', ')) + '), longest waiting first. Open one to see the profile, resume, rounds and notes. Tell the TA your call on Cliq for now; deciding here comes next.</div>' +
+      rows.map(function(r){ var L = r.last;
+        return '<div class="mi-row hm"><div class="mi-when"><b>' + esc(days(r.since) || '—') + '</b><span>waiting</span></div><div class="mi-main"><b>' + esc(r.name) + '</b><span>' + esc(r.job) + ' · ' + esc(r.status) + (r.ta ? ' · TA: ' + esc(r.ta) : '') + '</span>' +
+          (L ? '<span class="hint">Last round: ' + esc(L.round) + (L.result ? ' · <b>' + esc(recLbl(L.result)) + '</b>' : L.at && new Date(L.at) > Date.now() ? ' · upcoming ' + esc(dayLabel(L.at)) : ' · not filed yet') + (L.by ? ' · ' + esc(L.by) : '') + '</span>' : '') + '</div>' +
+          '<div class="mi-acts"><button class="btn mb primary" type="button" data-hmopen="' + esc(r.candId) + '">👤 Open candidate</button></div></div>'; }).join('');
+    capRows(box, 5);
+    box.querySelectorAll('[data-hmopen]').forEach(function(b){ b.onclick = function(){ if(as) openCandidate(b.dataset.hmopen); else openHm(b.dataset.hmopen); }; });
+  }).catch(function(){});
+}
+function openHm(id){
+  S.shared = { hm: id }; S.candId = ''; candTab = 'over';
+  dr.hidden = false; document.body.style.overflow = 'hidden';
+  var shell = function(inner){ drawer.innerHTML = '<div class="dnav"><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div><div class="db">' + inner + '</div>'; document.getElementById('dx').onclick = function(){ closeDrawer(); }; };
+  shell(loading('Opening the candidate…'));
+  post('hmcand', { id: id }).then(function(j){ if(!S.shared || S.shared.hm !== id) return;
+    if(!j.ok){ shell('<div class="card err">' + esc(j.error || 'Could not open it.') + '</div>'); return; }
+    var m = j.hm || {}; S.shared.info = { hm: true, by: m.ta || 'the TA team', job: m.job || '', status: m.status || '', since: m.since || '', rounds: true, resume: true };
+    S.cj = j; S.candId = j.candidate.id; viewCandidate(); })
+    .catch(function(e){ shell('<div class="card err">' + esc(e.message) + '</div>'); });
+}
 var MYFB = { rows: [], open: '', mine: null, mineAt: 0 };
 // My work "Your feedback to give": the person's own pending feedback for interviews that have ended (refreshed every 3 min)
 function fbGivePrefetch(){ if(MYFB.loading || (MYFB.mineAt && Date.now() - MYFB.mineAt < 180000) || !S.token) return; MYFB.loading = true;
@@ -1484,7 +1518,7 @@ function bindPicker(root){ var inp = root.querySelector('.pk-in'), chips = root.
 var AIW = { framed: (function(){ try{ return window.top !== window.self; }catch(e){ return true; } })(), SR: window.SpeechRecognition || window.webkitSpeechRecognition, rec: null };
 var MIC_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>';
 var AI_CHIPS = [['🎥 Recording + transcript', 'Add the latest interview recording and transcript links'], ['🔗 Meet link', 'Add the Meet link of the interview'], ['👤 Tag someone', 'Tag '], ['🧾 Panel feedback', 'Summarise the panel feedback in 3 short lines'], ['📎 Assignment links', 'Add the assignment / Unberry / GitHub links from the notes'], ['✂️ Short and clear', 'Make this short and clear']];
-function aiCtx(){ var o = {}; if(S.shared) o.sh = S.shared.sh; else if(S.cj && S.cj.candidate && dr && !dr.hidden) o.candId = String(S.cj.candidate.id);
+function aiCtx(){ var o = {}; if(S.shared && S.shared.sh) o.sh = S.shared.sh; else if(S.cj && S.cj.candidate && dr && !dr.hidden) o.candId = String(S.cj.candidate.id);
   if(!o.candId && !o.sh && window.__ivcCand) o.candId = String(window.__ivcCand); return o; }
 function micGo(btn, el, after){
   if(AIW.rec){ var was = AIW.rec.btn; try{ AIW.rec.r.stop(); }catch(e){} if(was === btn) return; }
@@ -1680,6 +1714,7 @@ var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash
   'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show', panelset: 'Added interviewers to a role', panelnudge: 'Asked an interviewer for hours',
+  hmcand: 'Opened a candidate as hiring manager', 'view:hm': 'Saw Waiting for your decision', 'view:ivas': 'Interviewer view (admin)', 'view:ivasoff': 'Left Interviewer view',
   availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', addnote: 'Added a note', sharecand: 'Shared for review', aiwrite: 'Wrote with AI (✨)', 'view:dictate': 'Talked into a box (🎤)', 'view:micblocked': 'Pressed 🎤 inside Recruit (blocked)',  sharedopen: 'Opened a shared candidate', sharedreply: 'Saved a review on a shared candidate', resume: 'Opened a resume', assessattach: 'Attached an assessment', formbook: 'Booked in Recruit’s form (nudged)', nomeetok: 'Marked No Meet needed' };
 var US_DO = ['move', 'booklink', 'book', 'formbook', 'addnote', 'sharecand', 'sharedreply', 'aiwrite', 'fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'myfbnoshow', 'panelset', 'panelnudge', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec'];
 function usLabel(a){ return US_LABEL[a] || a; }
@@ -2284,7 +2319,7 @@ function loadResume(cid, attId){
       .catch(function(){ var el = document.getElementById('resDoc'); if(el) el.innerHTML = '<div class="empty">Could not read this Word file here. Use Download or open it in Recruit.</div>'; });
     box.querySelectorAll('[data-resatt]').forEach(function(b){ b.onclick = function(){ box.innerHTML = '<div class="hint">Loading…</div>'; loadResume(cid, b.dataset.resatt); }; }); };
   if(RES[key]) return draw(RES[key]);
-  (S.shared ? post('sharedresume', { sh: S.shared.sh, attId: attId || '' }) : post('resume', { id: cid, attId: attId || '' })).then(function(r){ if(r && r.ok){ RES[key] = r; if(!attId && r.cur) RES[cid + '|' + r.cur.id] = r; var ks = Object.keys(RES); if(ks.length > 24){ var o = RES[ks[0]]; if(o && o.cur && o.cur._url && !Object.keys(RES).some(function(k){ return k !== ks[0] && RES[k] === o; })) URL.revokeObjectURL(o.cur._url); delete RES[ks[0]]; } } draw(r); })
+  (S.shared && S.shared.hm ? post('hmresume', { id: S.shared.hm, attId: attId || '' }) : S.shared ? post('sharedresume', { sh: S.shared.sh, attId: attId || '' }) : post('resume', { id: cid, attId: attId || '' })).then(function(r){ if(r && r.ok){ RES[key] = r; if(!attId && r.cur) RES[cid + '|' + r.cur.id] = r; var ks = Object.keys(RES); if(ks.length > 24){ var o = RES[ks[0]]; if(o && o.cur && o.cur._url && !Object.keys(RES).some(function(k){ return k !== ks[0] && RES[k] === o; })) URL.revokeObjectURL(o.cur._url); delete RES[ks[0]]; } } draw(r); })
     .catch(function(e){ draw({ ok: false, error: e.message }); });
 }
 function evalPanel(e){ var bn = botNote(e.comments);
@@ -2346,10 +2381,10 @@ function viewCandidate(){
   var j = S.cj, c = j.candidate, tab = candTab;
   var nFb = (j.feedback || []).length, nIv = (j.interviews || []).length;
   var SH = S.shared && S.shared.info ? S.shared.info : null;
-  var h = (SH ? '<div class="dnav"><span class="chip br">📤 Shared with you</span><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div>' : navBar()) + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
+  var h = (SH ? '<div class="dnav"><span class="chip br">' + (SH.hm ? '🧑‍⚖️ Waiting for your decision' : '📤 Shared with you') + '</span><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div>' : navBar()) + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center">' + (j.jobs || []).map(function(x){ return '<span class="hint" style="font-size:12px">' + esc(x.title) + '</span> ' + chipFor(x.status); }).join(' ') + '</div></div>' +
     (SH ? '' : '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start">' + (S.ta ? '<button class="btn sm" type="button" data-step="1" data-sharec="' + esc(c.id) + '" data-sharej="' + esc(((j.jobs || [])[0] || {}).title || '') + '" title="Send this candidate to people for a look: assignment / Unberry / Goodfit links, what to check">📤 Share for review</button>' : '') + '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Open in Recruit ↗</a></span>') + '</div><div id="shareBox"></div>' +
-    (SH ? '<div class="sh-ban"><b>' + esc(SH.by) + '</b> shared this candidate with you for a look' + (SH.job ? ' · ' + esc(SH.job) : '') + '. Read-only' + (SH.until ? ', until ' + esc(new Date(SH.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : '') + '.' + (SH.msg ? '<div class="sh-msg">' + escLink(SH.msg) + '</div>' : '') + '</div>' : '');
+    (SH && SH.hm ? '<div class="sh-ban">You are the hiring manager on <b>' + esc(SH.job) + '</b>. Status: <b>' + esc(SH.status) + '</b>' + (SH.since ? ' since ' + esc(dt(SH.since)) : '') + ' · TA: <b>' + esc(SH.by) + '</b>. Read-only here: tell ' + esc(String(SH.by).split(/[ ,]/)[0]) + ' your call on Cliq for now.</div>' : SH ? '<div class="sh-ban"><b>' + esc(SH.by) + '</b> shared this candidate with you for a look' + (SH.job ? ' · ' + esc(SH.job) : '') + '. Read-only' + (SH.until ? ', until ' + esc(new Date(SH.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : '') + '.' + (SH.msg ? '<div class="sh-msg">' + escLink(SH.msg) + '</div>' : '') + '</div>' : '');
   var nNt = (j.cnotes || []).length;
   var tabs = [['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['notes','📝 Notes' + (nNt ? ' (' + nNt + ')' : '')],['resume','📄 Resume']].concat(SH ? [] : [['hist','History']]).filter(function(t){ return !SH || !((t[0] === 'rounds' && SH.rounds === false) || (t[0] === 'resume' && SH.resume === false)); });
   if(SH && !tabs.some(function(t){ return t[0] === tab; })) tab = candTab = 'notes';
@@ -2395,7 +2430,7 @@ function viewCandidate(){
     // 3 Dec (Sumit: "notes they can put, different people different notes"): write a free note here; it is saved in Recruit
     // as an ordinary note under the person's name. Everyone's notes on the candidate are listed below, newest first.
     var dr = (S.ntDraft || {})[c.id] || {}, NT = ['Notes', 'Screening', 'Assessment', 'Vendor Submission', 'Call', 'Interview'];
-    if(SH) h += '<div class="nt-new"><div class="nt-hd"><b>Your review</b><span class="hint">Saved on the candidate in Recruit as “Review: your name”, so ' + esc(SH.by) + ' and the TA team see it. Let them know on Cliq once it’s in.</span></div>' +
+    if(SH && !SH.hm) h += '<div class="nt-new"><div class="nt-hd"><b>Your review</b><span class="hint">Saved on the candidate in Recruit as “Review: your name”, so ' + esc(SH.by) + ' and the TA team see it. Let them know on Cliq once it’s in.</span></div>' +
       '<textarea id="ntX" rows="4" maxlength="3800" placeholder="e.g. Reviewed the assignment: clean API design, weak tests. Pass for R1.">' + esc((S.ntDraft || {})['sh' + c.id] || '') + '</textarea><div class="nt-act"><span class="hint" id="ntN"></span><button class="btn sm primary" type="button" id="ntS">Save review</button></div></div>';
     else if(S.ta) h += '<div class="nt-new"><div class="nt-hd"><b>Add a note</b><span class="hint">Saved in Recruit under your name, like a note added there.</span></div>' +
       '<div class="nt-row"><label class="nt-lb">Title <select id="ntT">' + NT.concat(['Other…']).map(function(t){ return '<option' + ((dr.t || 'Notes') === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select></label>' +
