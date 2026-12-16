@@ -3665,7 +3665,7 @@ function openIvCard(ivId, opts){
   // 16 Dec (Archita): a Google connection that stopped working showed only a toast and a pop-up the browser blocked
   // (it opened after the server replied, not on a click). Now the card's Google box turns red with a Reconnect button.
   var needG = function(msg){ var g = document.querySelector('#mdl .ivc-g, .ivc-g'); toastMsg(msg);
-    var html = '<div class="ivc-g off"><div class="gtx"><b>' + (/stopped/.test(msg) ? 'Google connection stopped working' : 'Connect your Google account') + '</b><span>' + esc(msg) + '</span></div><button class="gbtn" id="ivcConn" data-ivact="1">' + GLOGO + (/stopped/.test(msg) ? 'Reconnect Google' : 'Connect with Google') + '</button></div>';
+    var html = '<div class="ivc-g off"><div class="gtx"><b>' + (/stopped/.test(msg) ? 'Google connection stopped working' : 'Connect your Google account') + '</b><span>' + esc(msg) + (/stopped/.test(msg) ? ' This is a one-time step: Google cut the old connection after a password change, and the new one stays connected through future password changes.' : '') + '</span></div><button class="gbtn" id="ivcConn" data-ivact="1">' + GLOGO + (/stopped/.test(msg) ? 'Reconnect Google' : 'Connect with Google') + '</button></div>';
     if(g){ g.outerHTML = html; var nb = document.getElementById('ivcConn'); if(nb){ nb.onclick = connectG; try{ nb.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} } } };
   var connectG = function(){
     post('gconnect', {}).then(function(r){ if(!r.ok){ toastMsg(r.error || 'Could not start Google sign-in'); return; }
