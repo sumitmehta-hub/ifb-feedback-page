@@ -3659,8 +3659,13 @@ function openIvCard(ivId, opts){
     .catch(function(e){ ov.querySelector('.ivcb').innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; }); };
   var after = function(msg){ toastMsg(msg); confetti(); S.actAt = 0; C.form = ''; C.changed = true; load(); };
   var act = function(b, action, body, okMsg){ var lbl = b.textContent; b.disabled = true; b.textContent = 'Saving…';
-    post(action, Object.assign({ ivId: ivId }, body)).then(function(r){ if(!r.ok){ b.disabled = false; b.textContent = lbl; if(r.code === 'gconnect'){ connectG(); return; } toastMsg(r.error || 'Could not save'); return; } after(okMsg(r)); })
+    post(action, Object.assign({ ivId: ivId }, body)).then(function(r){ if(!r.ok){ b.disabled = false; b.textContent = lbl; if(r.code === 'gconnect'){ needG(r.lost ? r.error : 'Connect your Google account first: it sends the invite with the Meet link.'); return; } toastMsg(r.error || 'Could not save'); return; } after(okMsg(r)); })
       .catch(function(e){ b.disabled = false; b.textContent = lbl; toastMsg(e.message); }); };
+  // 16 Dec (Archita): a Google connection that stopped working showed only a toast and a pop-up the browser blocked
+  // (it opened after the server replied, not on a click). Now the card's Google box turns red with a Reconnect button.
+  var needG = function(msg){ var g = document.querySelector('#mdl .ivc-g, .ivc-g'); toastMsg(msg);
+    var html = '<div class="ivc-g off"><div class="gtx"><b>' + (/stopped/.test(msg) ? 'Google connection stopped working' : 'Connect your Google account') + '</b><span>' + esc(msg) + '</span></div><button class="gbtn" id="ivcConn" data-ivact="1">' + GLOGO + (/stopped/.test(msg) ? 'Reconnect Google' : 'Connect with Google') + '</button></div>';
+    if(g){ g.outerHTML = html; var nb = document.getElementById('ivcConn'); if(nb){ nb.onclick = connectG; try{ nb.scrollIntoView({ block: 'center', behavior: 'smooth' }); }catch(e){} } } };
   var connectG = function(){
     post('gconnect', {}).then(function(r){ if(!r.ok){ toastMsg(r.error || 'Could not start Google sign-in'); return; }
       var w = window.open(r.url, 'hire_g', 'width=520,height=680'); if(!w){ toastMsg('Your browser blocked the Google window. Allow pop-ups for this page, then click Connect again'); return; }
@@ -3676,7 +3681,7 @@ function openIvCard(ivId, opts){
         (cancelled ? '<span class="chip bad">Cancelled' + (iv.cancelReason ? ' · ' + esc(iv.cancelReason) : '') + '</span>' : past ? '<span class="chip">Done</span>' : '<span class="chip br">Upcoming</span>') +
         (iv.url && !cancelled && !past ? '<a class="btn sm joinb" href="' + esc(iv.url) + '" target="_blank" rel="noopener">🎥 Join Meet</a><button class="btn sm" id="ivcCopy" type="button">⧉ Copy link</button>' : '') +
         '<a class="btn sm" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">Recruit ↗</a></div>' + '<!--L-->' +
-      (cancelled || past ? '' : d.connected ? '<div class="ivc-g on"><span class="gdot"></span><b>Google connected</b><span>' + esc(d.me || '') + '</span></div>'
+      (cancelled || past ? '' : d.connected ? '<div class="ivc-g on"><span class="gdot"></span><b>Google connected</b><span>' + esc(d.me || '') + '</span><button class="btn sm" type="button" id="ivcRecon" data-ivact="1" title="Use this if Create Meet says your Google connection stopped working" style="margin-left:auto">Reconnect</button></div>'
         : '<div class="ivc-g off"><div class="gtx"><b>Connect your Google account</b><span>Needed once to send calendar invites with a Meet link.</span></div><button class="gbtn" id="ivcConn" data-ivact="1">' + GLOGO + 'Connect with Google</button></div>') +
       (past && !cancelled ? '' : '<div class="ivc-cal">' + (cancelled ? (iv.event ? '📭 The calendar invite was cancelled for everyone.' : '📭 This interview is cancelled.') : iv.event ? '📨 Calendar invite sent by <b>' + esc(iv.event.organizer) + '</b>. Changes here update it for everyone.' : iv.legacyMeet ? '📨 This Meet was made with Recruit\'s Setup Google Meet button, so it can\'t be changed from here. Replace it with a new invite to manage it here.' : '📭 No calendar invite yet.') +
         // 30 Nov (Sumit): the invite button sits with the line that explains it, so Reschedule / Cancel stay one row
@@ -3749,6 +3754,7 @@ function openIvCard(ivId, opts){
     var cp = document.getElementById('ivcCopy'); if(cp) cp.onclick = function(){ var u = iv.url; var ok = function(){ cp.textContent = '✓ Copied'; setTimeout(function(){ cp.textContent = '⧉ Copy link'; }, 1600); };
       try{ navigator.clipboard.writeText(u).then(ok, function(){ prompt('Copy the Meet link', u); }); }catch(e){ prompt('Copy the Meet link', u); } };
     var cn = document.getElementById('ivcConn'); if(cn) cn.onclick = connectG;
+    var rcn = document.getElementById('ivcRecon'); if(rcn) rcn.onclick = connectG;
     var rcc = document.getElementById('ivcRecConn'); if(rcc) rcc.onclick = connectG;
     var rcb = document.getElementById('ivcRec'); if(rcb) rcb.onclick = function(){ var lbl = rcb.textContent; rcb.disabled = true; rcb.textContent = 'Switching on…';
       post('ivrec', { ivId: ivId }).then(function(r){ rcb.disabled = false; rcb.textContent = lbl; if(!r.ok){ if(r.code === 'gconnect'){ connectG(); return; } toastMsg(r.error || 'Could not switch it on'); return; }
