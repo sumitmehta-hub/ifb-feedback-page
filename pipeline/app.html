@@ -2745,16 +2745,16 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
     '<div class="sl-srch"><input id="slQ" type="search" autocomplete="off" placeholder="Search by name or email"><div class="sl-sug" id="slSug" role="listbox"></div></div>' +
     (SL.extra.length ? '<div class="sl-ex">' + SL.extra.map(function(e){ var u = (AV.people || []).filter(function(x){ return x.email === e; })[0]; return '<span class="chip">' + esc(u ? u.name : e) + ' <button type="button" data-slrm="' + esc(e) + '" aria-label="Remove">✕</button></span>'; }).join('') + '</div>' : '') + '</div>';
   h += '<div class="sl-check" id="slCheck" role="status"></div>';
-  // Phase 3: let the candidate pick (sealed 72-hour link, emailed from the TA's Gmail)
+  // Phase 3: let the candidate pick (sealed 72-hour link). 16 Dec: the TA sends it from their own mail app (no Gmail from the Pipeline)
   var cEmail = (S.cj && S.cj.candidate && S.cj.candidate.Email) || '', withHours = j.people.filter(function(p){ return p.hasHours; });
-  h += '<details class="bl"' + (SL.blOpen ? ' open' : '') + '><summary><span class="bl-btn">📩 Or let the candidate pick a time</span><span class="hint"> · sends them a booking link</span></summary><div class="bl-b">' +
-    (withHours.length ? '<div class="hint">They get an email from your Gmail with a link to the free times below (no names or calendars shown). The link works once, for 72 hours. Booking creates the interview, sends the Meet invite with auto-recording, and pings you on Cliq.</div>' +
+  h += '<details class="bl"' + (SL.blOpen ? ' open' : '') + '><summary><span class="bl-btn">📩 Or let the candidate pick a time</span><span class="hint"> · makes a booking link for them</span></summary><div class="bl-b">' +
+    (withHours.length ? '<div class="hint">Creates a link to the free times below (no names or calendars shown). Then copy it, or open a ready-written email in your own mail app and press Send. The link works once, for 72 hours. Booking creates the interview, sends the Meet invite with auto-recording, and pings you on Cliq.</div>' +
       '<label>Candidate email<input id="blTo" type="email" value="' + esc(cEmail) + '" placeholder="name@example.com"></label>' +
       '<div class="bl-who"><span>Offer times when these people are all free</span>' + withHours.map(function(p, i){ return '<label class="bl-ck"><input type="checkbox" data-blw="' + esc(p.email) + '"' + (i === 0 || SL.extra.indexOf(p.email) < 0 ? ' checked' : '') + '> ' + esc(p.name) + '</label>'; }).join('') + '</div>' +
       '<div class="av-set"><label>Look ahead (calendar days)<select id="blDays"><option value="5">5 days</option><option value="7" selected>7 days</option><option value="10">10 days</option><option value="14">14 days</option></select></label><label>Length<input id="blLen" type="text" readonly value=""></label></div>' +
       '<label>Message (optional)<textarea id="blMsg" rows="2" placeholder="e.g. This round is with our engineering lead and covers system design."></textarea></label>' +
       '<div class="bl-n" id="blN" role="status"><span class="spin sm" aria-hidden="true"></span> Checking how many times the candidate would see…</div>' +
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="button" id="blGo" disabled>📩 Send booking link</button><span class="hint" id="blOut" role="status"></span></div>'
+      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="button" id="blGo" disabled>📩 Create booking link</button><span class="hint" id="blOut" role="status"></span></div>'
     : '<div class="hint">Nobody on this round has set their availability yet, so there are no times to offer. Ask them to fill My interviews → availability, or add someone above.</div>') + '</div></details>';
   box.innerHTML = h;
   var blD = box.querySelector('.bl'); if(blD) blD.ontoggle = function(){ SL.blOpen = blD.open; };
@@ -2776,16 +2776,17 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
   var bg = document.getElementById('blGo'); if(bg) bg.onclick = function(){ var out = document.getElementById('blOut'), parts = (box.dataset.c || '').split('|');
     var who = [].map.call(box.querySelectorAll('[data-blw]:checked'), function(x){ return x.dataset.blw; }), to = document.getElementById('blTo').value.trim();
     if(!who.length){ out.textContent = 'Tick at least one person.'; return; } if(!to){ out.textContent = 'Enter the candidate’s email.'; return; }
-    bg.disabled = true; bg.textContent = 'Sending…'; out.textContent = '';
+    bg.disabled = true; bg.textContent = 'Creating…'; out.textContent = '';
     var bAs = document.getElementById('nxassess');   // 30 Nov: the assessment chosen in the form goes with the booking link
     post('blink', { candId: S.nx.candId, jobId: S.nx.jobId, step: parts[1], expect: S.nx.status, to: to, emails: who, minutes: (document.getElementById('nxmin') || {}).value || 45, days: document.getElementById('blDays').value, message: document.getElementById('blMsg').value,
       assessId: bAs && bAs.dataset.ready ? (bAs.value || 'none') : '', assessName: bAs && bAs.dataset.ready && bAs.value ? ((bAs.options[bAs.selectedIndex] || {}).textContent || '').split(' · ')[0] : '' }).then(function(r){
-      bg.disabled = false; bg.textContent = '📩 Send booking link';
+      bg.disabled = false; bg.textContent = '📩 Create booking link';
       if(!r.ok && r.notimes) blCount();
-      if(!r.ok){ out.style.color = 'var(--bad)'; out.textContent = r.code === 'gconnect' ? r.error + ' Open My interviews to connect Google.' : (r.error || 'Could not send'); return; }
-      out.style.color = 'var(--ok)'; out.innerHTML = '✅ Sent to ' + esc(to) + '. Works until ' + esc(r.until) + '. <button type="button" class="btn sm" id="blCopy">⧉ Copy link</button>'; toastMsg('📩 Booking link sent'); confetti();
+      if(!r.ok){ out.style.color = 'var(--bad)'; out.textContent = r.error || 'Could not create the link'; return; }
+      var mail = 'mailto:' + encodeURIComponent(r.to || to) + '?subject=' + encodeURIComponent(r.subject || 'Pick a time for your interview with Leegality') + '&body=' + encodeURIComponent(r.text || r.url);
+      out.style.color = 'var(--ok)'; out.innerHTML = '✅ Link ready for ' + esc(to) + ' (works until ' + esc(r.until) + '). Send it: <button type="button" class="btn sm primary" id="blCopy">⧉ Copy link</button> <a class="btn sm" id="blMail" href="' + esc(mail) + '" target="_blank" rel="noopener">✉️ Open email</a>'; toastMsg('📩 Booking link ready: copy it or open the email'); confetti();
       var cp = document.getElementById('blCopy'); if(cp) cp.onclick = function(){ try{ navigator.clipboard.writeText(r.url).then(function(){ cp.textContent = '✓ Copied'; }); }catch(e){ prompt('Copy the link', r.url); } }; })
-      .catch(function(e){ bg.disabled = false; bg.textContent = '📩 Send booking link'; out.textContent = e.message; }); };
+      .catch(function(e){ bg.disabled = false; bg.textContent = '📩 Create booking link'; out.textContent = e.message; }); };
   box.querySelectorAll('[data-ws]').forEach(function(b){ b.onclick = function(){ var d = new Date(b.dataset.ws), wp = document.querySelector('.wp[data-w="nxwhen"]'); if(!wp) return;
     wp.querySelector('.wpd').value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + (Math.round(d.getMinutes() / 15) * 15 % 60)).slice(-2), sel = wp.querySelector('.wpt'); if([].some.call(sel.options, function(o){ return o.value === t; })) sel.value = t;
@@ -4376,7 +4377,7 @@ function closePop(){ var p = document.getElementById('gcPop'); if(p) p.remove();
 function pop(){ closePop(); var b = btn(); if(!b || b.hidden) return; var r = b.getBoundingClientRect();
   var p = document.createElement('div'); p.className = 'gc-pop'; p.id = 'gcPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', 'Connect Google');
   p.innerHTML = '<div class="gh"><span class="gci">' + HP.glogo + '</span><b>' + (!ta() ? 'Connect your Google account once' : st && st.connected && !st.rec ? 'One more step for auto-recording' : st && st.expired ? 'Your Google connection has expired' : 'Connect your Google account once') + '</b></div>' +
-    (ta() ? '<ul><li>Interview invites go out with a Google Meet link</li><li>Recording and transcript switch on by themselves</li><li>Booking links to candidates go from your Gmail</li></ul>' : '<ul><li>The TA team sees when you are busy in Google Calendar before booking you</li><li>Nothing is changed in your calendar, and event names stay private</li><li>Your hours in My availability still decide when you can be booked</li></ul>') +
+    (ta() ? '<ul><li>Interview invites go out with a Google Meet link</li><li>Recording and transcript switch on by themselves</li><li>Calendar and Meet only: no email permission, so a password change doesn’t disconnect it</li></ul>' : '<ul><li>The TA team sees when you are busy in Google Calendar before booking you</li><li>Nothing is changed in your calendar, and event names stay private</li><li>Your hours in My availability still decide when you can be booked</li></ul>') +
     '<div class="ga"><button class="btn primary sm" type="button" data-gcgo>' + label() + '</button><button class="btn sm" type="button" data-gclater>Later</button><span class="hint">Takes 30 seconds</span></div>';
   document.body.appendChild(p);
   var w = p.offsetWidth, left = Math.max(12, Math.min(window.innerWidth - w - 12, r.right - w + 20)); p.style.left = left + 'px'; p.style.top = (r.bottom + 12) + 'px'; p.style.setProperty('--ar', Math.max(14, Math.min(w - 28, r.left + r.width / 2 - left - 7)) + 'px');
