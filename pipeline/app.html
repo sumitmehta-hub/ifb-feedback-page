@@ -259,6 +259,25 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .gsi{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 12px;cursor:pointer;font:inherit;color:var(--ink)}.gsi:hover,.gsi.on{background:var(--brand-ll)}
 .gst{display:grid;min-width:0;flex:1}.gst b{font-size:14px}.gst small{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gss{font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-ll);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .gsm{padding:10px 12px;font-size:13px;color:var(--ink2)}
+/* ===== micro-interactions (21 Dec 2026, build standard; DESIGN.md "Motion"): transforms/opacity only, off under reduced motion ===== */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+.hop{position:relative}.hop>button,.hop>.tab{position:relative;z-index:1}
+.hop-pill{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--brand);opacity:0;pointer-events:none;transition:transform .36s var(--spring),width .36s var(--spring),opacity .15s}
+.hop.hopping>.hop-pill.on{opacity:1}.hop-pill.line{border-radius:3px}
+.seg.hopping>button[aria-pressed=true]{background:transparent}.tabs.hopping>.tab[aria-selected=true]{border-bottom-color:transparent}
+.mring{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--brand);pointer-events:none;z-index:200;animation:mring .5s var(--ease-out) forwards}
+@keyframes mring{from{transform:scale(.3);opacity:.85}to{transform:scale(1.6);opacity:0}}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.npop{display:inline-block;animation:npop .42s var(--spring)}@keyframes npop{0%{transform:translateY(6px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.tswap{display:inline-block;animation:tswap .26s var(--ease-out)}@keyframes tswap{from{transform:translateY(7px);opacity:0}to{transform:none;opacity:1}}
+#toast{display:flex;align-items:center;gap:8px;opacity:0;transform:translate(-50%,14px) scale(.96);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+#toast.show{opacity:1;transform:translate(-50%,0) scale(1);transition:opacity .25s var(--ease-out),transform .45s var(--spring)}
+#toast .tick{width:20px;height:20px;flex:none}#toast .tick circle{fill:#20b26b;transform-origin:center;animation:npop .32s var(--spring) both}
+#toast .tick path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:tdraw .38s .12s var(--ease-out) forwards}@keyframes tdraw{to{stroke-dashoffset:0}}
+.dsk{padding:18px 20px;display:grid;gap:12px}.dsk i{display:block;height:14px;border-radius:8px;background:linear-gradient(90deg,var(--brand-l) 0%,#fff 50%,var(--brand-l) 100%);background-size:200% 100%;animation:shim 1.1s linear infinite}.dsk i.b{height:64px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.hop-pill,.hop.hopping>.hop-pill.on{transition:none;opacity:0}.seg.hopping>button[aria-pressed=true]{background:var(--brand)}.tabs.hopping>.tab[aria-selected=true]{border-bottom-color:var(--brand)}.mring,.shake,.npop,.tswap,#toast .tick circle,#toast .tick path,.dsk i{animation:none}#toast .tick path{stroke-dashoffset:0}#toast,#toast.show{transition:none}}
+
 /* 21 Dec: recent + pinned candidates in the top search, pin button, earliest common panel time (usage review) */
 .gsr:not(:empty){animation:gsrIn .16s cubic-bezier(.2,.8,.3,1);transform-origin:50% 0}@keyframes gsrIn{from{opacity:0;transform:translateY(-4px) scaleY(.96)}}
 .gsh{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-d)}.gsh span{flex:1}.gsh button{font:inherit;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:700;border:0;background:none;color:var(--ink2);cursor:pointer;padding:2px 4px;border-radius:6px}.gsh button:hover{color:var(--brand-d);background:var(--brand-ll)}
@@ -1123,6 +1142,38 @@ function viewHome(){
 // read with their own Recruit access. The evaluation is filled in Recruit (Tabir: no shortcut in Cliq).
 // ---------- Header search (Sumit 25 Nov): find any candidate across every job and open their record (journey, rounds,
 // feedback, history, next step). Recruit's own search with the person's access; newest activity first.
+// ---------- micro-interactions (21 Dec 2026, build standard; see DESIGN.md "Motion") ----------
+// Calm on purpose: interviewers and hiring managers use this page. Transforms/opacity only; all off under reduced motion.
+var RM = function(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+function shake(el){ if(!el || RM()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(function(){ el.classList.remove('shake'); }, 450); }
+// cursor ring: a ring opens where a button is pressed
+document.addEventListener('pointerdown', function(e){ if(e.button !== 0 || RM()) return; var b = e.target.closest && e.target.closest('.btn,.seg button,.tab,.chip[data-drill]'); if(!b || b.disabled) return;
+  var r = document.createElement('span'); r.className = 'mring'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(function(){ r.remove(); }, 520); }, true);
+// selection hop: segmented controls (.seg) get a pill and the candidate tabs (.tabs) an underline that slides from the old
+// choice to the new one, also when the control is redrawn (the page rebuilds HTML on every click)
+var HOP = {};
+function hopKey(c){ return (c.getAttribute('aria-label') || '') + '|' + c.className.replace(/\s*\bhop\S*/g, '') + '|' + [].filter.call(c.children, function(x){ return !x.classList.contains('hop-pill'); }).map(function(x){ return x.dataset ? Object.keys(x.dataset).join(',') : ''; }).slice(0, 2).join(';'); }
+function hopRun(){ document.querySelectorAll('.seg,.tabs').forEach(function(c){ var sel = c.querySelector(':scope > [aria-pressed="true"], :scope > [aria-selected="true"]'); if(!sel || !c.offsetParent) return;
+  var line = c.classList.contains('tabs'), k = hopKey(c), pill = c.querySelector(':scope > .hop-pill');
+  if(!pill){ pill = document.createElement('span'); pill.className = 'hop-pill' + (line ? ' line' : ''); pill.setAttribute('aria-hidden', 'true'); c.insertBefore(pill, c.firstChild); c.classList.add('hop'); }
+  var to = { x: sel.offsetLeft, y: line ? sel.offsetTop + sel.offsetHeight - 3 : sel.offsetTop, w: sel.offsetWidth, h: line ? 3 : sel.offsetHeight }, was = HOP[k], same = was && was.x === to.x && was.w === to.w && was.y === to.y;
+  var place = function(p){ pill.style.width = p.w + 'px'; pill.style.height = p.h + 'px'; pill.style.transform = 'translate(' + p.x + 'px,' + p.y + 'px)'; };
+  if(pill.dataset.at === to.x + ',' + to.y + ',' + to.w) return; pill.dataset.at = to.x + ',' + to.y + ',' + to.w; HOP[k] = to;
+  if(!was || same || RM()){ pill.style.transition = 'none'; place(to); pill.classList.add('on'); return; }
+  pill.style.transition = 'none'; place(was); pill.classList.add('on'); c.classList.add('hopping'); void pill.offsetWidth; pill.style.transition = ''; place(to);
+  clearTimeout(c._ht); c._ht = setTimeout(function(){ c.classList.remove('hopping'); }, 360); }); }
+// number pop-in: counts in My work chips and section badges pop when the number changed since they were last drawn
+var POPN = {};
+function popRun(){ document.querySelectorAll('.qjump .chip b, h3 .qn').forEach(function(b){ var row = b.closest('.chip,h3'), k = (row.dataset.drill ? 'c' : 'h') + '|' + String(row.textContent).replace(/\d+/g, '#').slice(0, 60), v = b.textContent;
+  if(POPN[k] !== undefined && POPN[k] !== v && !b.classList.contains('npop') && !RM()){ b.classList.add('npop'); } POPN[k] = v; }); }
+// text state swap: a plain-text button whose label changes (Save → Saving… → Saved ✓) slides the new label in
+function swapRun(muts){ if(RM()) return; muts.forEach(function(m){ var b = m.target; if(!b || b.nodeType !== 1 || b.tagName !== 'BUTTON' || b._sw || !b.classList.contains('btn')) return;
+  if(b.children.length || !b.textContent.trim()) return; var t = b.textContent; b._sw = 1; b.innerHTML = '<span class="tswap">' + esc(t) + '</span>'; setTimeout(function(){ b._sw = 0; }, 0); }); }
+var MOT_T = 0;
+if(window.MutationObserver) new MutationObserver(function(muts){ swapRun(muts.filter(function(m){ return m.type === 'childList' && m.target && m.target.tagName === 'BUTTON' && m.addedNodes.length && m.addedNodes[0].nodeType === 3; }));
+  clearTimeout(MOT_T); MOT_T = setTimeout(function(){ hopRun(); popRun(); }, 16); }).observe(document.documentElement, { childList: true, subtree: true });
+window.addEventListener('resize', function(){ HOP = {}; document.querySelectorAll('.hop-pill').forEach(function(p){ p.dataset.at = ''; }); hopRun(); });
+document.addEventListener('animationend', function(e){ if(e.target.classList && e.target.classList.contains('npop')) e.target.classList.remove('npop'); });
 // ---------- 21 Dec: GoodFit (goodfit.so). Nothing shows until the server says it is on (GOODFIT_API_KEY set in Catalyst,
 // and the person is in GOODFIT_USERS or, with that empty, the TA team). Server: goodfit.js.
 var GF = { on: false, list: [], mock: false };
@@ -1445,10 +1496,10 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
         if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; });
         box.hidden = true; box.innerHTML = ''; })
       .catch(function(er){ nsGo.disabled = false; nsGo.textContent = 'Confirm no show'; nsOut.style.color = 'var(--bad)'; nsOut.textContent = er.message; }); };
-    box.querySelector('.myfb-save').onclick = function(){ var sv = this, out = box.querySelector('.myfb-out'), bad = function(m, el){ out.style.color = 'var(--bad)'; out.textContent = m; if(el) el.focus(); };
+    box.querySelector('.myfb-save').onclick = function(){ var sv = this, out = box.querySelector('.myfb-out'), bad = function(m, el){ out.style.color = 'var(--bad)'; out.textContent = m; if(el) el.focus(); shake(el || out); };
       var answers = qs.map(function(x, i){ var qd = box.querySelector('[data-qi="' + i + '"]'), on = qd.querySelector('[data-qs][aria-checked="true"]');
         return { question: x.q.id, section: x.sec, text: x.q.text, score: on ? on.dataset.qs : '', max: x.q.max || 5, comment: qd.querySelector('.myfb-qc').value.trim() }; });
-      var miss = answers.filter(function(a){ return a.score === ''; }).length; if(miss) return bad('Score every question (' + miss + ' left).');
+      var miss = answers.filter(function(a){ return a.score === ''; }).length; if(miss){ var fi = answers.map(function(a){ return a.score === ''; }).indexOf(true), qd0 = box.querySelector('[data-qi="' + fi + '"]'); if(qd0 && qd0.scrollIntoView) qd0.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }); return bad('Score every question (' + miss + ' left).', qd0); }
       var com = box.querySelector('.myfb-com').value.trim(); if(!com) return bad('Add your overall comments.', box.querySelector('.myfb-com'));
       var rec = box.querySelector('.myfb-rec').value; if(!rec) return bad('Pick a recommendation.', box.querySelector('.myfb-rec'));
       var whyEl = box.querySelector('.myfb-why'), why = whyEl ? whyEl.value.trim() : ''; if(whyEl && why.length < 5) return bad('Write why you are changing it.', whyEl);
@@ -2476,7 +2527,7 @@ function openCandidate(id, fromRoute){ hit('cand');
   S.candId = id; if(!fromRoute) writeHash(S.jobId, id); markCurrent();
   dr.hidden = false; document.body.style.overflow = 'hidden';
   var row = (S.rows || []).filter(function(r){ return r.id === id; })[0];
-  drawer.innerHTML = navBar() + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(row ? row.Full_Name : '') + '">' + esc(initials(row ? row.Full_Name : '')) + '</span><div><h3 id="dTitle">' + esc(row ? row.Full_Name : 'Candidate') + '</h3><div class="hint">' + esc(row ? row.Candidate_Status : '') + '</div></div></div><div class="db">' + loading('Loading candidate…') + '</div>';
+  drawer.innerHTML = navBar() + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(row ? row.Full_Name : '') + '">' + esc(initials(row ? row.Full_Name : '')) + '</span><div><h3 id="dTitle">' + esc(row ? row.Full_Name : 'Candidate') + '</h3><div class="hint">' + esc(row ? row.Candidate_Status : '') + '</div></div></div><div class="db"><div class="dsk" role="status" aria-label="Loading candidate"><i style="width:40%"></i><i class="b"></i><i style="width:70%"></i><i class="b"></i><i style="width:55%"></i></div></div>';
   bindNav();
   // speed (26 Nov): the Next step request starts at the same time when the job is already known
   var fj = S.nxJob || S.jobId || S.focusJob; if(S.ta && fj && /^\d+$/.test(String(fj)) && !(S.flowPre && S.flowPre.moved && S.flowPre.c === id && S.flowPre.at > Date.now() - 60000)) S.flowPre = { c: id, j: String(fj), at: Date.now(), p: post('flow', { candId: id, jobId: String(fj) }) };
@@ -2612,7 +2663,12 @@ function bindRemind(){
       .catch(function(e){ b.disabled = false; b.textContent = '🔔 Remind on Cliq'; toastMsg(e.message); });
   }; });
 }
-function toastMsg(t){ var el = document.getElementById('toast'); if(!el){ el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--brand-dd);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;z-index:99;box-shadow:0 8px 24px rgba(43,17,96,.35)'; document.body.appendChild(el); } el.textContent = plain(t); el.style.display = 'block'; clearTimeout(toastMsg.h); toastMsg.h = setTimeout(function(){ el.style.display = 'none'; }, 2800); }
+function toastMsg(t){ var el = document.getElementById('toast'); if(!el){ el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:28px;background:var(--brand-dd);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;z-index:99;box-shadow:0 8px 24px rgba(43,17,96,.35)'; document.body.appendChild(el); }
+  // 21 Dec: springs in; on a success a green tick draws itself
+  var txt = plain(t), ok = (/^\s*(✅|✓)/.test(txt) || /\b(saved|sent|added|created|filed|booked|ready|copied|done|pinned|reminded)\b/i.test(txt)) && !/could not|failed|error|\bnot\b/i.test(txt);
+  el.innerHTML = (ok ? '<svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M5.5 10.4l3 3 6-6.4"/></svg>' : '') + '<span>' + esc(txt.replace(/^\s*(✅|✓)\s*/, '')) + '</span>';
+  el.style.display = 'flex'; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(toastMsg.h);
+  toastMsg.h = setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ if(!el.classList.contains('show')) el.style.display = 'none'; }, 230); }, 2800); }
 // journey along the hiring blueprint: Screening → … → Hired, from this job's status + the status history
 var PATH = [['screen','Screening'],['assess','Assessment',1],['blitz','Blitz',1],['r1','R1'],['r2','R2'],['r3','R3'],['vibe','Vibe / Ref'],['offer','Offer'],['hired','Hired']];
 function journey(j){
@@ -3028,7 +3084,7 @@ function doStep(k){
   var b = document.getElementById('nxgo'); b.disabled = true; b.textContent = 'Saving in Recruit…';
   post('move', body).then(function(r){
     if(!r.ok){ toastMsg(r.error || 'Could not save'); if(r.stale){ loadNext(); return; } b.disabled = false; b.textContent = 'Confirm: ' + st.label; return; }
-    toastMsg('🎉 Done: ' + st.label); confetti(); SL.cache = {}; S.justMoved = { c: f.candId, j: String(f.jobId), from: f.status, to: r.status || st.to, at: Date.now() };
+    toastMsg('✅ Done: ' + st.label); SL.cache = {}; S.justMoved = { c: f.candId, j: String(f.jobId), from: f.status, to: r.status || st.to, at: Date.now() };
     // 2 Dec: the server sends the next steps for the saved status, so the same step can't come back while Recruit catches up
     if(r.next && r.next.ok) S.flowPre = { c: f.candId, j: String(f.jobId), at: Date.now(), moved: true, p: Promise.resolve(r.next) };
     if(st.kind === 'schedule' && r.ivId) setTimeout(function(){ openIvCard(r.ivId, {}); }, 700);
@@ -3287,7 +3343,7 @@ function bindQActions(main){
     bs[1].onclick = function(){ f.remove(); };
     bs[0].onclick = function(){ var sk = skipRead('qs' + id); if(sk.err){ toastMsg(sk.err); return; } bs[0].disabled = true; bs[0].textContent = 'Saving…';
       post('skipeval', { ivId: id, why: sk.why, reason: sk.txt, sure: true }).then(function(j){ if(!j.ok){ bs[0].disabled = false; bs[0].textContent = 'Skip evaluation'; toastMsg(j.error || 'Could not skip'); return; }
-        confetti(); toastMsg('✅ Evaluation skipped' + (j.closed ? '; ' + j.closed + ' reminder' + (j.closed === 1 ? '' : 's') + ' stopped' : ''));
+        toastMsg('✅ Evaluation skipped' + (j.closed ? '; ' + j.closed + ' reminder' + (j.closed === 1 ? '' : 's') + ' stopped' : ''));
         var cid = row.dataset.qc, jid = row.dataset.qj, jr = S.jr[jid]; if(jr) (jr.rows || []).forEach(function(x){ if(x.id === cid) x.Evaluation_Bypass_Reason = (x.Evaluation_Bypass_Reason ? x.Evaluation_Bypass_Reason + '\n' : '') + j.line; });
         (S.act.feedback || []).forEach(function(x){ if(x.iv === id && x.st === 'Pending') x.st = 'Cancelled'; });
         sumSave(); if(S.page === 'work') viewWork(); else if(S.page === 'dash') viewDash(); }).catch(function(err){ bs[0].disabled = false; bs[0].textContent = 'Skip evaluation'; toastMsg(err.message); }); };

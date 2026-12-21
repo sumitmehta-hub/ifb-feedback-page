@@ -157,6 +157,17 @@ textarea.t{min-height:84px;resize:vertical}
 .ro{background:var(--brand-l);border:1.5px solid var(--brand-line);color:var(--brand-dd);border-radius:12px;padding:11px 14px;margin-top:14px;font-weight:600}
 @media (max-width:720px){.signin{grid-template-columns:1fr;margin:8px auto}.signin .art{padding:24px}.signin .frm{padding:24px}.me .who{display:none}}
 @media (max-width:640px){.top .in{padding:10px 16px}.wrap{padding:16px 16px 130px}.item{flex-wrap:wrap}.item .right{flex-direction:row;align-items:center;min-width:0;width:100%;justify-content:space-between}.item .chev{display:none}.hello h2{font-size:20px}.stat .v{font-size:26px}.bar .prog{display:none}.brandmark .t2{display:none}.brandmark .t1{font-size:15px}.me .av{display:none}.top .btn.ghost{white-space:nowrap;padding:6px 12px;font-size:13px}.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:10px 10px 10px 14px}.stat .k{font-size:10.5px;letter-spacing:.03em}.stat .d{display:none}.stat .v{font-size:24px}}
+/* micro-interactions (21 Dec 2026, build standard; calm: interviewers use this). Transforms/opacity only; off under reduced motion */
+:root{--ease-out:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+.toast{align-items:center;gap:8px;opacity:0;transform:translate(-50%,14px) scale(.96);transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1);transition:opacity .25s var(--ease-out),transform .45s var(--spring)}
+.toast .tick{width:20px;height:20px;flex:none}.toast .tick circle{fill:#20b26b;transform-origin:center;animation:npop .32s var(--spring) both}
+.toast .tick path{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:tdraw .38s .12s var(--ease-out) forwards}@keyframes tdraw{to{stroke-dashoffset:0}}
+.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}@keyframes shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(3px)}30%,50%,70%{transform:translateX(-5px)}40%,60%{transform:translateX(5px)}}
+.npop{display:inline-block;animation:npop .42s var(--spring)}@keyframes npop{0%{transform:translateY(6px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.tswap{display:inline-block;animation:tswap .26s var(--ease-out)}@keyframes tswap{from{transform:translateY(7px);opacity:0}to{transform:none;opacity:1}}
+.mring{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:2px solid var(--brand);pointer-events:none;z-index:50;animation:mring .5s var(--ease-out) forwards}@keyframes mring{from{transform:scale(.3);opacity:.85}to{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.toast,.toast.show{transition:none}.toast .tick circle,.toast .tick path,.shake,.npop,.tswap,.mring{animation:none}.toast .tick path{stroke-dashoffset:0}}
 </style>
 </head>
 <body>
@@ -183,7 +194,16 @@ var qs = new URLSearchParams(location.search);
 if (qs.get('t')) { token = qs.get('t'); store('ifb_token', token); try{ me = JSON.parse(atob(token.split('.')[0].replace(/-/g,'+').replace(/_/g,'/'))).e || ''; store('ifb_email', me); }catch(e){} history.replaceState(null, '', location.pathname + (qs.get('row') ? '?row=' + encodeURIComponent(qs.get('row')) : '')); }
 
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function toast(t){ var el = document.getElementById('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function(){ el.style.display = 'none'; }, 2600); }
+// 21 Dec: toast springs in; a green tick draws itself on a success
+function toast(t){ var el = document.getElementById('toast'), ok = /\b(saved|updated|sent|marked)\b/i.test(t) && !/\bnot\b|could|fail|error|already/i.test(t);
+  el.innerHTML = (ok ? '<svg class="tick" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10"/><path d="M5.5 10.4l3 3 6-6.4"/></svg>' : '') + '<span>' + esc(t) + '</span>';
+  el.style.display = 'flex'; el.classList.remove('show'); void el.offsetWidth; el.classList.add('show'); clearTimeout(toast.h);
+  toast.h = setTimeout(function(){ el.classList.remove('show'); setTimeout(function(){ if(!el.classList.contains('show')) el.style.display = 'none'; }, 230); }, 2600); }
+var RM = function(){ try{ return matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){ return false; } };
+function shake(el){ if(!el || RM()) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(function(){ el.classList.remove('shake'); }, 450); }
+function swapLabel(b, t){ b.innerHTML = '<span class="tswap">' + esc(t) + '</span>'; }
+document.addEventListener('pointerdown', function(e){ if(e.button !== 0 || RM()) return; var b = e.target.closest && e.target.closest('.btn'); if(!b || b.disabled) return;
+  var r = document.createElement('span'); r.className = 'mring'; r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px'; document.body.appendChild(r); setTimeout(function(){ r.remove(); }, 520); }, true);
 function fmt(iso){ if(!iso || iso === 'null') return ''; var d = new Date(iso); if(isNaN(d)) return iso; return d.toLocaleString('en-IN', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}); }
 function chip(st){ var m = {'Pending':['pend','To fill'],'Submitted':['ok','Submitted'],'Filed in Recruit':['filed','Filed in Recruit'],'Cancelled':['bad','Cancelled']}[st] || ['filed', st || '—']; return '<span class="chip ' + m[0] + '">' + esc(m[1]) + '</span>'; }
 function initials(n){ var p = String(n || '').trim().split(/[\s.@_]+/).filter(Boolean); return ((p[0] || '?')[0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
@@ -343,18 +363,18 @@ function viewForm(){
       toast(j.already ? 'Already marked as No Show' : j.moved ? 'Marked as No Show: status is now ' + j.to : 'Marked as No Show. The TA team has been told.'); state.tab = 'done'; loadList();
     }).catch(function(e){ nsb.disabled = false; nsb.textContent = 'Confirm no show'; toast(e.message); });
   };
-  function upd(){ var all = 0, done = 0; (state.form.sections || []).forEach(function(s){ s.questions.forEach(function(q){ all++; if(q.score) done++; }); }); document.getElementById('barmsg').innerHTML = ro || !all ? '' : '<span>' + done + ' of ' + all + ' scored</span><span class="prog" aria-hidden="true"><i style="width:' + Math.round(100 * done / all) + '%"></i></span>'; }
+  function upd(){ var all = 0, done = 0; (state.form.sections || []).forEach(function(s){ s.questions.forEach(function(q){ all++; if(q.score) done++; }); }); var chg = upd.last !== undefined && upd.last !== done; upd.last = done; document.getElementById('barmsg').innerHTML = ro || !all ? '' : '<span><b class="' + (chg && !RM() ? 'npop' : '') + '">' + done + '</b> of ' + all + ' scored</span><span class="prog" aria-hidden="true"><i style="width:' + Math.round(100 * done / all) + '%"></i></span>'; }
   upd(); window.scrollTo(0, 0);
 }
 function save(){
   var f = state.form, answers = [], first = null;
   (f.sections || []).forEach(function(s, si){ s.questions.forEach(function(q, qi){ if(!q.score && !first) first = si + '-' + qi; if(!q.score) document.getElementById('q' + si + '-' + qi).classList.add('miss'); answers.push({ question: q.id, section: s.title, text: q.text, score: q.score || '', max: q.max, comment: q.comment || '' }); }); });
   var cm = document.getElementById('cm').value.trim();
-  if(first){ document.getElementById('q' + first).scrollIntoView({ behavior:'smooth', block:'center' }); toast('Please score every question'); return; }
-  if(!cm){ document.getElementById('cm').focus(); toast('Please add your overall comments'); return; }
-  var b = document.getElementById('barsave'); b.disabled = true; b.textContent = 'Saving…';
+  if(first){ var fq = document.getElementById('q' + first); fq.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block:'center' }); setTimeout(function(){ shake(fq); }, RM() ? 0 : 350); toast('Please score every question'); return; }
+  if(!cm){ document.getElementById('cm').focus(); shake(document.getElementById('cm')); toast('Please add your overall comments'); return; }
+  var b = document.getElementById('barsave'); b.disabled = true; swapLabel(b, 'Saving…');
   call('save', { rowId: f.rowId, assessmentId: f.assessmentId, answers: answers, comments: cm, overall: document.getElementById('ov').value, rec: document.getElementById('rc').value })
-    .then(function(j){ b.disabled = false; if(!j.ok){ b.textContent = 'Save feedback'; toast(j.error || 'Not saved'); return; } toast(j.edited ? 'Feedback updated in Recruit' : 'Feedback saved in Recruit'); state.tab = 'done'; loadList(); })
+    .then(function(j){ b.disabled = false; if(!j.ok){ swapLabel(b, 'Save feedback'); shake(b); toast(j.error || 'Not saved'); return; } toast(j.edited ? 'Feedback updated in Recruit' : 'Feedback saved in Recruit'); state.tab = 'done'; loadList(); })
     .catch(function(e){ b.disabled = false; b.textContent = 'Save feedback'; toast(e.message); });
 }
 
