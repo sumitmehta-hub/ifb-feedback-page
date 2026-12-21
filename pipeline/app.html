@@ -262,6 +262,7 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 /* 21 Dec: recent + pinned candidates in the top search, pin button, earliest common panel time (usage review) */
 .gsr:not(:empty){animation:gsrIn .16s cubic-bezier(.2,.8,.3,1);transform-origin:50% 0}@keyframes gsrIn{from{opacity:0;transform:translateY(-4px) scaleY(.96)}}
 .gsh{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-d)}.gsh span{flex:1}.gsh button{font:inherit;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:700;border:0;background:none;color:var(--ink2);cursor:pointer;padding:2px 4px;border-radius:6px}.gsh button:hover{color:var(--brand-d);background:var(--brand-ll)}
+.gsld{width:150px;height:10px;border-radius:6px;margin-top:6px;background:linear-gradient(90deg,var(--brand-l) 0%,#fff 50%,var(--brand-l) 100%);background-size:200% 100%;animation:shim 1.1s linear infinite}
 .gsr .gsi{position:relative}.gsk{font-size:11.5px;font-weight:700;color:var(--ink2);white-space:nowrap}.gsx{flex:none;width:28px;height:28px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--ink2);display:grid;place-items:center;font-size:14px}.gsx:hover{background:var(--brand-l);color:var(--brand-d)}
 .gsrow{display:flex;align-items:center}.gsrow .gsi{flex:1}.gsrow .gsx{margin-right:8px}
 .pinb .pi{display:inline-block;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.pinb[aria-pressed=true]{background:var(--brand-l);border-color:var(--brand-line);color:var(--brand-d)}.pinb[aria-pressed=true] .pi{transform:rotate(-30deg)}
@@ -273,7 +274,7 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .se-t.clash{color:var(--warn);border-color:var(--warn-line)}.se-ch.hopped .se-t.on{background:transparent;color:#fff;border-color:transparent}.se-t.on{background:var(--brand);color:#fff;border-color:var(--brand)}.se-t.clash.on{background:var(--warn)}
 .se-hop{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--brand);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.3,1.3,.5,1),width .28s cubic-bezier(.3,1.3,.5,1),opacity .15s,background-color .2s}.se-hop.clash{background:var(--warn)}
 .se-skel{display:flex;gap:8px;margin:2px 0 8px}.se-skel span{width:130px;height:30px;border-radius:999px;background:linear-gradient(90deg,var(--brand-l) 0%,#fff 50%,var(--brand-l) 100%);background-size:200% 100%;animation:shim 1.1s linear infinite}@keyframes shim{to{background-position:-200% 0}}
-@media (prefers-reduced-motion:reduce){.gsr:not(:empty),.pinb.pop .pi,.pinb.unpop .pi,.se-skel span{animation:none}.se-hop,.pinb .pi,.pinc{transition:none}}
+@media (prefers-reduced-motion:reduce){.gsld,.gsr:not(:empty),.pinb.pop .pi,.pinb.unpop .pi,.se-skel span{animation:none}.se-hop,.pinb .pi,.pinc{transition:none}}
 @media (max-width:760px){.top .t2{display:none}.gs{margin-left:6px}.gs kbd{display:none}}
 .av-h4{margin:14px 0 6px;font-size:13px;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}.av-days{display:grid;gap:2px;border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:#fff}
 .av-day{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}.av-day:last-child{border-bottom:0}
@@ -1148,13 +1149,19 @@ function bindGSearch(){ var q = document.getElementById('gq'), box = document.ge
   // (the job's recruiters, else the candidate's owner). Simplified the same day: job title and TA only.
   // TA = the job's Assigned Recruiter (server reads it for open and closed jobs); never the candidate's record owner
   var taOf = function(j){ var jb = (S.jobs || []).filter(function(x){ return String(x.id) === String(j.id); })[0]; var r = j.ta && j.ta.length ? j.ta : jb && jb.recruiters ? jb.recruiters : []; return r.map(function(n){ return String(n).split(' ')[0]; }).join(', '); };
-  var paint = function(list, msg){ sel = -1; box.innerHTML = msg ? '<div class="gsm">' + esc(msg) + '</div>' : list.map(function(c, i){
+  var moreWait = false;
+  var paint = function(list, msg){ var keep = sel; sel = -1; box.innerHTML = msg ? '<div class="gsm">' + esc(msg) + '</div>' : list.map(function(c, i){
     var jobs = c.jobs || [];
-    var jl = jobs.length ? jobs.slice(0, 2).map(function(j){ var ta = taOf(j); return '<span class="gsj"><span class="gsjn">' + esc(j.title) + '</span>' + (ta ? '<span class="gsta">TA ' + esc(ta) + '</span>' : '') + '</span>'; }).join('') + (jobs.length > 2 ? '<span class="gsj gsta">+' + (jobs.length - 2) + ' more job' + (jobs.length > 3 ? 's' : '') + '</span>' : '')
+    var jl = c.jobs === undefined && moreWait && i < 8 ? '<span class="gsj gsld" aria-hidden="true"></span>' : jobs.length ? jobs.slice(0, 2).map(function(j){ var ta = taOf(j); return '<span class="gsj"><span class="gsjn">' + esc(j.title) + '</span>' + (ta ? '<span class="gsta">TA ' + esc(ta) + '</span>' : '') + '</span>'; }).join('') + (jobs.length > 2 ? '<span class="gsj gsta">+' + (jobs.length - 2) + ' more job' + (jobs.length > 3 ? 's' : '') + '</span>' : '')
       : '';
     return '<button type="button" class="gsi" role="option" data-gc="' + esc(c.id) + '" data-i="' + i + '"><span class="mav" style="--c:' + hueOf(c.name) + '">' + esc(initials(c.name)) + '</span><span class="gst"><b>' + esc(c.name) + '</b><small>' + esc(c.email || c.title || '') + '</small>' + jl + '</span></button>'; }).join('');
     if(!msg && !list.length) box.innerHTML = '<div class="gsm">No other candidates match</div>';
-    box.insertAdjacentHTML('afterbegin', lmHtml(lm)); bindRows(); };
+    box.insertAdjacentHTML('afterbegin', lmHtml(lm)); bindRows();
+    if(keep >= 0){ var its = box.querySelectorAll('[data-gc]'); if(its[keep]){ sel = keep; its[keep].classList.add('on'); } } };
+  // 21 Dec (Sumit: "slow the first time"): names come back first (one Recruit call); the job + TA lines follow from
+  // csearchmore. Open jobs the page already loaded send their TA along, so only other jobs are looked up in Recruit.
+  var known = function(){ var k = {}; (S.jobs || []).forEach(function(x){ if(x.recruiters && x.recruiters.length) k[String(x.id)] = x.recruiters.slice(0, 3); }); return k; };
+  var warmAt = 0;
   // 21 Dec: pinned + recent candidates (this browser only). Shown when the box is empty; matches float to the top while typing.
   var lm = [];
   var local = function(){ var d = rpGet(), pid = {}; d.pins.forEach(function(x){ pid[x.id] = 1; }); return { pins: d.pins, recent: d.recent.filter(function(x){ return !pid[x.id]; }) }; };
@@ -1173,9 +1180,13 @@ function bindGSearch(){ var q = document.getElementById('gq'), box = document.ge
     var lv = v.toLowerCase(), L = rpOk() ? local() : { pins: [], recent: [] };
     lm = L.pins.map(function(x){ return Object.assign({ k: 'pin' }, x); }).concat(L.recent.map(function(x){ return Object.assign({ k: 'recent' }, x); })).filter(function(x){ return String(x.name).toLowerCase().indexOf(lv) >= 0; }).slice(0, 3);
     paint([], 'Searching…');
-    post('csearch', { q: v }).then(function(r){ if(my !== seq) return; if(!r.ok){ paint([], r.error || 'Search failed'); return; } var have = {}; lm.forEach(function(x){ have[x.id] = 1; }); var rest = r.list.filter(function(c){ return !have[String(c.id)]; }); paint(rest, rest.length || lm.length ? '' : 'No candidates match “' + v + '”'); }).catch(function(e){ if(my === seq) paint([], e.message); }); };
+    post('csearch', { q: v, lite: true }).then(function(r){ if(my !== seq) return; if(!r.ok){ paint([], r.error || 'Search failed'); return; } var have = {}; lm.forEach(function(x){ have[x.id] = 1; }); var rest = r.list.filter(function(c){ return !have[String(c.id)]; });
+      var need = rest.slice(0, 8).filter(function(c){ return c.jobs === undefined; }).map(function(c){ return c.id; }); moreWait = need.length > 0;
+      paint(rest, rest.length || lm.length ? '' : 'No candidates match “' + v + '”');
+      if(need.length) post('csearchmore', { ids: need, known: known() }).then(function(m){ if(my !== seq) return; moreWait = false; if(m && m.ok) rest.forEach(function(c){ if(m.more[c.id]) c.jobs = m.more[c.id].jobs; }); paint(rest, ''); }).catch(function(){ if(my === seq){ moreWait = false; paint(rest, ''); } }); }).catch(function(e){ if(my === seq) paint([], e.message); }); };
   q.oninput = function(){ clearTimeout(t); if(q.value.trim().length < 2){ ++seq; lm = []; paintLocal(); return; } t = setTimeout(run, 300); };
-  q.onfocus = function(){ if(q.value.trim().length >= 2){ if(!box.innerHTML) run(); } else paintLocal(); };
+  q.onfocus = function(){ if(Date.now() - warmAt > 240000){ warmAt = Date.now(); post('warm', {}).catch(function(){}); }   // wake the server while they type
+    if(q.value.trim().length >= 2){ if(!box.innerHTML) run(); } else paintLocal(); };
   q.onblur = function(){ setTimeout(function(){ box.innerHTML = ''; }, 150); };
   q.onkeydown = function(e){ var items = box.querySelectorAll('[data-gc]');
     if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(!items.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach(function(x, i){ x.classList.toggle('on', i === sel); }); }
