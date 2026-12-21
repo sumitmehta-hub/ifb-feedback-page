@@ -259,6 +259,21 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .gsi{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 12px;cursor:pointer;font:inherit;color:var(--ink)}.gsi:hover,.gsi.on{background:var(--brand-ll)}
 .gst{display:grid;min-width:0;flex:1}.gst b{font-size:14px}.gst small{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gss{font-size:11.5px;font-weight:700;color:var(--brand);background:var(--brand-ll);border-radius:999px;padding:2px 8px;white-space:nowrap}
 .gsm{padding:10px 12px;font-size:13px;color:var(--ink2)}
+/* 21 Dec: recent + pinned candidates in the top search, pin button, earliest common panel time (usage review) */
+.gsr:not(:empty){animation:gsrIn .16s cubic-bezier(.2,.8,.3,1);transform-origin:50% 0}@keyframes gsrIn{from{opacity:0;transform:translateY(-4px) scaleY(.96)}}
+.gsh{display:flex;align-items:center;gap:8px;padding:10px 12px 4px;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-d)}.gsh span{flex:1}.gsh button{font:inherit;font-size:11.5px;text-transform:none;letter-spacing:0;font-weight:700;border:0;background:none;color:var(--ink2);cursor:pointer;padding:2px 4px;border-radius:6px}.gsh button:hover{color:var(--brand-d);background:var(--brand-ll)}
+.gsr .gsi{position:relative}.gsk{font-size:11.5px;font-weight:700;color:var(--ink2);white-space:nowrap}.gsx{flex:none;width:28px;height:28px;border-radius:8px;border:0;background:none;cursor:pointer;color:var(--ink2);display:grid;place-items:center;font-size:14px}.gsx:hover{background:var(--brand-l);color:var(--brand-d)}
+.gsrow{display:flex;align-items:center}.gsrow .gsi{flex:1}.gsrow .gsx{margin-right:8px}
+.pinb .pi{display:inline-block;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.pinb[aria-pressed=true]{background:var(--brand-l);border-color:var(--brand-line);color:var(--brand-d)}.pinb[aria-pressed=true] .pi{transform:rotate(-30deg)}
+.pinb.pop .pi{animation:pinPop .35s cubic-bezier(.3,1.6,.5,1)}@keyframes pinPop{0%{transform:scale(.6) rotate(0)}60%{transform:scale(1.3) rotate(-38deg)}100%{transform:scale(1) rotate(-30deg)}}
+.pinb.unpop .pi{animation:pinUn .3s ease-out}@keyframes pinUn{0%{transform:rotate(-30deg) translateY(0)}50%{transform:rotate(10deg) translateY(-3px)}100%{transform:rotate(0)}}
+.pins{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.pins b{font-size:12px;color:var(--brand-d);text-transform:uppercase;letter-spacing:.06em;margin-right:2px}.pinc{font:inherit;font-size:13px;display:inline-flex;gap:6px;align-items:center;border:1px solid var(--brand-line);background:#fff;border-radius:999px;padding:4px 12px 4px 4px;cursor:pointer;color:var(--ink);transition:transform .15s,box-shadow .15s}.pinc:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(134,68,240,.18)}.pinc .mav{width:24px;height:24px;font-size:10px}.pinc small{color:var(--ink2)}
+.se{border:1px solid var(--brand-line);background:var(--brand-ll);border-radius:12px;padding:10px 12px;margin:0 0 12px}.se-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.se-h b{font-size:13.5px}
+.se-ch{position:relative;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.se-t{position:relative;z-index:1;font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--brand-line);background:#fff;color:var(--brand-d);cursor:pointer;transition:color .2s,border-color .2s,background-color .2s}.se-t:hover{border-color:var(--brand)}
+.se-t.clash{color:var(--warn);border-color:var(--warn-line)}.se-ch.hopped .se-t.on{background:transparent;color:#fff;border-color:transparent}.se-t.on{background:var(--brand);color:#fff;border-color:var(--brand)}.se-t.clash.on{background:var(--warn)}
+.se-hop{position:absolute;left:0;top:0;z-index:0;border-radius:999px;background:var(--brand);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.3,1.3,.5,1),width .28s cubic-bezier(.3,1.3,.5,1),opacity .15s,background-color .2s}.se-hop.clash{background:var(--warn)}
+.se-skel{display:flex;gap:8px;margin:2px 0 8px}.se-skel span{width:130px;height:30px;border-radius:999px;background:linear-gradient(90deg,var(--brand-l) 0%,#fff 50%,var(--brand-l) 100%);background-size:200% 100%;animation:shim 1.1s linear infinite}@keyframes shim{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.gsr:not(:empty),.pinb.pop .pi,.pinb.unpop .pi,.se-skel span{animation:none}.se-hop,.pinb .pi,.pinc{transition:none}}
 @media (max-width:760px){.top .t2{display:none}.gs{margin-left:6px}.gs kbd{display:none}}
 .av-h4{margin:14px 0 6px;font-size:13px;color:var(--ink);text-transform:uppercase;letter-spacing:.04em}.av-days{display:grid;gap:2px;border:1px solid var(--line);border-radius:12px;padding:4px 12px;background:#fff}
 .av-day{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}.av-day:last-child{border-bottom:0}
@@ -1098,6 +1113,35 @@ function viewHome(){
 // read with their own Recruit access. The evaluation is filled in Recruit (Tabir: no shortcut in Cliq).
 // ---------- Header search (Sumit 25 Nov): find any candidate across every job and open their record (journey, rounds,
 // feedback, history, next step). Recruit's own search with the person's access; newest activity first.
+// ---------- 21 Dec (usage review: TAs search for the same few candidates again and again): recent + pinned candidates.
+// Kept in this browser only, per signed-in person. Never for the read-only interviewer view or shared candidates.
+var RP_MAX = 12, PIN_MAX = 10;
+function rpKey(){ return 'hire_recent_v1:' + ((S.me && S.me.email) || ''); }
+function rpGet(){ var d = null; try{ d = JSON.parse(store(rpKey()) || 'null'); }catch(e){} d = d || {}; return { recent: Array.isArray(d.recent) ? d.recent : [], pins: Array.isArray(d.pins) ? d.pins : [] }; }
+function rpPut(d){ store(rpKey(), JSON.stringify(d)); }
+function rpItem(){ var j = S.cj, c = j && j.candidate; if(!c) return null; var jb = (j.jobs || [])[0] || {};
+  return { id: String(c.id), name: c.Full_Name || 'Candidate', job: jb.title || '', jobId: String(jb.id || ''), status: jb.status || '', at: Date.now() }; }
+function rpOk(){ return !!(S.me && !S.ivAs && !(S.shared && S.shared.info)); }
+function rpNote(){ if(!rpOk()) return; var it = rpItem(); if(!it) return; var d = rpGet();
+  d.recent = [it].concat(d.recent.filter(function(x){ return x.id !== it.id; })).slice(0, RP_MAX);
+  d.pins = d.pins.map(function(x){ return x.id === it.id ? Object.assign({}, it, { at: x.at }) : x; }); rpPut(d); }
+function rpDrop(id){ var d = rpGet(); d.recent = d.recent.filter(function(x){ return x.id !== String(id); }); d.pins = d.pins.filter(function(x){ return x.id !== String(id); }); rpPut(d); }
+function isPinned(id){ return rpGet().pins.some(function(x){ return x.id === String(id); }); }
+function togglePin(btn){ var it = rpItem(); if(!it) return; var d = rpGet(), on = d.pins.some(function(x){ return x.id === it.id; });
+  if(on) d.pins = d.pins.filter(function(x){ return x.id !== it.id; });
+  else { if(d.pins.length >= PIN_MAX){ toastMsg('You can pin up to ' + PIN_MAX + ' candidates. Unpin one first (click the search box to see them).'); return; } it.at = Date.now(); d.pins = [it].concat(d.pins); }
+  rpPut(d); hit(on ? 'unpin' : 'pin');
+  if(btn){ btn.setAttribute('aria-pressed', String(!on)); btn.title = on ? 'Pin: keep this candidate one click away in the search box' : 'Unpin'; btn.querySelector('.pl').textContent = on ? 'Pin' : 'Pinned';
+    btn.classList.remove('pop', 'unpop'); void btn.offsetWidth; btn.classList.add(on ? 'unpop' : 'pop'); }
+  toastMsg(on ? 'Unpinned ' + it.name : '📌 Pinned ' + it.name + '. Click the search box (or press /) to open it any time.');
+  if(S.page === 'work') drawPins(); }
+function pinBtn(id){ var on = isPinned(id); return '<button class="btn sm pinb" type="button" id="pinB" aria-pressed="' + on + '" title="' + (on ? 'Unpin' : 'Pin: keep this candidate one click away in the search box') + '"><span class="pi" aria-hidden="true">📌</span> <span class="pl">' + (on ? 'Pinned' : 'Pin') + '</span></button>'; }
+function rpAgo(t){ var m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; }
+// "📌 Pinned" strip on My work
+function drawPins(){ var el = document.getElementById('pinStrip'); if(!el) return; var p = rpOk() ? rpGet().pins : [];
+  el.innerHTML = p.length ? '<div class="pins"><b>📌 Pinned</b>' + p.map(function(x){ return '<button type="button" class="pinc" data-pinopen="' + esc(x.id) + '" title="' + esc([x.job, x.status].filter(Boolean).join(' · ')) + '"><span class="mav" style="--c:' + hueOf(x.name) + '">' + esc(initials(x.name)) + '</span>' + esc(x.name) + (x.job ? ' <small>· ' + esc(x.job) + '</small>' : '') + '</button>'; }).join('') + '</div>' : '';
+  el.querySelectorAll('[data-pinopen]').forEach(function(b){ b.onclick = function(){ hit('pinpick'); S.focusJob = ''; S.nxJob = ''; S.visible = [b.dataset.pinopen]; openCandidate(b.dataset.pinopen); }; }); }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#pinB'); if(b) togglePin(b); });
 function bindGSearch(){ var q = document.getElementById('gq'), box = document.getElementById('gsr'); if(!q || q.dataset.b) return; q.dataset.b = '1';
   var t = null, seq = 0, sel = -1;
   // 7 Dec (Sumit: "same names; who is the TA, who interviews, which job?"): each job with its own status and its TA
@@ -1109,16 +1153,33 @@ function bindGSearch(){ var q = document.getElementById('gq'), box = document.ge
     var jl = jobs.length ? jobs.slice(0, 2).map(function(j){ var ta = taOf(j); return '<span class="gsj"><span class="gsjn">' + esc(j.title) + '</span>' + (ta ? '<span class="gsta">TA ' + esc(ta) + '</span>' : '') + '</span>'; }).join('') + (jobs.length > 2 ? '<span class="gsj gsta">+' + (jobs.length - 2) + ' more job' + (jobs.length > 3 ? 's' : '') + '</span>' : '')
       : '';
     return '<button type="button" class="gsi" role="option" data-gc="' + esc(c.id) + '" data-i="' + i + '"><span class="mav" style="--c:' + hueOf(c.name) + '">' + esc(initials(c.name)) + '</span><span class="gst"><b>' + esc(c.name) + '</b><small>' + esc(c.email || c.title || '') + '</small>' + jl + '</span></button>'; }).join('');
-    box.querySelectorAll('[data-gc]').forEach(function(b){ b.onmousedown = function(e){ e.preventDefault(); pick(b.dataset.gc); }; }); };
-  var pick = function(id){ box.innerHTML = ''; q.blur(); S.focusJob = ''; S.nxJob = ''; S.visible = [id]; openCandidate(id); };
-  var run = function(){ var v = q.value.trim(), my = ++seq; if(v.length < 2){ box.innerHTML = ''; return; } paint([], 'Searching…');
-    post('csearch', { q: v }).then(function(r){ if(my !== seq) return; if(!r.ok){ paint([], r.error || 'Search failed'); return; } paint(r.list, r.list.length ? '' : 'No candidates match “' + v + '”'); }).catch(function(e){ if(my === seq) paint([], e.message); }); };
-  q.oninput = function(){ clearTimeout(t); t = setTimeout(run, 300); };
-  q.onfocus = function(){ if(q.value.trim().length >= 2 && !box.innerHTML) run(); };
+    if(!msg && !list.length) box.innerHTML = '<div class="gsm">No other candidates match</div>';
+    box.insertAdjacentHTML('afterbegin', lmHtml(lm)); bindRows(); };
+  // 21 Dec: pinned + recent candidates (this browser only). Shown when the box is empty; matches float to the top while typing.
+  var lm = [];
+  var local = function(){ var d = rpGet(), pid = {}; d.pins.forEach(function(x){ pid[x.id] = 1; }); return { pins: d.pins, recent: d.recent.filter(function(x){ return !pid[x.id]; }) }; };
+  var lrow = function(x, kind){ return '<div class="gsrow"><button type="button" class="gsi" role="option" data-gc="' + esc(x.id) + '" data-k="' + kind + '"><span class="mav" style="--c:' + hueOf(x.name) + '">' + esc(initials(x.name)) + '</span><span class="gst"><b>' + esc(x.name) + '</b><small>' + esc([x.job, x.status].filter(Boolean).join(' · ')) + '</small></span><span class="gsk">' + (kind === 'pin' ? '📌' : esc(rpAgo(x.at))) + '</span></button>' + (kind === 'pin' ? '<button type="button" class="gsx" data-unpin="' + esc(x.id) + '" title="Unpin" aria-label="Unpin ' + esc(x.name) + '">✕</button>' : '') + '</div>'; };
+  var lmHtml = function(list){ return list.length ? '<div class="gsh"><span>Pinned and recent</span></div>' + list.map(function(x){ return lrow(x, x.k); }).join('') + '<div class="gsh"><span>All candidates</span></div>' : ''; };
+  var bindRows = function(){ sel = -1; box.querySelectorAll('[data-gc]').forEach(function(b){ b.onmousedown = function(e){ e.preventDefault(); pick(b.dataset.gc, b.dataset.k); }; });
+    box.querySelectorAll('[data-unpin]').forEach(function(b){ b.onmousedown = function(e){ e.preventDefault(); var d = rpGet(); d.pins = d.pins.filter(function(x){ return x.id !== b.dataset.unpin; }); rpPut(d); hit('unpin'); var pb = document.getElementById('pinB'); if(pb && S.candId && String(S.candId) === b.dataset.unpin){ pb.setAttribute('aria-pressed', 'false'); pb.querySelector('.pl').textContent = 'Pin'; } if(S.page === 'work') drawPins(); paintLocal(); }; });
+    var cl = box.querySelector('[data-rpclear]'); if(cl) cl.onmousedown = function(e){ e.preventDefault(); var d = rpGet(); d.recent = []; rpPut(d); paintLocal(); }; };
+  var paintLocal = function(){ if(!rpOk()){ box.innerHTML = ''; return; } var L = local();
+    if(!L.pins.length && !L.recent.length){ box.innerHTML = '<div class="gsm">Candidates you open will show here, so you can come back in one click. Pin the ones you are working on with 📌 on the candidate.</div>'; return; }
+    box.innerHTML = (L.pins.length ? '<div class="gsh"><span>📌 Pinned</span></div>' + L.pins.map(function(x){ return lrow(x, 'pin'); }).join('') : '') +
+      (L.recent.length ? '<div class="gsh"><span>🕘 Recent</span><button type="button" data-rpclear title="Clear the recent list (pins stay)">Clear</button></div>' + L.recent.map(function(x){ return lrow(x, 'recent'); }).join('') : '');
+    bindRows(); };
+  var pick = function(id, kind){ box.innerHTML = ''; q.blur(); if(kind) hit(kind === 'pin' ? 'pinpick' : 'recentpick'); S.focusJob = ''; S.nxJob = ''; S.visible = [id]; openCandidate(id); };
+  var run = function(){ var v = q.value.trim(), my = ++seq; if(v.length < 2){ lm = []; paintLocal(); return; }
+    var lv = v.toLowerCase(), L = rpOk() ? local() : { pins: [], recent: [] };
+    lm = L.pins.map(function(x){ return Object.assign({ k: 'pin' }, x); }).concat(L.recent.map(function(x){ return Object.assign({ k: 'recent' }, x); })).filter(function(x){ return String(x.name).toLowerCase().indexOf(lv) >= 0; }).slice(0, 3);
+    paint([], 'Searching…');
+    post('csearch', { q: v }).then(function(r){ if(my !== seq) return; if(!r.ok){ paint([], r.error || 'Search failed'); return; } var have = {}; lm.forEach(function(x){ have[x.id] = 1; }); var rest = r.list.filter(function(c){ return !have[String(c.id)]; }); paint(rest, rest.length || lm.length ? '' : 'No candidates match “' + v + '”'); }).catch(function(e){ if(my === seq) paint([], e.message); }); };
+  q.oninput = function(){ clearTimeout(t); if(q.value.trim().length < 2){ ++seq; lm = []; paintLocal(); return; } t = setTimeout(run, 300); };
+  q.onfocus = function(){ if(q.value.trim().length >= 2){ if(!box.innerHTML) run(); } else paintLocal(); };
   q.onblur = function(){ setTimeout(function(){ box.innerHTML = ''; }, 150); };
   q.onkeydown = function(e){ var items = box.querySelectorAll('[data-gc]');
     if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ e.preventDefault(); if(!items.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach(function(x, i){ x.classList.toggle('on', i === sel); }); }
-    else if(e.key === 'Enter'){ e.preventDefault(); var it = items[sel < 0 ? 0 : sel]; if(it) pick(it.dataset.gc); }
+    else if(e.key === 'Enter'){ e.preventDefault(); var it = items[sel < 0 ? 0 : sel]; if(it) pick(it.dataset.gc, it.dataset.k); }
     else if(e.key === 'Escape'){ q.value = ''; box.innerHTML = ''; q.blur(); } };
   document.addEventListener('keydown', function(e){ if(e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')){ e.preventDefault(); q.focus(); } });
 }
@@ -1718,7 +1779,7 @@ function usSpan(){ var now = Date.now(), today = usDay(now), r = US.range, from 
   var min = usDay(now - 119 * 864e5); if(from < min) from = min;   // the server keeps the last 120 days
   return { from: from, to: to, today: today }; }
 var US_LABEL = { open: 'Opened the Pipeline', 'view:work': 'My work', 'view:dash': 'Hiring overview', 'view:home': 'All jobs', 'view:job': 'Job board', 'view:cand': 'Candidate panel',
-  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage',
+  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage', 'view:recentpick': 'Opened a recent candidate', 'view:pinpick': 'Opened a pinned candidate', 'view:pin': 'Pinned a candidate', 'view:unpin': 'Unpinned a candidate', 'view:slotsug': 'Picked a suggested panel time', 'view:slotwin': 'Picked a time from one person’s hours',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show', panelset: 'Added interviewers to a role', panelnudge: 'Asked an interviewer for hours',
   hmcand: 'Opened a candidate as hiring manager', 'view:refs': 'Referrals page', 'view:refscsv': 'Downloaded referrals', 'view:hm': 'Saw Waiting for your decision', 'view:ivas': 'Interviewer view (admin)', 'view:ivasoff': 'Left Interviewer view',
@@ -1867,8 +1928,8 @@ function goUsage(fromRoute){ if(!isUsageAdmin()) return goWork(); hit('usage'); 
     US.data = Object.assign({}, j, { rows: (j.rows || []).filter(function(r){ return r.day >= sp.from && r.day <= sp.to; }), since: sp.from, until: sp.to }); drawUsage(); })
     .catch(function(e){ main.innerHTML = '<div class="card err">' + esc(e.message) + '</div>'; });
 }
-var US_CAT = [['👁 Looking around', ['open', 'view:work', 'view:dash', 'view:home', 'view:job', 'view:cand', 'view:iv', 'view:ivcard', 'search']],
-  ['📅 Booking', ['panelset', 'panelnudge', 'slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec', 'formbook', 'nomeetok']],
+var US_CAT = [['👁 Looking around', ['view:recentpick', 'view:pinpick', 'view:pin', 'view:unpin', 'open', 'view:work', 'view:dash', 'view:home', 'view:job', 'view:cand', 'view:iv', 'view:ivcard', 'search']],
+  ['📅 Booking', ['view:slotsug', 'view:slotwin', 'panelset', 'panelnudge', 'slots', 'book', 'booklink', 'ivadd', 'ivremove', 'ivresched', 'ivcancel', 'ivrec', 'formbook', 'nomeetok']],
   ['➡️ Screening and moving candidates', ['view:screen', 'move']],
   ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave', 'myfbnoshow']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
@@ -2347,7 +2408,7 @@ function openCandidate(id, fromRoute){ hit('cand');
   bindNav();
   // speed (26 Nov): the Next step request starts at the same time when the job is already known
   var fj = S.nxJob || S.jobId || S.focusJob; if(S.ta && fj && /^\d+$/.test(String(fj)) && !(S.flowPre && S.flowPre.moved && S.flowPre.c === id && S.flowPre.at > Date.now() - 60000)) S.flowPre = { c: id, j: String(fj), at: Date.now(), p: post('flow', { candId: id, jobId: String(fj) }) };
-  candFetch(id).then(function(j){ if(S.candId !== id) return; if(!j.ok){ drawer.innerHTML = navBar() + '<div class="db"><div class="card err">' + esc(j.error) + '</div></div>'; bindNav(); return; } S.cj = j; viewCandidate(); })
+  candFetch(id).then(function(j){ if(S.candId !== id) return; if(!j.ok && /not found|no longer|deleted|does not exist|invalid/i.test(j.error || '')) rpDrop(id); if(!j.ok){ drawer.innerHTML = navBar() + '<div class="db"><div class="card err">' + esc(j.error) + '</div></div>'; bindNav(); return; } S.cj = j; viewCandidate(); })
     .catch(function(e){ drawer.innerHTML = navBar() + '<div class="db"><div class="card err">' + esc(e.message) + '</div></div>'; bindNav(); });
 }
 function navBar(){ var i = S.visible.indexOf(S.candId), n = S.visible.length;
@@ -2523,9 +2584,10 @@ function viewCandidate(){
   var j = S.cj, c = j.candidate, tab = candTab;
   var nFb = (j.feedback || []).length, nIv = (j.interviews || []).length;
   var SH = S.shared && S.shared.info ? S.shared.info : null;
+  if(!SH) rpNote();   // 21 Dec: recent list for the top search
   var h = (SH ? '<div class="dnav"><span class="chip br">' + (SH.hm ? '🧑‍⚖️ Waiting for your decision' : '📤 Shared with you') + '</span><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div>' : navBar()) + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center">' + (j.jobs || []).map(function(x){ return '<span class="hint" style="font-size:12px">' + esc(x.title) + '</span> ' + chipFor(x.status); }).join(' ') + '</div></div>' +
-    (SH ? '' : '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start">' + (S.ta ? '<button class="btn sm" type="button" data-step="1" data-sharec="' + esc(c.id) + '" data-sharej="' + esc(((j.jobs || [])[0] || {}).title || '') + '" title="Send this candidate to people for a look: assignment / Unberry / Goodfit links, what to check">📤 Share for review</button>' : '') + '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Open in Recruit ↗</a></span>') + '</div><div id="shareBox"></div>' +
+    (SH ? '' : '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start">' + (rpOk() ? pinBtn(c.id) : '') + (S.ta ? '<button class="btn sm" type="button" data-step="1" data-sharec="' + esc(c.id) + '" data-sharej="' + esc(((j.jobs || [])[0] || {}).title || '') + '" title="Send this candidate to people for a look: assignment / Unberry / Goodfit links, what to check">📤 Share for review</button>' : '') + '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Open in Recruit ↗</a></span>') + '</div><div id="shareBox"></div>' +
     (SH && SH.hm ? '<div class="sh-ban">You are the hiring manager on <b>' + esc(SH.job) + '</b>. Status: <b>' + esc(SH.status) + '</b>' + (SH.since ? ' since ' + esc(dt(SH.since)) : '') + ' · TA: <b>' + esc(SH.by) + '</b>. Read-only here: tell ' + esc(String(SH.by).split(/[ ,]/)[0]) + ' your call on Cliq for now.</div>' : SH ? '<div class="sh-ban"><b>' + esc(SH.by) + '</b> shared this candidate with you for a look' + (SH.job ? ' · ' + esc(SH.job) : '') + '. Read-only' + (SH.until ? ', until ' + esc(new Date(SH.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : '') + '.' + (SH.msg ? '<div class="sh-msg">' + escLink(SH.msg) + '</div>' : '') + '</div>' : '');
   var nNt = (j.cnotes || []).length;
   var tabs = [['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['notes','📝 Notes' + (nNt ? ' (' + nNt + ')' : '')],['resume','📄 Resume']].concat(SH ? [] : [['hist','History']]).filter(function(t){ return !SH || !((t[0] === 'rounds' && SH.rounds === false) || (t[0] === 'resume' && SH.resume === false)); });
@@ -2698,8 +2760,8 @@ function drawNext(form){
 var SL = { extra: [], cache: {} };
 // availability is fetched once and reused for 2 minutes; it starts in the background as soon as the candidate's next
 // steps show a Schedule step, so the panel is usually ready by the time the form opens (Sumit 26 Nov: "quite slow")
-function slotsFetch(ids, extra){ var key = ids.join(',') + '|' + extra.join(','), c = SL.cache[key]; if(c && Date.now() - c.at < 120000) return c.p;
-  var p = post('slots', { ids: ids, emails: extra, fast: true }).then(function(r){ if(!r.ok) delete SL.cache[key]; return r; }, function(e){ delete SL.cache[key]; throw e; });
+function slotsFetch(ids, extra){ var dd = SL.days || 0, key = ids.join(',') + '|' + extra.join(',') + '|' + dd, c = SL.cache[key]; if(c && Date.now() - c.at < 120000) return c.p;
+  var p = post('slots', dd ? { ids: ids, emails: extra, fast: true, days: dd } : { ids: ids, emails: extra, fast: true }).then(function(r){ if(!r.ok) delete SL.cache[key]; return r; }, function(e){ delete SL.cache[key]; throw e; });
   SL.cache[key] = { at: Date.now(), p: p }; return p; }
 function teamFetch(){ if(AV.team) return Promise.resolve(null); if(!SL.teamP) SL.teamP = post('availlist', {}).then(function(r){ if(r && r.ok){ AV.team = r.list; AV.people = r.people; } SL.teamP = null; return r; }, function(e){ SL.teamP = null; throw e; }); return SL.teamP; }
 function slTime(iso){ var d = new Date(iso); return hm12(d.getHours(), d.getMinutes()).replace(':00 ', ' '); }
@@ -2714,14 +2776,15 @@ function loadAssess(){ var sel = document.getElementById('nxassess'); if(!sel) r
     if(why) why.innerHTML = r.pick ? (r.pick.why === 'name' ? '✓ Named for this round.' : 'Last used for this round on this job. To set it for good, name one <span class="mono">' + esc(r.rule) + '</span> in Recruit.') : 'None found. Pick one, or name one <span class="mono">' + esc(r.rule) + '</span> in Recruit.'; };
   if(ASSESS[key]) return draw(ASSESS[key]);
   post('assesspick', { jobId: sel.dataset.job, round: sel.dataset.round, jobTitle: sel.dataset.title }).then(function(r){ if(r && r.ok) ASSESS[key] = r; draw(r); }).catch(function(e){ draw({ ok: false, error: e.message }); }); }
-function loadSlots(){ var box = document.getElementById('nxSlots'); if(!box) return; var ids = box.dataset.ids ? [box.dataset.ids] : []; if(SL.c !== box.dataset.c){ SL.c = box.dataset.c; SL.extra = []; }
-  box.innerHTML = '<div class="hint">Checking the panel’s availability…</div>';
+function loadSlots(){ var box = document.getElementById('nxSlots'); if(!box) return; var ids = box.dataset.ids ? [box.dataset.ids] : []; if(SL.c !== box.dataset.c){ SL.c = box.dataset.c; SL.extra = []; SL.days = 0; SL.sugMore = false; SL.sugPick = 0; }
+  box.innerHTML = '<div class="se" aria-busy="true"><div class="se-h"><b>⚡ Earliest times everyone is free</b></div><div class="se-skel" aria-hidden="true"><span></span><span></span><span></span></div></div><div class="hint">Checking the panel’s availability…</div>';
   Promise.all([slotsFetch(ids, SL.extra), teamFetch()]).then(function(r){ var j = r[0]; if(!document.getElementById('nxSlots')) return;
     if(!j.ok){ box.innerHTML = '<div class="hint">' + esc(j.error || 'Could not read availability') + '</div>'; return; } SL.data = j; drawSlots(); })
     .catch(function(e){ box.innerHTML = '<div class="hint">' + esc(e.message) + '</div>'; }); }
 function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data; if(!box || !j) return;
   var h = '<div class="sl-head"><b>🗓 Panel availability</b><span class="hint">next ' + j.days + ' days · click a free slot to fill the time, then pick the length</span></div>';
   if(!j.people.length) h += '<div class="hint">No interviewer on this round yet. Add someone to compare below.</div>';
+  else h += '<div class="se" id="slEarly"></div>';
   j.people.forEach(function(p){
     h += '<div class="sl-p"><div class="sl-ph"><b>' + esc(p.name) + '</b>' + (p.hasHours ? '' : '<span class="sl-warn">has not set availability yet' + (S.ta && p.email ? ' · <a href="#" data-avfor="' + esc(p.email) + '">Fill it for them</a> (if they shared their free time)' : ', ask them to fill My interviews → availability') + '</span>') +
       '<span class="hint">' + (p.cal === 'ok' ? 'Google Calendar checked (orange = busy there)' : p.cal === 'error' ? 'Google Calendar could not be read' : 'Has not connected Google Calendar yet') + (p.max ? ' · max ' + p.max + '/day' : '') + (p.notice ? ' · ' + p.notice + 'h notice' : '') + (p.note ? ' · “' + esc(p.note) + '”' : '') + '</span></div>';
@@ -2793,7 +2856,7 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
   box.querySelectorAll('[data-ws]').forEach(function(b){ b.onclick = function(){ var d = new Date(b.dataset.ws), wp = document.querySelector('.wp[data-w="nxwhen"]'); if(!wp) return;
     wp.querySelector('.wpd').value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
     var t = ('0' + d.getHours()).slice(-2) + ':' + ('0' + (Math.round(d.getMinutes() / 15) * 15 % 60)).slice(-2), sel = wp.querySelector('.wpt'); if([].some.call(sel.options, function(o){ return o.value === t; })) sel.value = t;
-    wpSync(wp); box.querySelectorAll('.sl-w.on').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); slCheck(); }; });
+    wpSync(wp); box.querySelectorAll('.sl-w.on').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); hit('slotwin'); seMark(); slCheck(); }; });
   var q = document.getElementById('slQ'), sg = document.getElementById('slSug');
   var showSug = function(){ var t = q.value.trim().toLowerCase(); if(!t && !pSug.length){ sg.innerHTML = ''; return; }
     var list = pool.filter(function(u){ return t ? (u.name + ' ' + u.email).toLowerCase().indexOf(t) >= 0 : pRound[u.email]; }).sort(function(a, b){ return (pRound[b.email] ? 2 : 0) + (hasAv[b.email] || 0) - (pRound[a.email] ? 2 : 0) - (hasAv[a.email] || 0); }).slice(0, 8);
@@ -2804,7 +2867,52 @@ function drawSlots(){ var box = document.getElementById('nxSlots'), j = SL.data;
   if(q){ q.oninput = showSug; q.onfocus = showSug; q.onkeydown = function(e){ if(e.key === 'Enter'){ e.preventDefault(); var f = sg.querySelector('[data-sladd]'); if(f) f.onmousedown(e); } if(e.key === 'Escape'){ q.value = ''; sg.innerHTML = ''; } }; q.onblur = function(){ setTimeout(function(){ sg.innerHTML = ''; }, 150); }; }
   box.querySelectorAll('[data-slrm]').forEach(function(b){ b.onclick = function(){ SL.extra = SL.extra.filter(function(x){ return x !== b.dataset.slrm; }); loadSlots(); }; });
   var wp = document.querySelector('.wp[data-w="nxwhen"]'); if(wp && !wp.dataset.slb){ wp.dataset.slb = '1'; wp.addEventListener('change', function(){ setTimeout(slCheck, 0); }); wp.addEventListener('click', function(){ setTimeout(slCheck, 0); }); }
-  slCheck(); }
+  // length or time changed in the picker: redraw the suggestions for the new length, or just move the highlight
+  if(wp && !wp.dataset.seb){ wp.dataset.seb = '1'; SL.lenWas = (document.getElementById('nxmin') || {}).value; var reSug = function(){ setTimeout(function(){ var v = (document.getElementById('nxmin') || {}).value; if(v !== SL.lenWas){ SL.lenWas = v; drawSug(); } else seMark(); }, 0); }; wp.addEventListener('click', reSug); wp.addEventListener('change', reSug); }
+  drawSug(); slCheck(); }
+// ---------- 21 Dec (usage review: TAs compare each interviewer's free time by eye): earliest times the WHOLE panel is free.
+// Same rule as the candidate's booking link (bookTimes on the server): 30-minute steps, everyone who set hours is free for the
+// whole length. A Google Calendar clash never hides a time (26 Nov rule); clean times come first, clashes after with ⚠.
+function commonTimes(people, mins){ var ps = people.filter(function(p){ return p.hasHours; }); if(!ps.length) return [];
+  var byDay = {}, L = mins * 60000, now = Date.now(), out = [];
+  ps.forEach(function(p, i){ p.days.forEach(function(d){ (byDay[d.date] = byDay[d.date] || [])[i] = d; }); });
+  Object.keys(byDay).sort().forEach(function(k){ var D = byDay[k]; for(var i = 0; i < ps.length; i++) if(!D[i]) return;
+    var wins = D.map(function(d){ return (d.wins || []).map(function(w){ return [new Date(w.s).getTime(), new Date(w.e).getTime()]; }); }), seen = {};
+    wins[0].forEach(function(w){ for(var t = Math.ceil(w[0] / 1800000) * 1800000; t + L <= w[1]; t += 1800000){ var e = t + L; if(t < now || seen[t]) continue;
+      if(!wins.every(function(ws){ return ws.some(function(x){ return x[0] <= t && x[1] >= e; }); })) continue; seen[t] = 1;
+      var busy = []; D.forEach(function(d, i){ if((d.busy || []).some(function(b){ return new Date(b.s).getTime() < e && new Date(b.e).getTime() > t; })) busy.push(String(ps[i].name).split(' ')[0]); });
+      out.push({ t: t, busy: busy }); } }); });
+  return out.sort(function(a, b){ return (a.busy.length ? 1 : 0) - (b.busy.length ? 1 : 0) || a.t - b.t; }); }
+function seDay(t){ var d = new Date(t), z = new Date(); z.setHours(0, 0, 0, 0); var n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - z) / 86400000);
+  return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }); }
+function seNames(a){ return a.length <= 1 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function drawSug(){ var el = document.getElementById('slEarly'), j = SL.data; if(!el || !j) return;
+  var mins = +((document.getElementById('nxmin') || {}).value) || 45, set = j.people.filter(function(p){ return p.hasHours; }), noH = j.people.filter(function(p){ return !p.hasHours; });
+  var fn = function(p){ return String(p.name).split(' ')[0]; }, h = '<div class="se-h"><b>⚡ ' + (set.length > 1 ? 'Earliest times everyone is free' : set.length ? 'Earliest times ' + esc(fn(set[0])) + ' is free' : 'Earliest times everyone is free') + '</b><span class="hint">' + mins + ' min' + (set.length > 1 ? ' · ' + esc(set.map(fn).join(' + ')) : '') + ' · click one to fill the time, then Book</span></div>';
+  if(!set.length){ el.innerHTML = h + '<div class="hint">Nobody here has set their interview hours yet, so no time can be suggested. Pick a time below, or ask them to fill My interviews → availability.</div>'; return; }
+  if(noH.length) h += '<div class="hint" style="margin:-4px 0 8px">' + esc(seNames(noH.map(fn))) + (noH.length > 1 ? ' haven’t' : ' hasn’t') + ' set hours, so these times use only ' + esc(seNames(set.map(fn))) + '’s.</div>';
+  var list = commonTimes(j.people, mins), n = SL.sugMore ? 12 : 3;
+  if(!list.length){ el.innerHTML = h + '<div class="hint">No time when ' + (set.length > 1 ? 'all ' + set.length + ' are' : esc(fn(set[0])) + ' is') + ' free for ' + mins + ' min in the next ' + j.days + ' days.' + (j.days < 21 ? ' <button type="button" class="btn sm" id="se21">Look 21 days ahead</button>' : '') + ' Or try a shorter length, or let the candidate pick with a booking link below.</div>';
+    var b21 = document.getElementById('se21'); if(b21) b21.onclick = function(){ SL.days = 21; loadSlots(); }; return; }
+  h += '<div class="se-ch" role="group" aria-label="Suggested times"><span class="se-hop" aria-hidden="true"></span>' + list.slice(0, n).map(function(x){ var iso = new Date(x.t).toISOString();
+    return '<button type="button" class="se-t' + (x.busy.length ? ' clash' : '') + '" data-st="' + x.t + '" title="' + (x.busy.length ? 'Free by their hours, but Google Calendar shows ' + esc(seNames(x.busy)) + ' busy then' : 'Everyone is free for the whole ' + mins + ' min') + '">' + (x.busy.length ? '⚠ ' : '') + esc(seDay(x.t)) + ' · ' + esc(slTime(iso)) + '</button>'; }).join('') +
+    (list.length > 3 && !SL.sugMore ? '<button type="button" class="btn sm" id="seMore">Show more (' + Math.min(12, list.length) + ')</button>' : '') + '</div>';
+  el.innerHTML = h;
+  var mo = document.getElementById('seMore'); if(mo) mo.onclick = function(){ SL.sugMore = true; drawSug(); };
+  el.querySelectorAll('[data-st]').forEach(function(b){ b.onclick = function(){ var t = +b.dataset.st, d = new Date(t), wp = document.querySelector('.wp[data-w="nxwhen"]'); if(!wp) return;
+    wp.querySelector('.wpd').value = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var tt = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2), sel = wp.querySelector('.wpt'); if([].some.call(sel.options, function(o){ return o.value === tt; })) sel.value = tt;
+    wpSync(wp); document.querySelectorAll('#nxSlots .sl-w.on').forEach(function(x){ x.classList.remove('on'); }); SL.sugPick = t; seMark(); hit('slotsug'); slCheck(); }; });
+  seMark(); }
+// "selection hop": the filled pill slides to the picked time; it clears when the TA picks a time some other way
+function seMark(){ var el = document.getElementById('slEarly'); if(!el) return; var ch = el.querySelector('.se-ch'), hop = el.querySelector('.se-hop'); if(!ch || !hop) return;
+  var v = (document.getElementById('nxwhen') || {}).value || '', on = null;
+  el.querySelectorAll('[data-st]').forEach(function(b){ var d = new Date(+b.dataset.st), k = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) + 'T' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    var hit2 = SL.sugPick === +b.dataset.st && v === k; b.classList.toggle('on', hit2); if(hit2) on = b; });
+  if(!on){ hop.style.opacity = '0'; ch.classList.remove('hopped'); return; }
+  var first = hop.style.opacity !== '1'; if(first) hop.style.transition = 'none';
+  hop.style.width = on.offsetWidth + 'px'; hop.style.height = on.offsetHeight + 'px'; hop.style.transform = 'translate(' + on.offsetLeft + 'px,' + on.offsetTop + 'px)'; hop.classList.toggle('clash', on.classList.contains('clash'));
+  if(first){ void hop.offsetWidth; hop.style.transition = ''; } hop.style.opacity = '1'; ch.classList.add('hopped'); }
 // live check of the chosen time against each person's free windows, booked interviews and calendar
 function slCheck(){ var el = document.getElementById('slCheck'), j = SL.data; if(!el || !j || !j.people.length) return;
   var v = (document.getElementById('nxwhen') || {}).value, mins = +((document.getElementById('nxmin') || {}).value) || 45; if(!v){ el.innerHTML = ''; return; }
@@ -3023,7 +3131,7 @@ function qCard(id, icon, title, why, items, tone){
     (n ? shown.join('') + (n > 6 ? '<button class="btn sm" data-qmore="' + id + '" style="margin-top:6px">' + (open ? 'Show fewer' : 'Show all ' + n) + '</button>' : '') : '<div class="yay"><span>🎉</span>All clear here. Nice work!</div>') + '</section>';
 }
 function viewWork(){
-  var main = document.getElementById('main'); if(!main || S.page !== 'work') return;
+  var main = document.getElementById('main'); if(!main || S.page !== 'work') return; setTimeout(drawPins, 0);
   var D = buildSum(), first = String((S.me && S.me.name) || '').split(' ')[0];
   var nm2 = function(name, job){ return esc(name) + ' <span class="hint" style="font-weight:600">· ' + esc(job) + '</span>'; };
   var item = function(it){ var p = rowHtml(it, true); return (it.k === 'evalmiss' && it.v ? function(x){ return x.replace('<div class="qrow" ', '<div class="qrow" data-qfill="1" data-qiv="' + esc(it.v.id) + '" '); } : function(x){ return x; })(qRow(it.candId, it.jobId, nm2(it.name, it.job), (/^<span class="mt/.test(p.what) ? p.what : '<span class="mt">' + p.what + '</span>') + '<span class="mt age' + (it.age >= (it.k === 'evalmiss' ? 3 : 7) ? ' hot' : '') + '">' + esc(p.age) + '</span>', p.btn)); };
@@ -3057,6 +3165,7 @@ function viewWork(){
     '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + sumHint() + '<button class="btn sm" id="wrf">↻ Refresh</button>' + '<button class="btn sm primary" id="wscr">🧾 To screen' + (SQ.data ? ' <b>' + sqN() + '</b>' : '') + '</button><button class="btn sm" id="wdash">📊 Hiring overview</button>' + '</div></div>' +
     '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + (k[0] === 'today' || k[0] === 'evalmiss' || k[0] === 'nomeet' ? ' · click to open the interview' : ' · click a name to open the candidate'), wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn);margin-top:6px">' + esc(S.sumErr) + '</div>' : '') + '</div>' +
+    (!S.viewAs ? '<div id="pinStrip"></div>' : '') +
     (MYFB.mine && !S.viewAs ? '<section class="card fbgive' + (giveRows.length ? '' : ' done') + '"><h3><span class="ci">✍️</span>Your feedback to give <span class="qn">' + giveRows.length + '</span></h3>' + (giveRows.length ? '<div class="hint" style="margin:-4px 0 8px">Interviews you sat on (Blitz too). Fill it here instead of a note: it goes into Recruit and the evaluation files itself once the panel has answered.</div>' + giveRows.join('') : '<div class="hint">All done 🎉 Nothing waiting for your feedback. Interviews you take show up here once they end.</div>') + '</section>' : '') +
     // 2 Dec (Sumit): open roles in view with no interview panel; Set panel opens the editor pre-filled from history
     // 2 Dec (Sumit: "why only me?"): follows the Recruiter filter like the rest of My work (D.jobs = the roles in view);
@@ -4248,11 +4357,18 @@ TA.unshift({ id: 'skiprules', ic: '📝', name: 'Skipping an evaluation takes lo
 TA.unshift({ id: 'nomeet', ic: '🎥', name: 'No Meet link? You\'ll see it', isNew: true, where: 'My work → No Meet link yet · Interviews → No Meet link', go: 'work', spot: function(){ return document.getElementById('q-nomeet') || document.querySelector('.qjump'); },
   text: 'An upcoming interview with nothing to join now stands out: ⚠ No Meet link on the row, a No Meet link yet card in My work and a tile on Interviews. 🎥 Create Meet opens the interview card, where one click sends the Google Meet invite to the candidate, the panel and People Ops.',
   bul: ['GoodFit test or in-person round? Click No Meet needed → GoodFit / test or In person: it is noted in Recruit (Location) and the flag goes for everyone', 'Reference-check calls are never flagged', 'Booked in Recruit\'s own form? You get a Recruit Bot card on Cliq pointing here, because the Pipeline books, attaches the assessment and makes the Meet in one go'] });   // 30 Nov: TA run Blitz rounds too, so they see Give feedback here or in Recruit; 1 Dec: and the availability limits (they fill it for others)
+// 21 Dec (usage review): recent + pinned candidates and the earliest common panel time; newest first
+TA.unshift({ id: 'recent', ic: '📌', name: 'Recent and pinned candidates', isNew: true, where: 'Top search box: click it or press /', spot: function(){ return document.getElementById('gs'); },
+   text: 'Click the search box with nothing typed to see the candidates you opened last and the ones you pinned. One click opens them, no typing. Pin the ones you are working on with 📌 Pin on the candidate.',
+   bul: ['Up to 10 pins, also shown at the top of My work', 'Kept in this browser, only for you'] },
+ { id: 'early', ic: '⚡', name: 'Earliest time the whole panel is free', isNew: true, where: 'Candidate → Next step → Schedule R1, R2… → Panel availability',
+   text: 'The first times when everyone on the round is free for the length you picked. Click one to fill the date and time, then Book. Same times the candidate would see from a booking link.',
+   bul: ['⚠ means Google Calendar shows someone busy then (shown last, never hidden)', 'Nothing in the next 10 days? Look 21 days ahead in one click'] });
 var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow', 'panel'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow', 'panel', 'recent', 'early'];   // items added after the old popup: still shown once to people who used it
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
 function curList(){ return (window.HP && HP.isTa && !HP.isTa()) ? IV : TA; }
 function state(){ var st = null; try{ st = JSON.parse(localStorage.getItem(WN_KEY2) || 'null'); }catch(e){}
