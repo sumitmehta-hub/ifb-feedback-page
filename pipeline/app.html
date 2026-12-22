@@ -1102,7 +1102,7 @@ function post(action, body){
     .then(function(r){ return r.json().catch(function(){ return { ok:false, error:'Bad reply (' + r.status + ')' }; }); })
     .then(function(j){ if(j && j.code === 'auth'){ signOut(); throw new Error('Please sign in again.'); } if(wr) miForget(); return j; });
 }
-function signOut(){ miForget(); S.token = ''; S.me = null; S.jobs = null; store('hire_t', null); store('hire_me', null); closeDrawer(true); render(); }
+function signOut(){ miForget(); refForget(); S.token = ''; S.me = null; S.jobs = null; store('hire_t', null); store('hire_me', null); closeDrawer(true); render(); }
 document.getElementById('signout').onclick = signOut;
 function setTop(){ var m = S.me || {}; document.getElementById('meBox').hidden = !S.token; document.getElementById('signout').hidden = !S.token; var hbt = document.getElementById('helpBtn'); if(hbt) hbt.hidden = !S.token; var wbt = document.getElementById('wnBtn'); if(wbt) wbt.hidden = !S.token; var gsb = document.getElementById('gs'); if(gsb) gsb.style.visibility = S.token ? '' : 'hidden';
   document.getElementById('meName').textContent = m.name || ''; document.getElementById('mePr').textContent = m.profile ? m.profile + ' profile' : ''; document.getElementById('meAv').textContent = initials(m.name || m.email); }
@@ -2299,7 +2299,7 @@ function usLabel(a){ return US_LABEL[a] || a; }
 // Every referral since 1 Jan 2025 (Recruit Source "Employee Referral"). Action = Blitz done and selected; the Blitz
 // evaluation's date sets the quarter it counts in, so a last-quarter referral cleared this quarter shows as such. Blitz
 // rejections sit next to it. Quarters: financial year (Apr–Jun = Q1) or calendar, switchable. Counts open the candidates.
-var REF = { d: null, basis: store('hire_refq') || 'fy', wq: '', more: 30, jobs: (function(){ try{ var o = JSON.parse(store('hire_refjobs2') || 'null'); return o && o.at > Date.now() - 12 * 3600000 ? o.m : {}; }catch(e){ return {}; } })(), jobsBusy: false, jobsDone: 0, jobsNeed: 0, allQ: false, f: { q: '', ref: '', o: '', from: '', to: '', job: '', dept: '' } };
+var REF = { d: null, basis: store('hire_refq') || 'fy', wq: '', more: 30, jobs: {}, jobsAt: 0, stale: {}, tried: {}, jobsBusy: false, jobsDone: 0, jobsNeed: 0, allQ: false, f: { q: '', ref: '', o: '', from: '', to: '', job: '', dept: '' } };
 var REF_O = { pass: ['Cleared Blitz', '#1f7a00'], reject: ['Rejected at Blitz', '#d1003a'], hold: ['Blitz on hold', '#9a5200'], noshow: ['Blitz no-show', '#b45309'], other: ['Blitz, other result', '#767085'],
   booked: ['Blitz booked', '#8644f0'], skipped: ['Reached R1 without a Blitz', '#0e7490'], closed: ['Closed before Blitz', '#767085'], jobclosed: ['Job closed, no action', '#9ca3af'], hm: ['Hiring manager step', '#1d4ed8'], pending: ['Not acted on yet', '#b45309'] };
 function refQ(iso){ if(!iso) return null; var d = new Date(new Date(iso).getTime() + 330 * 60000), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1, MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -2308,22 +2308,45 @@ function refQ(iso){ if(!iso) return null; var d = new Date(new Date(iso).getTime
   return { k: fy * 10 + fq, label: 'Q' + fq + ' FY' + String(fy).slice(2), span: MN[sm] + '–' + MN[(sm + 2) % 12] + ' ' + ey }; }
 function goRefs(fromRoute){ hit('refs'); SPL.done(); if(S.page !== 'refs') pageTop();
   S.page = 'refs'; S.jobId = ''; if(fromRoute !== true) history.replaceState(null, '', location.pathname + location.search + '#view=refs'); closeDrawer(true); drawSide();
-  var main = document.getElementById('main'); if(!REF.d) main.innerHTML = jobSelect() + loading('Reading every employee referral since Jan 2025…'); bindJobSelect();
+  refRestore();
+  var main = document.getElementById('main'); if(!REF.d) main.innerHTML = jobSelect() + loading('Reading the latest referrals first…'); bindJobSelect();
   loadRefs(false);
 }
+// 22 Dec (Sumit: "taking a lot of time, should be latest to older"): the last list is kept in this browser (this person only,
+// 7 days, gone on sign out) and shows at once; then this and last quarter update, then the older ones.
+var REF_KEY = 'hire_refs1', REF_JKEY = 'hire_refjobs2';
+function refWho(){ return String((S.me && S.me.email) || ''); }
+function refRestore(){ if(REF.who === refWho()) return; REF.who = refWho(); REF.d = null; REF.jobs = {}; REF.stale = {}; REF.jobsAt = 0;
+  try{ var o = JSON.parse(store(REF_KEY) || 'null'); if(o && o.who === REF.who && o.d && o.d.full && o.at > Date.now() - 7 * 864e5) REF.d = o.d; }catch(e){}
+  try{ var j = JSON.parse(store(REF_JKEY) || 'null'); if(j && j.m && j.at > Date.now() - 7 * 864e5 && (!j.who || j.who === REF.who)){ REF.jobs = j.m; REF.jobsAt = j.at; (j.s || []).forEach(function(id){ REF.stale[id] = 1; }); } }catch(e){} }
+function refSave(){ if(REF.d && REF.d.full) store(REF_KEY, JSON.stringify({ who: REF.who, at: Date.now(), d: REF.d })); }
+function refSaveJobs(){ store(REF_JKEY, JSON.stringify({ who: REF.who, at: REF.jobsAt || Date.now(), m: REF.jobs, s: Object.keys(REF.stale) })); }
+function refForget(){ store(REF_KEY, null); store(REF_JKEY, null); REF.who = null; REF.d = null; REF.jobs = {}; REF.stale = {}; }
+// a background update never closes an open list or takes the search box away while someone types
+function refSoft(){ clearTimeout(REF.softT); if(S.page !== 'refs') return; var a = document.activeElement;
+  if(document.querySelector('.rf-fb .dd[aria-expanded=true]') || (a && (/^(rfFrom|rfTo)$/.test(a.id || '') || (a.id === 'rfQ' && a.value !== REF.f.q)))){ REF.softT = setTimeout(refSoft, 700); return; }
+  var y = window.scrollY, q = a && a.id === 'rfQ' ? a.selectionStart : -1; drawRefs(); window.scrollTo(0, y);
+  if(q >= 0){ var n = document.getElementById('rfQ'); if(n){ n.focus({ preventScroll: true }); n.setSelectionRange(q, q); } } }
 // 10 Dec (Sumit): this quarter and last quarter first (fast), then every quarter back to Jan 2025 in the background
 function refStart(){ var d = new Date(Date.now() + 330 * 60000), m = Math.floor(d.getUTCMonth() / 3) * 3 - 3; return new Date(Date.UTC(d.getUTCFullYear(), m, 1)).toISOString().slice(0, 10); }
+function refDay(t){ return new Date(new Date(t).getTime() + 330 * 60000).toISOString().slice(0, 10); }
 function loadRefs(fresh){
-  var fail = function(msg){ if(S.page !== 'refs') return; var main = document.getElementById('main'); main.innerHTML = jobSelect() + '<div class="card err">' + esc(msg) + '</div>'; bindJobSelect(); };
-  var full = function(){ REF.fullBusy = true; post('refs', fresh ? { fresh: 1 } : {}).then(function(j){ REF.fullBusy = false; if(!j || !j.ok){ if(!REF.d) fail((j && j.error) || 'Could not read referrals.'); return; } REF.d = j; if(S.page === 'refs'){ drawRefs(); refCheckJobs(); } })
-    .catch(function(e){ REF.fullBusy = false; if(!REF.d) fail(e.message); }); };
-  if(REF.d && REF.d.full && !fresh){ drawRefs(); refCheckJobs(); return full(); }
-  post('refs', { from: refStart(), fresh: fresh ? 1 : 0 }).then(function(j){ if(!j || !j.ok) return fail((j && j.error) || 'Could not read referrals.');
-    if(!(REF.d && REF.d.full)){ REF.d = j; if(S.page === 'refs'){ drawRefs(); refCheckJobs(); } } full(); })
-    .catch(function(e){ fail(e.message); });
+  var seq = REF.seq = (REF.seq || 0) + 1, on = function(){ return seq === REF.seq; }, from = refStart();
+  REF.tried = {}; REF.err = '';
+  if(fresh || (REF.jobsAt && REF.jobsAt < Date.now() - 12 * 3600000)){ Object.keys(REF.jobs).forEach(function(id){ REF.stale[id] = 1; }); REF.jobsAt = Date.now(); }
+  var fail = function(msg){ if(!on()) return; REF.upd = ''; if(REF.d){ REF.err = 'Could not update just now, so this is the last copy. Press ↻ Refresh to try again.'; return refSoft(); }
+    if(S.page !== 'refs') return; var main = document.getElementById('main'); main.innerHTML = jobSelect() + '<div class="card err">' + esc(msg) + '</div>'; bindJobSelect(); };
+  var ask = function(b, ok){ if(fresh) b.fresh = 1; post('refs', b).then(function(j){ if(!on()) return; if(!j || !j.ok) return fail((j && j.error) || 'Could not read referrals.'); ok(j); }).catch(function(e){ fail(e.message); }); };
+  REF.upd = 'new'; if(REF.d) drawRefs();
+  ask({ from: from }, function(j){
+    if(REF.d && REF.d.full){ var got = {}; j.rows.forEach(function(r){ got[r.id] = 1; });
+      REF.d = Object.assign({}, REF.d, { at: j.at, rows: j.rows.concat(REF.d.rows.filter(function(r){ return !got[r.id] && refDay(r.created) < from; })) }); }
+    else REF.d = j;
+    REF.upd = 'old'; refSoft(); refCheckJobs();
+    ask({}, function(k){ REF.d = k; REF.upd = ''; refSave(); refSoft(); refCheckJobs(); }); });
 }
 function drawRefs(){ var main = document.getElementById('main'); if(!main || !REF.d) return;
-  var all = REF.d.rows || [], cq = refQ(new Date().toISOString()), WAIT = { pending: 1, booked: 1 };
+  var all = (REF.d.rows || []).slice().sort(function(a, b){ return String(b.created).localeCompare(String(a.created)); }), cq = refQ(new Date().toISOString()), WAIT = { pending: 1, booked: 1 };
   // 10 Dec (Sumit): referrals on no job are left out; waiting ones whose only jobs are closed move to "Job closed"
   var CHK = { pending: 1, booked: 1, hm: 1, jobclosed: 1 }, noJob = 0;
   all = all.filter(function(r){ var J = REF.jobs[r.id]; if(J && !J.length){ noJob++; return false; } return true; });
@@ -2345,7 +2368,7 @@ function drawRefs(){ var main = document.getElementById('main'); if(!main || !RE
   var inQ = rows.filter(function(r){ return r.q.k === cq.k; }), passQ = rows.filter(function(r){ return r.o === 'pass' && r.aq && r.aq.k === cq.k; }), rejQ = rows.filter(function(r){ return r.o === 'reject' && r.aq && r.aq.k === cq.k; });
   var wait = rows.filter(function(r){ return WAIT[r.o]; }), waitOld = wait.filter(function(r){ return r.q.k < cq.k; });
   var oldPass = passQ.filter(function(r){ return r.q.k < cq.k; });
-  var h = jobSelect() + '<div class="whead"><div><h1>🤝 Employee referrals</h1><div class="hint">' + (REF.d.full ? 'Every employee referral since 1 Jan 2025 (' + rows.length.toLocaleString('en-IN') + ').' : 'This quarter and last quarter (' + rows.length.toLocaleString('en-IN') + ' referrals). <span class="spin sm" aria-hidden="true"></span> Older quarters back to Jan 2025 are loading…') + ' <b>Acted on</b> = Blitz done and selected; the Blitz result’s date decides the quarter. Blitz started in Sep 2026, so older referrals show under “Reached R1, no Blitz”. Submitted to / approved by the hiring manager also counts as acted on. Updated ' + esc(ago(REF.d.at) || 'now') + '.</div>' +
+  var h = jobSelect() + '<div class="whead"><div><h1>🤝 Employee referrals</h1><div class="hint">' + (REF.d.full ? 'Every employee referral since 1 Jan 2025 (' + rows.length.toLocaleString('en-IN') + ').' : 'This quarter and last quarter (' + rows.length.toLocaleString('en-IN') + ' referrals). <span class="spin sm" aria-hidden="true"></span> Older quarters are loading, newest first…') + ' <b>Acted on</b> = Blitz done and selected; the Blitz result’s date decides the quarter. Blitz started in Sep 2026, so older referrals show under “Reached R1, no Blitz”. Submitted to / approved by the hiring manager also counts as acted on. Updated ' + esc(ago(REF.d.at) || 'now') + '.' + (REF.d.full && REF.upd ? ' <span role="status"><span class="spin sm" aria-hidden="true"></span> ' + (REF.upd === 'new' ? 'Checking this and last quarter…' : 'This and last quarter are up to date, checking older ones…') + '</span>' : '') + (REF.err ? ' <b style="color:var(--warn)">' + esc(REF.err) + '</b>' : '') + '</div>' +
     '<div class="hint" id="rfJobs">' + (REF.jobsBusy ? '<span class="spin sm" aria-hidden="true"></span> Reading each referral’s job (for the Job filter)… ' + REF.jobsDone + ' / ' + REF.jobsNeed + (noJob ? ' · ' + noJob + ' not on any job are left out' : '') : noJob ? noJob + ' referrals that are not on any job are left out.' : '') + '</div></div>' +
     '<div class="acts"><div class="seg" role="group" aria-label="Quarters"><button data-rfb="fy" aria-pressed="' + (REF.basis === 'fy') + '">Financial year</button><button data-rfb="cal" aria-pressed="' + (REF.basis === 'cal') + '">Calendar</button></div><button class="btn sm" id="rfRf">↻ Refresh</button><button class="btn sm" id="rfCsv">⬇ Excel</button></div></div>';
   var refNames = {}; all.forEach(function(r){ var k = r.ref || '(no Referred by)'; refNames[k] = (refNames[k] || 0) + 1; });
@@ -2386,8 +2409,8 @@ function drawRefs(){ var main = document.getElementById('main'); if(!main || !RE
   h += '</tbody></table></div>' + qToggle(actK.length) + '</section>';
   // work list
   var wq = {}; wait.forEach(function(r){ wq[r.q.k] = r.q; }); var wk = Object.keys(wq).map(Number).sort(function(a, b){ return b - a; });
-  var list = wait.filter(function(r){ return !REF.wq || String(r.q.k) === REF.wq; }).sort(function(a, b){ return (b.q.k - a.q.k) || String(a.created).localeCompare(String(b.created)); });
-  h += '<section class="rf-sec" id="rfWork"><h3>To work on <span class="qn">' + wait.length + '</span></h3><div class="hint">Referrals with no Blitz result yet: this quarter first, then earlier quarters; the longest waiting first within each. Open one to move it on (book Blitz, screen it, or close it).</div><div class="rf-chips"><button data-rfw="" aria-pressed="' + !REF.wq + '">All quarters ' + wait.length + '</button>' + wk.map(function(k){ var n = wait.filter(function(r){ return r.q.k === k; }).length; return '<button data-rfw="' + k + '" aria-pressed="' + (REF.wq === String(k)) + '">' + esc(wq[k].label) + ' ' + n + '</button>'; }).join('') + '</div>' +
+  var list = wait.filter(function(r){ return !REF.wq || String(r.q.k) === REF.wq; }).sort(function(a, b){ return String(b.created).localeCompare(String(a.created)); });
+  h += '<section class="rf-sec" id="rfWork"><h3>To work on <span class="qn">' + wait.length + '</span></h3><div class="hint">Referrals with no Blitz result yet, latest first. Open one to move it on (book Blitz, screen it, or close it).</div><div class="rf-chips"><button data-rfw="" aria-pressed="' + !REF.wq + '">All quarters ' + wait.length + '</button>' + wk.map(function(k){ var n = wait.filter(function(r){ return r.q.k === k; }).length; return '<button data-rfw="' + k + '" aria-pressed="' + (REF.wq === String(k)) + '">' + esc(wq[k].label) + ' ' + n + '</button>'; }).join('') + '</div>' +
     list.slice(0, REF.more).map(function(r){ return '<div class="mi-row"><div class="mi-when"><b>' + days(r.created) + 'd</b><span>' + esc(r.q.label) + '</span></div><div class="mi-main"><b>' + esc(r.name) + '</b><span>Referred by ' + esc(r.ref || '—') + ' · ' + esc(r.status || 'no status') + (r.o === 'booked' ? ' · <b>Blitz ' + esc(dayLabel(r.ad)) + '</b>' : '') + '</span><span class="hint" data-rfjob="' + esc(r.id) + '">' + (REF.jobs[r.id] ? refJobTxt(REF.jobs[r.id]) : '…') + '</span></div><div class="mi-acts"><button class="btn mb primary" type="button" data-rfopen="' + esc(r.id) + '">👤 Open candidate</button></div></div>'; }).join('') +
     (list.length > REF.more ? '<button class="btn sm" type="button" id="rfMore" style="margin-top:8px">Show 30 more (' + (list.length - REF.more) + ' left)</button>' : '') + (list.length ? '' : '<div class="qclear">🎉 Nothing waiting here.</div>') + '</section>';
   // by referrer (10 Dec, Sumit: "check what is not useful"): referrals with no Referred by are one line, not a row
@@ -2410,22 +2433,21 @@ function drawRefs(){ var main = document.getElementById('main'); if(!main || !RE
   main.querySelectorAll('[data-rfopen]').forEach(function(b){ b.onclick = function(){ S.visible = list.map(function(r){ return r.id; }); openCandidate(b.dataset.rfopen); }; });
   main.querySelectorAll('[data-rfall]').forEach(function(b){ b.onclick = function(){ REF.allQ = !REF.allQ; var y = window.scrollY; drawRefs(); window.scrollTo(0, y); }; });
   var mo = document.getElementById('rfMore'); if(mo) mo.onclick = function(){ REF.more += 30; drawRefs(); };
-  document.getElementById('rfRf').onclick = function(){ document.getElementById('rfRf').disabled = true; REF.jobs = {}; store('hire_refjobs2', null); loadRefs(true); };
+  document.getElementById('rfRf').disabled = !!REF.upd; document.getElementById('rfRf').onclick = function(){ loadRefs(true); };
   document.getElementById('rfCsv').onclick = function(){ hit('refscsv'); csvDownload('employee-referrals', ['Candidate', 'Referred by', 'Referred on', 'Referral quarter', 'Outcome', 'Blitz result', 'Blitz result date', 'Action quarter', 'Blitz panel', 'Current status', 'Job', 'Department', 'TA'], rows.map(function(r){ var J = REF.jobs[r.id] || []; return [r.name, r.ref, String(r.created || '').slice(0, 10), r.q.label, REF_O[r.o][0], r.bres, String(r.ad || '').slice(0, 10), r.aq ? r.aq.label : '', r.by, r.status, J.map(function(x){ return x.job; }).join(' | '), J.map(function(x){ return x.dept; }).filter(Boolean).join(' | '), J.map(function(x){ return x.ta; }).filter(Boolean).join(' | ')]; })); };
-  // job + TA for the rows on screen (a few at a time; cached)
-  var need = list.slice(0, REF.more).map(function(r){ return r.id; }).filter(function(id){ return !REF.jobs[id]; });
-  if(need.length) post('refjobs', { ids: need.slice(0, 40) }).then(function(j){ if(!j || !j.ok) return; Object.keys(j.jobs || {}).forEach(function(id){ REF.jobs[id] = j.jobs[id]; var el = document.querySelector('[data-rfjob="' + id + '"]'); if(el) el.textContent = refJobTxt(j.jobs[id]); }); }).catch(function(){});
 }
 function refCheckJobs(){ if(REF.jobsBusy || !REF.d) return;
-  // 10 Dec (Sumit: "job-wise filter"): every referral's jobs, the waiting ones first (they decide no-job / job closed)
-  var W = { pending: 1, booked: 1, hm: 1, jobclosed: 1 }, todo = (REF.d.rows || []).filter(function(r){ return !REF.jobs[r.id]; }).sort(function(a, b){ return String(b.created).localeCompare(String(a.created)); });
-  var need = todo.filter(function(r){ return W[r.o]; }).concat(todo.filter(function(r){ return !W[r.o]; })).map(function(r){ return r.id; }), nW = todo.filter(function(r){ return W[r.o]; }).length;
-  if(!need.length) return; REF.jobsBusy = true; REF.jobsNeed = need.length; REF.jobsDone = 0;
-  var save = function(){ try{ store('hire_refjobs2', JSON.stringify({ at: Date.now(), m: REF.jobs })); }catch(e){} };
-  var step = function(i){ if(i >= need.length || S.page !== 'refs'){ REF.jobsBusy = false; save(); if(S.page === 'refs'){ drawRefs(); setTimeout(refCheckJobs, 0); } return; }
-    post('refjobs', { ids: need.slice(i, i + 50) }).then(function(j){ if(j && j.ok) Object.keys(j.jobs || {}).forEach(function(id){ REF.jobs[id] = j.jobs[id]; });
-      REF.jobsDone = Math.min(need.length, i + 50); if(i < nW && i + 50 >= nW && S.page === 'refs'){ save(); drawRefs(); }
-      if((i / 50) % 6 === 5) save(); var el = document.getElementById('rfJobs'); if(el) el.innerHTML = '<span class="spin sm" aria-hidden="true"></span> Reading each referral’s job (for the Job filter)… ' + REF.jobsDone + ' / ' + REF.jobsNeed; step(i + 50); })
+  // 10 Dec (Sumit: "job-wise filter"): every referral's jobs. 22 Dec: this and last quarter first, then the older waiting
+  // ones (they decide no-job / job closed), then the rest; always newest to oldest. Each is asked once per load.
+  var W = { pending: 1, booked: 1, hm: 1, jobclosed: 1 }, from = refStart(), rank = function(r){ return refDay(r.created) >= from ? 0 : W[r.o] ? 1 : 2; };
+  var todo = (REF.d.rows || []).filter(function(r){ return (!REF.jobs[r.id] || REF.stale[r.id]) && !REF.tried[r.id]; }).sort(function(a, b){ return (rank(a) - rank(b)) || String(b.created).localeCompare(String(a.created)); });
+  var need = todo.map(function(r){ return r.id; }), n0 = todo.filter(function(r){ return rank(r) === 0; }).length, n1 = n0 + todo.filter(function(r){ return rank(r) === 1; }).length;
+  if(!need.length) return; if(!REF.jobsAt) REF.jobsAt = Date.now(); REF.jobsBusy = true; REF.jobsNeed = need.length; REF.jobsDone = 0;
+  var step = function(i){ if(i >= need.length || S.page !== 'refs'){ REF.jobsBusy = false; refSaveJobs(); if(S.page === 'refs'){ refSoft(); setTimeout(refCheckJobs, 0); } return; }
+    var ids = need.slice(i, i + 50), past = function(n){ return n && i < n && i + 50 >= n; }; ids.forEach(function(id){ REF.tried[id] = 1; });
+    post('refjobs', { ids: ids }).then(function(j){ if(j && j.ok) Object.keys(j.jobs || {}).forEach(function(id){ REF.jobs[id] = j.jobs[id]; delete REF.stale[id]; var row = document.querySelector('[data-rfjob="' + id + '"]'); if(row) row.textContent = refJobTxt(j.jobs[id]); });
+      REF.jobsDone = Math.min(need.length, i + 50); if(past(n0) || past(n1)){ refSaveJobs(); refSoft(); }
+      if((i / 50) % 6 === 5) refSaveJobs(); var el = document.getElementById('rfJobs'); if(el) el.innerHTML = '<span class="spin sm" aria-hidden="true"></span> Reading each referral’s job (for the Job filter)… ' + REF.jobsDone + ' / ' + REF.jobsNeed; step(i + 50); })
       .catch(function(){ step(i + 50); }); };
   step(0); }
 function refJobTxt(L){ if(!L || !L.length) return 'Not on a job yet'; return L.slice(0, 2).map(function(x){ return x.job + (x.ta ? ' · TA: ' + x.ta.split(',').map(function(n){ return n.trim().split(' ')[0]; }).join(', ') : ''); }).join(' | ') + (L.length > 2 ? ' +' + (L.length - 2) : ''); }
@@ -4980,7 +5002,7 @@ TA.unshift({ id: 'nomeet', ic: '🎥', name: 'No Meet link? You\'ll see it', isN
   bul: ['GoodFit test or in-person round? Click No Meet needed → GoodFit / test or In person: it is noted in Recruit (Location) and the flag goes for everyone', 'Reference-check calls are never flagged', 'Booked in Recruit\'s own form? You get a Recruit Bot card on Cliq pointing here, because the Pipeline books, attaches the assessment and makes the Meet in one go'] });   // 30 Nov: TA run Blitz rounds too, so they see Give feedback here or in Recruit; 1 Dec: and the availability limits (they fill it for others)
 TA.unshift({ id: 'refs', ic: '🤝', name: 'Referrals in one place', isNew: true, where: 'Top bar → Referrals', go: 'refs', spot: function(){ return document.getElementById('rfWork'); },
    text: 'Every employee referral since January 2025: who referred, where the person is now, and who is still waiting for a first Blitz.',
-   bul: ['This quarter first, then earlier quarters', 'To work on lists the longest waiting first', 'Filter by job or department, or see it by referrer'] });
+   bul: ['This quarter first, then earlier quarters', 'To work on lists the latest first; pick a quarter for older ones', 'Filter by job or department, or see it by referrer'] });
 (function(){ var hw = { id: 'hmwait', ic: '🧑‍⚖️', name: 'Waiting for your decision', isNew: true, where: 'My interviews → Waiting for your decision', go: 'mine', spot: function(){ return byHead('Waiting for'); },
    text: 'If you are the hiring manager of a role, candidates waiting for your call are listed here, longest waiting first. Open one to see the profile, resume, rounds and notes.',
    bul: ['Only shows when you are the hiring manager on a role', 'Tell the TA team your call on Cliq for now'] }; IV.unshift(hw); })();
