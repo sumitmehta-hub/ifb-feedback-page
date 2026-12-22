@@ -988,6 +988,17 @@ body.inrec .top .wnb,body.inrec .top .helpb{background:#5A1FCC;border-color:#5A1
 body.inrec .top .me{color:#2b1160}body.inrec .top .me .av,body.inrec .acb:hover .av{background:#5A1FCC!important;border-color:#5A1FCC;color:#fff}body.inrec .top .btn.ghost{border-color:#5A1FCC;color:#4a1fa8}
 body.inrec .tsep{background:#d5c8ef!important}
 @media (min-width:861px){body.inrec{--nav:-8px}body.inrec .top{height:48px}body.inrec .lglogo{height:18px}body.inrec .ptabs .tb,body.inrec .ptabs .tbx{height:32px}body.inrec .ptabs .ind{height:32px;margin-top:-16px}body.inrec .top .gs{height:34px}body.inrec.hastabs .wnb,body.inrec.hastabs .helpb{width:34px;height:34px}body.inrec .top .me .av{width:32px;height:32px}body.inrec.sidec.sideov .side{top:54px;max-height:calc(100vh - 66px)}}
+/* 22 Dec (Sumit): the Leegality name gives its room to the right side. Left = the mark only; What's new and Help have their names back, and nothing on the right is see-through */
+body.hastabs .top .lgl{width:34px;height:34px;flex:none;justify-content:flex-start;overflow:hidden;background:#fff;border-radius:10px;padding:2px 0 0 7px}body.hastabs .top .lglogo{height:28px;width:140px;flex:none}body.hastabs .top .lglogo path[fill="#06003B"]{display:none}body.hastabs .top .lgl:focus-visible{outline:2px solid #FFAD26;outline-offset:2px}
+body.hastabs .top .wnb{background:#fff;border:1px solid #fff;color:#4a1fa8;box-shadow:0 2px 8px rgba(6,0,59,.25)}body.hastabs .top .wnb:hover{background:#efe6ff;border-color:#efe6ff}
+body.hastabs .top .helpb{background:#FFAD26;border:1px solid #FFAD26;color:#2b1100}body.hastabs .top .helpb:hover{background:#ffc055;border-color:#ffc055}body.hastabs .top .helpb span:not(.hpl){background:#2b1100;color:#fff;width:18px;height:18px;font-size:12px;line-height:1;padding:0}
+body.hastabs .top .me .av,body.hastabs .top .acb:hover .av{background:#fff!important;border:1px solid #fff;color:#4a1fa8;font-weight:800}
+body.inrec.hastabs .top .lgl{width:28px;padding:3px 0 0;border-radius:0}body.inrec.hastabs .top .lgl:focus-visible{outline-color:#5A1FCC}
+body.inrec.hastabs .top .wnb,body.inrec.hastabs .top .me .av,body.inrec.hastabs .top .acb:hover .av{background:#5A1FCC!important;border-color:#5A1FCC;color:#fff;box-shadow:none}body.inrec.hastabs .top .wnb:hover{background:#4a1fa8!important}body.inrec.hastabs .top .wn-dot{border-color:#fff}
+@media (min-width:1261px){body.hastabs .top .wnb,body.hastabs .top .helpb,body.inrec.hastabs .wnb,body.inrec.hastabs .helpb{width:auto;padding:0 13px;gap:6px}body.hastabs .top .wnb .wnl,body.hastabs .top .helpb .hpl{display:inline}}
+body.hastabs:not(.inrec) .top .wnb>span[aria-hidden]{filter:brightness(.72) saturate(1.9)}
+@media (min-width:1381px) and (max-width:1440px){body.hastabs .top .ptabs .tb{padding:0 8px}}
+@media (min-width:1381px) and (max-width:1560px){body.hastabs .top .gs:not(:focus-within):not(:has(.gsr:not(:empty))){width:200px;flex-shrink:0}body.hastabs .top .gs:not(:focus-within) kbd{display:none}}
 </style>
 </head>
 <body>
