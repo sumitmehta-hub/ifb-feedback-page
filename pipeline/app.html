@@ -335,6 +335,15 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .gf-si{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gf-good,.gf-bad{border-radius:10px;padding:10px 12px;font-size:13px}.gf-good{background:var(--ok-l);border:1px solid var(--ok-line)}.gf-bad{background:var(--bad-l);border:1px solid var(--bad-line)}
 .gf-good b{color:var(--ok)}.gf-bad b{color:var(--bad)}.gf-good ul,.gf-bad ul{margin:6px 0 0;padding-left:18px}
+/* 22 Dec: GoodFit phase 1 (job link, send, own-scale scores, integrity line, send to many) */
+.gf-h select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:10px;max-width:260px}.gf-ref{margin-left:auto}
+.gf-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.gf-row select{font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;min-width:0;flex:0 1 340px;background:#fff;color:var(--ink)}
+.gf-link{background:var(--brand-ll);border:1px solid var(--brand-line);border-radius:12px;padding:10px 12px;font-size:13.5px}.gf-a{font:inherit;font-weight:700;color:var(--brand-d);background:none;border:0;padding:2px 4px;cursor:pointer;text-decoration:underline}
+.gf-app{border-top:1px solid var(--line);padding:10px 0;margin-top:8px;display:grid;gap:10px}.gf-sum{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gf-why{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink2)}
+.gf-int{font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid var(--line)}.gf-int.ok{background:var(--ok-l);border-color:var(--ok-line)}.gf-int.warn{background:var(--warn-l);border-color:var(--warn-line)}
+.gf-who{display:grid;gap:4px;font-size:13.5px;line-height:1.45}.gf-who b.ok{color:var(--ok)}.gf-who b.bad{color:var(--bad)}#sqBulkForm .gfb{margin:0 0 10px}
+.gf-rs{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:13px;margin:2px 0}.gf-rs .gf-cv b{font-size:14px}
+.gfres{background:#fff;border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:16px;padding:14px 16px;margin:0 0 14px;--c:var(--brand)}.gfres h3{margin:0 0 8px}
 @media (max-width:620px){.gf-si{grid-template-columns:1fr}.gf-ig{margin-left:0}.gf-blk i{width:6px}}
 @media (prefers-reduced-motion:reduce){.gsld,.gsr:not(:empty),.pinb.pop .pi,.pinb.unpop .pi,.se-skel span{animation:none}.se-hop,.pinb .pi,.pinc{transition:none}}
 @media (max-width:760px){.top .t2{display:none}.gs{margin-left:6px}.gs kbd{display:none}}
@@ -1208,78 +1217,111 @@ if(window.MutationObserver) new MutationObserver(function(muts){ swapRun(muts.fi
   clearTimeout(MOT_T); MOT_T = setTimeout(function(){ hopRun(); popRun(); }, 16); }).observe(document.documentElement, { childList: true, subtree: true });
 window.addEventListener('resize', function(){ HOP = {}; document.querySelectorAll('.hop-pill').forEach(function(p){ p.dataset.at = ''; }); hopRun(); });
 document.addEventListener('animationend', function(e){ if(e.target.classList && e.target.classList.contains('npop')) e.target.classList.remove('npop'); });
-// ---------- 21 Dec: GoodFit (goodfit.so). Nothing shows until the server says it is on (GOODFIT_API_KEY set in Catalyst,
-// and the person is in GOODFIT_USERS or, with that empty, the TA team). Server: goodfit.js.
-var GF = { on: false, list: [], mock: false };
-function gfLoad(){ post('gfinfo', {}).then(function(r){ if(!r || !r.ok || !r.on) return; GF.on = true; GF.list = r.assessments || []; GF.mock = !!r.mock; GF.err = r.error || '';
-  if(S.page === 'work') drawGfRes(); if(S.cj && candTab === 'over' && document.getElementById('nxs') && !document.getElementById('gfBox')) viewCandidate(); }).catch(function(){}); }
-var GF_LBL = { invited: 'Invited', opened: 'Opened', started: 'Started', completed: 'Completed', expired: 'Expired', cancelled: 'Cancelled' };
-var GF_TONE = { invited: 'br', opened: 'br', started: 'pend', completed: 'ok', expired: 'bad', cancelled: '' };
-function gfChip(st){ return '<span class="chip ' + (GF_TONE[st] || '') + '">' + esc(GF_LBL[st] || st) + '</span>'; }
+// ---------- GoodFit (goodfit.so), phase 1, 22 Dec 2026. Nothing shows until the server says it is on for this person
+// (GOODFIT_API_KEY + GOODFIT_USERS in Catalyst). Server: goodfit.js. One GoodFit job = one Recruit job.
+var GF = { on: false, jobs: [], mock: false, err: '', sel: {}, job: {} };
+function gfInfo(fresh){ return post('gfinfo', { fresh: !!fresh }).then(function(r){ if(!r || !r.ok || !r.on) return false; GF.on = true; GF.jobs = r.jobs || []; GF.mock = !!r.mock; GF.err = r.error || ''; return true; }); }
+function gfLoad(){ gfInfo().then(function(on){ if(!on) return;
+  if(S.page === 'work') drawGfRes(); if(S.page === 'screen' && SQ.data && !SQ.busy) drawScreen(); if(S.cj && !S.shared && candTab === 'over' && document.getElementById('nxs') && !document.getElementById('gfBox')) viewCandidate(); }).catch(function(){}); }
+var GF_STATE = { prospect: ['Added, not invited', ''], invited: ['Invited, not started', 'br'], expired: ['Invitation expired', 'bad'], started: ['In progress', 'pend'], completed: ['Finished', 'ok'], hired: ['Hired in GoodFit', 'ok'], rejected: ['Rejected in GoodFit', 'bad'], withdrawn: ['Withdrawn', ''] };
+var GF_TEST = { waiting: ['Not started', 'br'], started: ['Started', 'pend'], scoring: ['Being scored', 'pend'], completed: ['Completed', 'ok'], incomplete: ['Not finished', 'bad'] };
 function gfWhen(t){ return t ? new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + hm12(new Date(t).getHours(), new Date(t).getMinutes()) : ''; }
-// 21 Dec (Sumit: "copy the GoodFit UI, only the part needed"): laid out like GoodFit's own candidate report (goodfit.so):
-// one card per test with its score bar, then the chosen test's big score, time taken, integrity, a 10-block bar + reason
-// per skill, strengths and areas for improvement. Pipeline colours; no GoodFit branding.
-GF.sel = {};
-function gfTen(R){ if(!R || R.score == null) return null; var o = R.outOf || 10; return Math.round(R.score / o * 100) / 10; }
+// scores stay on GoodFit's own scale (138/145, 7.4/10); the colour only follows the share of the points, it is not a pass mark
+function gfTen(t){ return !t || t.score == null || !t.outOf ? null : t.score / t.outOf * 10; }
 function gfTone(v){ return v == null ? '' : v >= 7 ? 'ok' : v >= 4 ? 'warn' : 'bad'; }
-function gfScore(R){ var v = gfTen(R); if(v == null) return ''; return '<span class="gf-sc ' + gfTone(v) + '"><b>' + esc(v) + '</b><small>/10</small></span>'; }
-function gfBlocks(score, outOf){ var v = score == null ? 0 : Math.round(score / (outOf || 10) * 10), t = gfTone(score == null ? null : score / (outOf || 10) * 10), h = '';
-  for(var i = 0; i < 10; i++) h += '<i class="' + (i < v ? t : '') + '"></i>'; return '<span class="gf-blk" aria-hidden="true">' + h + '</span>'; }
-function gfDur(s){ if(!s) return ''; var m = Math.floor(s / 60), r = Math.round(s % 60); return m + 'm ' + r + 's'; }
-function gfCard(t, on){ var R = t.result, v = gfTen(R), lbl = GF_LBL[t.status] || t.status;
-  return '<button type="button" class="gf-card' + (on ? ' on' : '') + '" data-gfsel="' + esc(t.app) + '" aria-pressed="' + on + '"><span class="gf-ct"><b>' + esc(t.assess) + '</b><span class="gf-st ' + (GF_TONE[t.status] || '') + '">' + esc(lbl) + '</span></span>' +
-    '<span class="gf-cs">' + esc((R && R.kind) || 'GoodFit') + ' · ' + esc(gfWhen(t.sentAt)) + '</span>' +
-    (v != null ? '<span class="gf-cv"><b class="' + gfTone(v) + '">' + esc(v) + '</b><small>/10</small></span><span class="gf-cbar"><i class="' + gfTone(v) + '" style="width:' + (v * 10) + '%"></i></span>' : '<span class="gf-cv none">No score yet</span>') + '</button>'; }
-function gfDetail(t){ var R = t.result, v = gfTen(R), open = ['invited', 'opened', 'started'].indexOf(t.status) >= 0;
-  var acts = '<div class="gf-ta">' + (R && R.report ? '<a class="btn sm primary" href="' + esc(R.report) + '" target="_blank" rel="noopener">Open report ↗</a>' : '<a class="btn sm" href="' + esc(t.dash) + '" target="_blank" rel="noopener">Open in GoodFit ↗</a>') +
-    (open ? '<button class="btn sm" type="button" data-gfcheck="' + esc(t.app) + '">↻ Check now</button><button class="btn sm" type="button" data-gfremind="' + esc(t.app) + '">🔔 Remind</button>' : '') + '</div>';
-  if(v == null) return '<div class="gf-det"><div class="gf-wait"><b>' + esc(GF_LBL[t.status] || t.status) + '</b> · sent ' + esc(gfWhen(t.sentAt)) + (t.by ? ' by ' + esc(String(t.by).split(' ')[0]) : '') + '. The score shows here when the candidate finishes.</div>' + acts + '</div>';
-  var ig = R.integrity, h = '<div class="gf-det"><div class="gf-top"><div><small>Score</small><div class="gf-big ' + gfTone(v) + '">' + esc(v) + '<span>/10</span></div></div>' +
-    (R.secs ? '<div><small>Time taken</small><div class="gf-mid">' + esc(gfDur(R.secs)) + '</div></div>' : '') +
-    (R.verdict ? '<div><small>GoodFit says</small><div class="gf-mid">' + esc(R.verdict) + '</div></div>' : '') +
-    (ig ? '<div class="gf-ig ' + (ig.clear ? 'ok' : 'warn') + '"><b>Integrity</b><span>' + (ig.clear ? 'Clear' : 'Check') + '</span><small>' + esc(ig.passed) + ' of ' + esc(ig.total) + ' checks passed</small></div>' : '') + '</div>';
-  if(R.skills && R.skills.length) h += '<div class="gf-sks">' + R.skills.map(function(k){ return '<div class="gf-sk2"><div class="gf-skh"><span>' + esc(k.name) + '</span>' + gfBlocks(k.score, k.outOf) + '<b class="' + gfTone(k.score == null ? null : k.score / (k.outOf || 10) * 10) + '">' + (k.score == null ? '–' : esc(k.score)) + '<small>/' + esc(k.outOf || 10) + '</small></b></div>' + (k.reason ? '<p>' + esc(k.reason) + '</p>' : '') + '</div>'; }).join('') + '</div>';
-  if((R.strengths && R.strengths.length) || (R.improve && R.improve.length)) h += '<div class="gf-si">' +
-    (R.strengths && R.strengths.length ? '<div class="gf-good"><b>✓ Strengths</b><ul>' + R.strengths.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') +
-    (R.improve && R.improve.length ? '<div class="gf-bad"><b>▲ Areas for improvement</b><ul>' + R.improve.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' : '') + '</div>';
-  return h + acts + '</div>'; }
-function loadGf(candId){ var box = document.getElementById('gfBox'); if(!box || !GF.on) return;
-  box.innerHTML = '<div class="gfb"><div class="gf-h"><b>🧪 GoodFit</b>' + (GF.mock ? '<span class="chip pend" title="Local test: a pretend GoodFit">test mode</span>' : '') + '</div><div class="se-skel" aria-hidden="true"><span></span><span></span></div></div>';
-  post('gfcand', { candId: candId }).then(function(r){ if(!document.getElementById('gfBox') || String(S.candId) !== String(candId)) return; drawGf(candId, r && r.ok ? r.tests : [], r && !r.ok ? r.error : ''); })
-    .catch(function(e){ drawGf(candId, [], e.message); }); }
-function drawGf(candId, tests, err){ var box = document.getElementById('gfBox'); if(!box) return; var c = (S.cj && S.cj.candidate) || {}, jobs = (S.cj && S.cj.jobs) || [];
-  var h = '<div class="gfb"><div class="gf-h"><b>🧪 GoodFit</b>' + (GF.mock ? '<span class="chip pend" title="Local test: a pretend GoodFit">test mode</span>' : '') + '<span class="hint">' + (tests.length ? tests.length + ' interview' + (tests.length === 1 ? '' : 's') + ' sent' : 'No GoodFit interview sent yet') + '</span></div>' +
-    (err ? '<div class="hint" style="color:var(--bad)">' + esc(err) + '</div>' : '');
-  if(tests.length){ var selA = GF.sel[candId]; if(!tests.some(function(x){ return x.app === selA; })) selA = (tests.filter(function(x){ return x.status === 'completed'; })[0] || tests[0]).app; GF.sel[candId] = selA;
-    h += '<div class="gf-cards">' + tests.map(function(x){ return gfCard(x, x.app === selA); }).join('') + '</div>' + gfDetail(tests.filter(function(x){ return x.app === selA; })[0]); }
-  if(S.ta && !S.viewAs && jobs.length){ var jid = String(S.nxJob || S.jobId || (jobs[0] || {}).id || ''); if(!jobs.some(function(x){ return String(x.id) === jid; })) jid = String(jobs[0].id);
-    var pick = store('hire_gf_job:' + jid) || '';
-    h += '<details class="gf-send"' + (tests.length ? '' : ' open') + '><summary>🧪 Send a GoodFit interview</summary><div class="gf-f">' +
-      (jobs.length > 1 ? '<label>Job<select id="gfJob">' + jobs.map(function(x){ return '<option value="' + esc(x.id) + '"' + (String(x.id) === jid ? ' selected' : '') + '>' + esc(x.title) + '</option>'; }).join('') + '</select></label>' : '<input type="hidden" id="gfJob" value="' + esc(jid) + '">') +
-      '<label>Interview<select id="gfTest">' + (GF.list.length ? '<option value="">Pick a GoodFit interview…</option>' + GF.list.map(function(a){ return '<option value="' + esc(a.id) + '"' + (a.id === pick ? ' selected' : '') + '>' + esc(a.name) + (a.mins ? ' · ' + a.mins + ' min' : '') + '</option>'; }).join('') : '<option value="">' + esc(GF.err || 'No tests found in GoodFit') + '</option>') + '</select></label>' +
-      '<label>Candidate email<input id="gfEmail" type="email" value="' + esc(c.Email || '') + '"></label>' +
-      '<div class="hint">GoodFit sends the candidate the interview. A note goes on the candidate in Recruit, and when they finish, the score lands here, in My work and as a Recruit Bot card to you.</div>' +
-      '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="button" id="gfGo"' + (GF.list.length ? '' : ' disabled') + '>🧪 Send</button><span class="hint" id="gfOut" role="status"></span></div></div></details>'; }
+function gfBlocks(v){ var h = '', n = v == null ? 0 : Math.round(v), t = gfTone(v); for(var i = 0; i < 10; i++) h += '<i class="' + (i < n ? t : '') + '"></i>'; return '<span class="gf-blk" aria-hidden="true">' + h + '</span>'; }
+function gfNum(t){ return t.score == null ? '' : '<b class="' + gfTone(gfTen(t)) + '">' + esc(+(+t.score).toFixed(1)) + '</b>' + (t.outOf ? '<small>/' + esc(t.outOf) + '</small>' : ''); }
+function gfSkel(){ return '<div class="gfb"><div class="gf-h"><b>🧪 GoodFit</b></div><div class="se-skel" aria-hidden="true"><span></span><span></span></div></div>'; }
+function gfNonce(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+function loadGf(candId, fresh){ var box = document.getElementById('gfBox'); if(!box || !GF.on) return;
+  if(!fresh || !box.innerHTML) box.innerHTML = gfSkel();
+  return post('gfcand', { candId: candId, fresh: !!fresh }).then(function(r){ if(String(S.candId) !== String(candId)) return; drawGf(candId, r && r.ok ? r : { jobs: [], email: '' }, r && !r.ok ? r.error : ''); })
+    .catch(function(e){ if(String(S.candId) === String(candId)) drawGf(candId, { jobs: [], email: '' }, e.message); }); }
+// pick the GoodFit job for a Recruit job; used in the candidate panel and before sending to many
+function gfLinkForm(jobId, title, sug, cur){ var free = GF.jobs.filter(function(j){ return j.live && (!j.job || j.job === jobId); });
+  return '<div class="gf-link" data-gflk="' + esc(jobId) + '"><div>' + (cur ? 'Change the GoodFit job for <b>' + esc(title) + '</b>' : '<b>' + esc(title) + '</b> is not linked to a GoodFit job yet. Link it once and everyone on this job can be tested from here.') + '</div><div class="gf-row"><select aria-label="GoodFit job"><option value="">' + (free.length ? 'Pick the GoodFit job…' : esc(GF.err || 'No free live job in GoodFit')) + '</option>' +
+    free.map(function(j){ return '<option value="' + esc(j.id) + '"' + (j.id === (cur || sug) ? ' selected' : '') + '>' + esc(j.title) + (!cur && j.id === sug ? ' (same name)' : '') + '</option>'; }).join('') + '</select><button class="btn sm primary" type="button" data-gflkgo="1">Link</button>' + (cur ? '<button class="btn sm" type="button" data-gflkoff="1">Unlink</button><button class="btn sm" type="button" data-gflkx="1">Cancel</button>' : '') + '<span class="hint" role="status"></span></div></div>'; }
+function gfLinkBind(root, done, cancel){ var f = root.querySelector('[data-gflk]'); if(!f) return; var out = f.querySelector('[role=status]');
+  var go = function(id, btn){ btn.disabled = true; out.style.color = ''; out.textContent = 'Saving…'; post('gflink', { jobId: f.dataset.gflk, gfJob: id }).then(function(r){ if(!r || !r.ok){ btn.disabled = false; out.style.color = 'var(--bad)'; out.textContent = (r && r.error) || 'Could not save'; return; }
+    toastMsg(r.gf ? '🔗 Linked to ' + r.gf.title : 'Unlinked from GoodFit'); return gfInfo(true).then(done); }).catch(function(e){ btn.disabled = false; out.style.color = 'var(--bad)'; out.textContent = e.message; }); };
+  f.querySelector('[data-gflkgo]').onclick = function(){ var v = f.querySelector('select').value; if(!v){ out.textContent = 'Pick the GoodFit job first.'; return; } go(v, this); };
+  var off = f.querySelector('[data-gflkoff]'); if(off) off.onclick = function(){ if(confirmIn(off, 'Unlink?', function(){ go('', off); })) return; };
+  var x = f.querySelector('[data-gflkx]'); if(x) x.onclick = cancel; }
+function gfTestSel(id, st, many){ return '<select id="' + id + '" aria-label="Which test">' + '<option value="0">' + (st.length > 1 ? 'All ' + st.length + ' tests, one after the other' : 'The whole test process') + '</option>' + st.map(function(x){ return '<option value="' + esc(x.id) + '">Only: ' + esc(x.name) + ' (' + esc(x.kind) + ')</option>'; }).join('') + '</select>'; }
+function gfCard(t, i, on){ var L = GF_TEST[t.status] || GF_TEST.waiting, v = gfTen(t);
+  return '<button type="button" class="gf-card' + (on ? ' on' : '') + '" data-gfsel="' + i + '" aria-pressed="' + on + '"><span class="gf-ct"><b>' + esc(t.name) + '</b><span class="gf-st ' + L[1] + '">' + L[0] + '</span></span><span class="gf-cs">' + esc(t.kind) + (t.at ? ' · ' + esc(gfWhen(t.at)) : '') + '</span>' +
+    (t.score != null ? '<span class="gf-cv">' + gfNum(t) + '</span><span class="gf-cbar"><i class="' + gfTone(v) + '" style="width:' + (v == null ? 0 : Math.min(100, v * 10)) + '%"></i></span>' : '<span class="gf-cv none">No score yet</span>') + '</button>'; }
+function gfDetail(t){ var h = '';
+  if(t.why) h += '<p class="gf-why">' + esc(t.why) + '</p>';
+  if(t.skills.length) h += '<div class="gf-sks">' + t.skills.map(function(k){ var v = gfTen(k); return '<div class="gf-sk2"><div class="gf-skh"><span>' + esc(k.name) + '</span>' + gfBlocks(v) + '<b class="' + gfTone(v) + '">' + (k.score == null ? '–' : esc(k.score)) + '<small>/10</small></b></div>' + (k.reason ? '<p>' + esc(k.reason) + '</p>' : '') + '</div>'; }).join('') + '</div>';
+  var bad = t.bad.concat(t.improve ? [t.improve] : []), li = function(a){ return '<ul>' + a.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; };
+  if(t.good.length || bad.length) h += '<div class="gf-si">' + (t.good.length ? '<div class="gf-good"><b>✓ Strengths</b>' + li(t.good) + '</div>' : '') + (bad.length ? '<div class="gf-bad"><b>▲ To improve</b>' + li(bad) + '</div>' : '') + '</div>';
+  return h ? '<div class="gf-det">' + h + '</div>' : ''; }
+function gfInt(g){ if(!g) return ''; var why = [g.flags ? g.flags + ' alert' + (g.flags === 1 ? '' : 's') + ' during the test' : 'no alerts', g.camera === 'high' ? 'camera check: likely cheating' : g.camera === 'review' ? 'camera check: worth a look' : g.camera === 'clear' ? 'camera check clear' : '', g.id ? 'ID check did not match' : ''].filter(Boolean).join(', ');
+  return '<div class="gf-int ' + (g.look ? 'warn' : g.flags ? '' : 'ok') + '"><b>Integrity: ' + (g.look ? 'worth a look' : g.flags ? 'some alerts' : 'nothing flagged') + '</b> <span>' + esc(why) + '</span></div>'; }
+function gfApp(a, candId){ var L = GF_STATE[a.state] || GF_STATE.started, k = candId + '|' + a.app, i = GF.sel[k]; if(i == null || !a.tests[i]) i = Math.max(0, a.tests.map(function(t){ return t.status; }).indexOf('completed'));
+  var waiting = ['invited', 'expired'].indexOf(a.state) >= 0 || a.tests.some(function(t){ return t.status === 'waiting'; });
+  return '<div class="gf-app" data-gfapp="' + esc(a.app) + '"><div class="gf-sum"><span class="chip ' + L[1] + '">' + L[0] + '</span><span class="hint">' + (a.by ? 'sent by ' + esc(a.by.split(' ')[0]) : 'added in GoodFit') + ' · ' + esc(gfWhen(a.sentAt)) + '</span></div>' +
+    (a.error ? '<div class="hint" style="color:var(--bad)">Could not read the results: ' + esc(a.error) + '</div>' : '') +
+    (a.tests.length ? '<div class="gf-cards">' + a.tests.map(function(t, n){ return gfCard(t, n, n === i); }).join('') + '</div>' + gfDetail(a.tests[i]) + gfInt(a.integrity) : '') +
+    '<div class="gf-ta">' + (a.tests.some(function(t){ return t.status === 'completed'; }) ? '<button class="btn sm" type="button" data-gfpdf="1">📄 PDF report</button>' : '') + (waiting ? '<button class="btn sm" type="button" data-gfre="1">✉️ Send email again</button>' : '') + '<a class="btn sm" href="' + esc(a.dash) + '" target="_blank" rel="noopener">Open in GoodFit ↗</a></div></div>'; }
+function drawGf(candId, d, err){ var box = document.getElementById('gfBox'); if(!box) return; var c = (S.cj && S.cj.candidate) || {}, js = d.jobs || [];
+  var jid = GF.job[candId] || String(S.nxJob || S.jobId || ''); if(!js.some(function(x){ return x.id === jid; })) jid = (js.filter(function(x){ return x.apps.length; })[0] || js.filter(function(x){ return x.gf; })[0] || js[0] || {}).id;
+  var j = js.filter(function(x){ return x.id === jid; })[0], redraw = function(){ drawGf(candId, d, err); }, again = function(){ return loadGf(candId, true); };
+  var h = '<div class="gfb"><div class="gf-h"><b>🧪 GoodFit</b>' + (GF.mock ? '<span class="chip pend" title="Local test: a pretend GoodFit">test mode</span>' : '') +
+    (js.length > 1 ? '<select id="gfJob" aria-label="Job">' + js.map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === jid ? ' selected' : '') + '>' + esc(x.title) + (x.apps.length ? ' ✓' : '') + '</option>'; }).join('') + '</select>' : '') + '<button class="btn sm gf-ref" type="button" id="gfRef" title="Read GoodFit again">↻ Refresh</button></div>' + (err ? '<div class="hint" style="color:var(--bad)">' + esc(err) + '</div>' : '');
+  if(!j) h += err ? '' : '<div class="hint">Not on any job in Recruit, so there is nothing to test for.</div>';
+  else if(!j.gf) h += S.ta ? gfLinkForm(j.id, j.title, j.suggest) : '<div class="hint">This job is not linked to GoodFit.</div>';
+  else if(GF.edit === j.id) h += gfLinkForm(j.id, j.title, '', j.gf.id);
+  else { h += '<div class="gf-lk hint">Linked to the GoodFit job <b>' + esc(j.gf.title) + '</b>' + (j.gf.live ? '' : ' (not live)') + ' <button class="gf-a" type="button" id="gfEd">Change</button></div>' + j.apps.map(function(a){ return gfApp(a, candId); }).join('');
+    var a0 = j.apps[0], st = a0 && a0.state, canSend = S.ta && !S.viewAs && j.gf.live && j.stages.length && ['invited', 'expired', 'rejected', 'hired', 'withdrawn'].indexOf(st) < 0;
+    if(canSend) h += '<div class="gf-send"><b>' + (st && st !== 'prospect' ? 'Send another test' : 'Invite to GoodFit') + '</b><div class="gf-row">' + (st && st !== 'prospect' ? gfTestSel('gfTest', j.stages).replace(/<option value="0">.*?<\/option>/, '<option value="">Pick one test…</option>') : gfTestSel('gfTest', j.stages)) +
+      '<button class="btn sm primary" type="button" id="gfGo"' + (d.email ? '' : ' disabled') + '>✉️ Send</button></div><div class="hint" id="gfOut" role="status">' + (d.email ? 'GoodFit emails <b>' + esc(d.email) + '</b> straight away. Recruit gets a note; the status does not change.' : '<span style="color:var(--bad)">No email address in Recruit. Add it there first.</span>') + '</div></div>';
+    else if(!j.stages.length) h += '<div class="hint">This GoodFit job has no tests set up yet. Add them in GoodFit.</div>'; }
   box.innerHTML = h + '</div>';
-  var jSel = document.getElementById('gfJob'), tSel = document.getElementById('gfTest');
-  if(jSel && jSel.tagName === 'SELECT') jSel.onchange = function(){ var p = store('hire_gf_job:' + jSel.value) || ''; if(tSel) tSel.value = p; };
-  var go = document.getElementById('gfGo'); if(go) go.onclick = function(again){ var out = document.getElementById('gfOut'), jv = jSel.value, tv = tSel.value; if(!tv){ out.textContent = 'Pick the GoodFit test.'; return; }
-    go.disabled = true; go.textContent = 'Sending…'; out.textContent = '';
-    post('gfsend', { candId: candId, jobId: jv, assessId: tv, assessName: (tSel.options[tSel.selectedIndex] || {}).textContent.split(' · ')[0], email: document.getElementById('gfEmail').value.trim(), again: again === true }).then(function(r){
-      go.disabled = false; go.textContent = '🧪 Send';
-      if(r && r.dup){ out.innerHTML = esc(r.error) + ' <button class="btn sm" type="button" id="gfAgain">Send again</button>'; document.getElementById('gfAgain').onclick = function(){ go.onclick(true); }; return; }
+  var js2 = document.getElementById('gfJob'); if(js2) js2.onchange = function(){ GF.job[candId] = js2.value; GF.edit = ''; redraw(); };
+  document.getElementById('gfRef').onclick = function(){ this.disabled = true; this.textContent = 'Reading…'; again(); };
+  var ed = document.getElementById('gfEd'); if(ed) ed.onclick = function(){ GF.edit = j.id; redraw(); };
+  gfLinkBind(box, function(){ GF.edit = ''; return again(); }, function(){ GF.edit = ''; redraw(); });
+  box.querySelectorAll('[data-gfapp]').forEach(function(w){ var app = w.dataset.gfapp;
+    w.querySelectorAll('[data-gfsel]').forEach(function(b){ b.onclick = function(){ GF.sel[candId + '|' + app] = +b.dataset.gfsel; redraw(); }; });
+    var re = w.querySelector('[data-gfre]'), rn = gfNonce(); if(re) re.onclick = function(){ if(confirmIn(re, 'Email ' + (d.email || 'them') + ' again?', function(){ re.disabled = true; re.textContent = 'Sending…'; post('gfremind', { candId: candId, app: app, nonce: rn }).then(function(r){ toastMsg(r && r.ok ? '✉️ Email sent again to ' + r.name : (r && r.error) || 'Could not send'); return again(); }).catch(function(e){ toastMsg(e.message); again(); }); })) return; };
+    var pd = w.querySelector('[data-gfpdf]'); if(pd) pd.onclick = function(){ pd.disabled = true; pd.textContent = 'Getting the PDF…'; post('gfpdf', { candId: candId, app: app }).then(function(r){ if(!r || !r.ok) throw new Error((r && r.error) || 'Could not get the PDF');
+      var bin = atob(r.b64), n = bin.length, u8 = new Uint8Array(n); while(n--) u8[n] = bin.charCodeAt(n); var url = URL.createObjectURL(new Blob([u8], { type: 'application/pdf' })), l = document.createElement('a'); l.href = url; l.download = r.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 60000); toastMsg('📄 PDF downloaded'); })
+      .catch(function(e){ toastMsg(e.message); }).then(function(){ pd.disabled = false; pd.textContent = '📄 PDF report'; }); }; });
+  var go = document.getElementById('gfGo'), nonce = gfNonce(); if(go) go.onclick = function(){ send(false); };
+  function send(rep){ var out = document.getElementById('gfOut'), t = document.getElementById('gfTest').value; if(t === ''){ out.textContent = 'Pick the test first.'; return; }
+    go.disabled = true; go.textContent = 'Sending…'; out.style.color = '';
+    post('gfsend', { candId: candId, jobId: j.id, stageId: +t, again: rep, nonce: nonce }).then(function(r){ go.disabled = false; go.textContent = '✉️ Send';
+      if(r && r.dup){ out.innerHTML = esc(r.error) + ' <button class="btn sm" type="button" id="gfAgain">Yes, send again</button>'; document.getElementById('gfAgain').onclick = function(){ if(r.dup === 'again') return send(true); this.disabled = true; post('gfremind', { candId: candId, app: r.app, nonce: nonce }).then(function(x){ toastMsg(x && x.ok ? '✉️ Email sent again' : (x && x.error) || 'Could not send'); again(); }).catch(function(e){ toastMsg(e.message); again(); }); }; return; }
       if(!r || !r.ok){ out.style.color = 'var(--bad)'; out.textContent = (r && r.error) || 'Could not send'; return; }
-      store('hire_gf_job:' + jv, tv); toastMsg('🧪 GoodFit interview sent to ' + (c.Full_Name || 'the candidate')); loadGf(candId); })
-      .catch(function(e){ go.disabled = false; go.textContent = '🧪 Send'; out.textContent = e.message; }); };
-  box.querySelectorAll('[data-gfsel]').forEach(function(b){ b.onclick = function(){ GF.sel[candId] = b.dataset.gfsel; drawGf(candId, tests, err); }; });
-  box.querySelectorAll('[data-gfcheck]').forEach(function(b){ b.onclick = function(){ b.disabled = true; b.textContent = 'Checking…'; post('gfcheck', { app: b.dataset.gfcheck }).then(function(r){ if(!r || !r.ok){ toastMsg((r && r.error) || 'Could not check'); b.disabled = false; b.textContent = '↻ Check now'; return; } if(r.test && r.test.status === 'completed') toastMsg('🧪 GoodFit result is in'); loadGf(candId); }).catch(function(e){ toastMsg(e.message); b.disabled = false; b.textContent = '↻ Check now'; }); }; });
-  box.querySelectorAll('[data-gfremind]').forEach(function(b){ b.onclick = function(){ b.disabled = true; post('gfremind', { app: b.dataset.gfremind }).then(function(r){ toastMsg(r && r.ok ? '🔔 GoodFit reminded the candidate' : (r && r.error) || 'Could not remind'); b.disabled = !(r && r.ok) ? false : true; if(r && r.ok) b.textContent = '✓ Reminded'; }).catch(function(e){ toastMsg(e.message); b.disabled = false; }); }; }); }
-// My work: finished GoodFit tests nobody has marked reviewed (last 30 days)
+      toastMsg(r.warn ? '⚠️ ' + r.warn : '✉️ GoodFit invited ' + (c.Full_Name || r.name)); again(); })
+      .catch(function(e){ go.disabled = false; go.textContent = '✉️ Send'; out.style.color = 'var(--bad)'; out.textContent = e.message + ' Refresh this box before trying again.'; }); } }
+// Screening: send GoodFit to the ticked candidates of one job. Only people who are not on GoodFit yet get an email.
+function gfMany(rows, box){ var jid = rows[0].jobId, title = rows[0].jobTitle, close = function(){ box.innerHTML = ''; };
+  if(rows.some(function(r){ return r.jobId !== jid; })){ box.innerHTML = '<div class="gfb">Tick candidates of one role at a time: each role has its own GoodFit job. <button class="btn sm" type="button">OK</button></div>'; box.querySelector('button').onclick = close; return; }
+  if(rows.length > 50){ box.innerHTML = '<div class="gfb">' + rows.length + ' are ticked. GoodFit is sent to at most 50 at a time. <button class="btn sm" type="button">OK</button></div>'; box.querySelector('button').onclick = close; return; }
+  box.innerHTML = gfSkel(); var ids = rows.map(function(r){ return r.id; });
+  post('gfwho', { jobId: jid, jobTitle: title, candIds: ids }).then(function(r){ if(!box.isConnected) return; if(!r || !r.ok) throw new Error((r && r.error) || 'Could not check GoodFit');
+    if(!r.gf){ box.innerHTML = '<div class="gfb"><div class="gf-h"><b>🧪 Send GoodFit</b></div>' + gfLinkForm(jid, title, r.suggest) + '</div>'; gfLinkBind(box, function(){ gfMany(rows, box); }); return; }
+    var by = function(f){ return r.people.filter(f); }, news = by(function(p){ return p.state === 'new' || p.state === 'prospect'; }), no = by(function(p){ return p.state === 'noemail'; }), un = by(function(p){ return p.state === 'unread'; }), on = by(function(p){ return ['new', 'prospect', 'noemail', 'unread'].indexOf(p.state) < 0; });
+    var nm = function(l, st){ return l.map(function(p){ return esc(p.name || 'Unknown') + (st ? ' (' + (GF_STATE[p.state] || ['on GoodFit'])[0].toLowerCase() + ')' : ''); }).join(', '); };
+    var ok = r.gf.live && r.stages.length && r.all && news.length;
+    box.innerHTML = '<div class="gfb"><div class="gf-h"><b>🧪 Send GoodFit</b><span class="hint">' + esc(title) + ' → GoodFit job ' + esc(r.gf.title) + '</span></div><div class="gf-who">' + (news.length ? '<div><b class="ok">' + news.length + ' will get an email</b> ' + nm(news) + '</div>' : '') + (on.length ? '<div><b>' + on.length + ' already on GoodFit, skipped</b> ' + nm(on, 1) + '</div>' : '') + (no.length ? '<div><b class="bad">' + no.length + ' without an email, skipped</b> ' + nm(no) + '</div>' : '') + (un.length ? '<div><b class="bad">' + un.length + ' could not be read, skipped</b></div>' : '') + '</div>' +
+      (!r.gf.live ? '<div class="hint">This GoodFit job is not live.</div>' : !r.stages.length ? '<div class="hint">This GoodFit job has no tests set up yet.</div>' : !r.all ? '<div class="hint">This GoodFit job has too many people to check for repeats. Send from GoodFit instead.</div>' : '') +
+      '<div class="gf-row">' + (ok ? gfTestSel('gfMt', r.stages) + '<button class="btn sm primary" type="button" id="gfMg">✉️ Send to ' + news.length + '</button>' : '') + '<button class="btn sm" type="button" id="gfMx">Cancel</button></div>' + (ok ? '<div class="hint">GoodFit emails them straight away. Each gets a Recruit note; statuses do not change.</div>' : '') + '</div>';
+    document.getElementById('gfMx').onclick = close; var g = document.getElementById('gfMg'); if(!g) return;
+    g.onclick = function(){ if(confirmIn(g, 'Email ' + news.length + '?', run)) return; };
+    function run(){ var st = +document.getElementById('gfMt').value, i = 0, sent = 0, bad = [], batch = gfNonce(); SQ.busy = true;
+      (function next(){ if(i >= news.length){ SQ.busy = false; SQ.sel = {}; if(S.page === 'screen') drawScreen(); toastMsg('✉️ GoodFit sent to ' + sent + (bad.length ? ' · ' + bad.length + ' need a look' : '')); var f = document.getElementById('sqBulkForm'); if(f && bad.length) f.innerHTML = '<div class="gfb"><b>Need a look</b>' + bad.map(function(x){ return '<div>' + esc(x[0]) + ': ' + esc(x[1]) + '</div>'; }).join('') + '</div>'; return; }
+        var p = news[i++]; if(box.isConnected) box.innerHTML = '<div class="gfb"><span class="spin" aria-hidden="true"></span> <b>Sending ' + i + ' of ' + news.length + '…</b> <span class="hint">Keep this page open.</span></div>';
+        post('gfsend', { candId: p.id, jobId: jid, stageId: st, onlyNew: true, nonce: batch }).then(function(x){ if(x && x.ok){ sent++; if(x.warn) bad.push([p.name, x.warn]); } else bad.push([p.name, (x && x.error) || 'not sent']); }).catch(function(e){ bad.push([p.name, e.message]); }).then(next); })(); } })
+    .catch(function(e){ if(!box.isConnected) return; box.innerHTML = '<div class="gfb"><span style="color:var(--bad)">' + esc(e.message) + '</span> <button class="btn sm" type="button">Close</button></div>'; box.querySelector('button').onclick = close; }); }
+// My work: tests sent from here that have finished and nobody has marked reviewed
 function drawGfRes(){ var el = document.getElementById('gfRes'); if(!el) return; if(!GF.on || S.viewAs){ el.innerHTML = ''; return; }
   post('gfresults', {}).then(function(r){ el = document.getElementById('gfRes'); if(!el) return; var t = (r && r.ok && r.tests) || []; if(!t.length){ el.innerHTML = ''; return; }
-    el.innerHTML = '<section class="card gfres"><h3><span class="ci">🧪</span>GoodFit results to review <span class="qn">' + t.length + '</span></h3><div class="hint" style="margin:-4px 0 8px">Finished GoodFit interviews. Open the candidate to move them on, then Mark reviewed.</div>' +
-      t.map(function(x){ return '<div class="qrow gf-r"><div class="gf-tl">' + gfScore(x.result) + '<div style="min-width:0"><b>' + esc(x.candName) + '</b> <span class="hint" style="font-weight:600">· ' + esc(x.jobTitle) + '</span><div class="hint">' + esc(x.assess) + (x.result && x.result.verdict ? ' · GoodFit says: ' + esc(x.result.verdict) : '') + ' · sent by ' + esc(String(x.by || '').split(' ')[0]) + '</div></div></div>' +
+    el.innerHTML = '<section class="card gfres"><h3><span class="ci">🧪</span>GoodFit results to review <span class="qn">' + t.length + '</span></h3><div class="hint" style="margin:-4px 0 8px">Finished tests sent from here. Open the candidate to move them on, then Mark reviewed.</div>' +
+      t.map(function(x){ var ts = (x.result && x.result.tests) || []; return '<div class="qrow gf-r"><div class="gf-tl"><div style="min-width:0"><b>' + esc(x.candName) + '</b> <span class="hint" style="font-weight:600">· ' + esc(x.jobTitle) + '</span><div class="gf-rs">' + (ts.length ? ts.map(function(k){ return '<span>' + esc(k.name) + ' <span class="gf-cv">' + (gfNum(k) || 'done') + '</span></span>'; }).join('') : '<span class="hint">Finished, no score</span>') + '</div><div class="hint">Sent by ' + esc(String(x.by || '').split(' ')[0]) + ', ' + esc(gfWhen(x.sentAt)) + '</div></div></div>' +
         '<div class="gf-ta"><button class="btn sm primary" type="button" data-gfopen="' + esc(x.cand) + '">Open candidate</button><button class="btn sm" type="button" data-gfseen="' + esc(x.app) + '">✓ Mark reviewed</button></div></div>'; }).join('') + '</section>';
     el.querySelectorAll('[data-gfopen]').forEach(function(b){ b.onclick = function(){ S.focusJob = ''; S.nxJob = ''; S.visible = [b.dataset.gfopen]; openCandidate(b.dataset.gfopen); }; });
     el.querySelectorAll('[data-gfseen]').forEach(function(b){ b.onclick = function(){ var row = b.closest('.gf-r'); b.disabled = true; post('gfseen', { app: b.dataset.gfseen }).then(function(r){ if(r && r.ok){ row.classList.add('gone'); setTimeout(drawGfRes, 320); } else { b.disabled = false; toastMsg((r && r.error) || 'Could not save'); } }); }; }); }).catch(function(){}); }
@@ -1672,7 +1714,7 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
     '<label class="search sq-q">' + ICON_SEARCH + '<input id="sqQ" type="search" placeholder="Name, title, company, city" value="' + esc(SQ.q) + '"></label>' +
     '<button class="btn sm" id="sqRef" type="button">↻ Refresh</button>' + (S.ta ? '<button class="btn sm" id="vfBtn" type="button" data-step="1" title="CTC, expected, notice period, location and experience typed in vendor / call notes → the candidate\'s own fields (empty fields only)">📥 Fill details from notes</button>' : '') + '</div><div id="vfBox">' + (SQ.vf || '') + '</div>';
   h += '<div class="sq-bulk" data-step="1"><label><input type="checkbox" id="sqAll"' + (rows.length && rows.slice(0, SQ.shown).every(function(r){ return SQ.sel[r.id + '|' + r.jobId]; }) ? ' checked' : '') + '> Select shown</label>' +
-    (nSel ? '<b>' + nSel + ' selected</b><button class="btn sm primary" id="sqBQ" type="button">✅ Qualify ' + nSel + '</button><button class="btn sm bad" id="sqBN" type="button">✖ Not a fit ' + nSel + '</button><button class="btn sm" id="sqBC" type="button">Clear</button>' : '<span class="hint">Tick candidates to act on several at once.</span>') + '</div>' +
+    (nSel ? '<b>' + nSel + ' selected</b><button class="btn sm primary" id="sqBQ" type="button">✅ Qualify ' + nSel + '</button><button class="btn sm bad" id="sqBN" type="button">✖ Not a fit ' + nSel + '</button><button class="btn sm" id="sqBC" type="button">Clear</button>' + (GF.on && S.ta && !S.viewAs ? '<button class="btn sm" id="sqBG" type="button">🧪 Send GoodFit ' + nSel + '</button>' : '') : '<span class="hint">Tick candidates to act on several at once.</span>') + '</div>' +
     '<div id="sqBulkForm"></div>';
   h += '<div class="sq-list">' + (rows.length ? rows.slice(0, SQ.shown).map(function(r){ var key = r.id + '|' + r.jobId, ex = parseFloat(r.Experience_in_Years), sc = r.Unberry_Resume_Score || r.Unberry_Assessment_Score;
     var meta = [[r.Current_Job_Title, r.Current_Employer].filter(Boolean).join(' at '), isNaN(ex) ? '' : ex + ' yrs', r.City, r.Notice_Period ? 'Notice ' + r.Notice_Period : ''].filter(Boolean).map(esc).join(' · ');
@@ -1711,6 +1753,7 @@ function drawScreen(){ var main = document.getElementById('main'), j = SQ.data; 
   main.querySelectorAll('[data-sqgo]').forEach(function(b){ b.onclick = function(){ var r = find(b.dataset.sqgo), why = (document.getElementById('sqWhy').value || '').trim(); if(why.length < 5){ toastMsg('Write a reason (at least 5 characters)'); return; } if(r) sqRun([r], 'unq', why); }; });
   var selRows = function(){ return Object.keys(SQ.sel).filter(function(k){ return SQ.sel[k]; }).map(find).filter(Boolean); };
   var bq = document.getElementById('sqBQ'); if(bq) bq.onclick = function(){ var rs = selRows(); if(rs.length && confirmIn(bq, 'Qualify ' + rs.length + '?', function(){ sqRun(rs, 'qualified', ''); })) return; };
+  var bg = document.getElementById('sqBG'); if(bg) bg.onclick = function(){ var rs = selRows(); if(rs.length) gfMany(rs, document.getElementById('sqBulkForm')); };
   var bc = document.getElementById('sqBC'); if(bc) bc.onclick = function(){ SQ.sel = {}; drawScreen(); };
   var bn = document.getElementById('sqBN'); if(bn) bn.onclick = function(){ var f = document.getElementById('sqBulkForm');
     f.innerHTML = '<div class="sq-why"><div class="sq-reasons">' + SQ_REASONS.map(function(x){ return '<button type="button" class="chip" data-sqr="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div><textarea id="sqBWhy" rows="2" placeholder="One reason for all ' + selRows().length + '. Saved on each candidate and as a note."></textarea><div class="fbact"><button class="btn sm bad" type="button" id="sqBGo">Mark ' + selRows().length + ' not a fit</button><button class="btn sm" type="button" id="sqBX">Cancel</button></div></div>';
@@ -1959,7 +2002,7 @@ function usSpan(){ var now = Date.now(), today = usDay(now), r = US.range, from 
   var min = usDay(now - 119 * 864e5); if(from < min) from = min;   // the server keeps the last 120 days
   return { from: from, to: to, today: today }; }
 var US_LABEL = { open: 'Opened the Pipeline', 'view:ivpick': 'Picked another interviewer when scheduling', 'view:work': 'My work', 'view:dash': 'Hiring overview', 'view:home': 'All jobs', 'view:job': 'Job board', 'view:cand': 'Candidate panel',
-  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage', 'gf:send': 'Sent a GoodFit test', 'gf:remind': 'Reminded a GoodFit candidate', 'gf:seen': 'Marked a GoodFit result reviewed', 'gf:check': 'Checked a GoodFit test', 'view:recentpick': 'Opened a recent candidate', 'view:pinpick': 'Opened a pinned candidate', 'view:pin': 'Pinned a candidate', 'view:unpin': 'Unpinned a candidate', 'view:slotsug': 'Picked a suggested panel time', 'view:slotwin': 'Picked a time from one person’s hours',
+  'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage', 'gf:send': 'Sent a GoodFit test', 'gf:link': 'Linked a job to GoodFit', 'gf:pdf': 'Downloaded a GoodFit report', 'gf:remind': 'Reminded a GoodFit candidate', 'gf:seen': 'Marked a GoodFit result reviewed', 'gf:check': 'Checked a GoodFit test', 'view:recentpick': 'Opened a recent candidate', 'view:pinpick': 'Opened a pinned candidate', 'view:pin': 'Pinned a candidate', 'view:unpin': 'Unpinned a candidate', 'view:slotsug': 'Picked a suggested panel time', 'view:slotwin': 'Picked a time from one person’s hours',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show', panelset: 'Added interviewers to a role', panelnudge: 'Asked an interviewer for hours',
   hmcand: 'Opened a candidate as hiring manager', 'view:refs': 'Referrals page', 'view:refscsv': 'Downloaded referrals', 'view:hm': 'Saw Waiting for your decision', 'view:ivas': 'Interviewer view (admin)', 'view:ivasoff': 'Left Interviewer view',
@@ -2113,7 +2156,7 @@ var US_CAT = [['👁 Looking around', ['view:recentpick', 'view:pinpick', 'view:
   ['➡️ Screening and moving candidates', ['view:screen', 'move']],
   ['📝 Evaluations and feedback', ['fileeval', 'skipeval', 'remind', 'remindeval', 'fbedit', 'myfbopen', 'myfbsave', 'myfbnoshow']],
   ['🎤 Interviewers', ['view:mine', 'availsave', 'gconnect']],
-  ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew', 'view:remind', 'view:remind_go']], ['📤 Sharing for review', ['sharecand', 'sharedopen', 'sharedreply']], ['🧪 GoodFit', ['gf:send', 'gf:check', 'gf:remind', 'gf:seen']], ['✨ AI and talking', ['aiwrite', 'view:dictate', 'view:micblocked']], ['🔗 From Recruit', ['view:fromlink']]];
+  ['❓ Help and news', ['view:help', 'view:clip', 'view:guide', 'view:whatsnew', 'view:remind', 'view:remind_go']], ['📤 Sharing for review', ['sharecand', 'sharedopen', 'sharedreply']], ['🧪 GoodFit', ['gf:send', 'gf:link', 'gf:pdf', 'gf:check', 'gf:remind', 'gf:seen']], ['✨ AI and talking', ['aiwrite', 'view:dictate', 'view:micblocked']], ['🔗 From Recruit', ['view:fromlink']]];
 US.open = US.open || {};
 function usHour(r){ var a = String(r.at || ''); if(!a) return -1; if(a.indexOf('T') > 0){ var d = new Date(a); return isNaN(d) ? -1 : (d.getUTCHours() + 5 + (d.getUTCMinutes() >= 30 ? 1 : 0)) % 24; } var h = parseInt(a.slice(11, 13), 10); return isNaN(h) ? -1 : h; }
 function drawUsage(){ var main = document.getElementById('main'), j = US.data; if(!main || !j) return;
