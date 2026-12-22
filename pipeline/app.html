@@ -981,6 +981,8 @@ html,body,button,input,select,textarea{word-spacing:.13em}
 .gfm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 28px}.gfm .gf-r{flex-wrap:nowrap;border-top:0;border-bottom:1px solid var(--line);border-radius:0;cursor:default;padding:9px 4px}.gfm .gf-r .hint{overflow-wrap:anywhere}.gfm .gf-ta{flex:none}
 @media (min-width:861px){.board{padding-bottom:0}.board .col{max-height:var(--colh,calc(100vh - 330px))}}
 
+.ivc-l>.ivc-filled,.ivc-l>.ivc-nofill{margin-left:18px;margin-right:18px}
+
 /* inside Recruit (22 Dec): Recruit's own dark bar sits right above, so ours is a light second row: white bar, dark purple text, solid purple pill. Opened on its own the bar stays purple */
 body.inrec .top{background:#fff;color:#2b1160;box-shadow:0 1px 0 #ddd2f3,0 3px 10px rgba(43,17,96,.08)}body.inrec .top::after,body.inrec .top::before{display:none}
 body.inrec .top .lglogo path[fill="#06003B"]{fill:#06003B}body.inrec .top .ttl,body.inrec.hastabs .top .ttl{display:none}
@@ -1908,7 +1910,7 @@ var SQ = { data: null, scope: '', job: '', src: '', q: '', sort: 'new', sel: {},
 var SQ_REASONS = ['Experience does not match', 'Skills do not match', 'Location does not work', 'Notice period too long', 'Salary expectation too high', 'Duplicate profile'];
 function sqAge(iso){ if(!iso) return ''; var d = Math.floor((Date.now() - new Date(iso || 0).getTime()) / 864e5); return isNaN(d) ? '' : d <= 0 ? 'today' : d === 1 ? '1 day ago' : d + ' days ago'; }
 function sqN(){ return SQ.data ? (SQ.data.n30 != null ? SQ.data.n30 : SQ.data.total) : 0; }   // badge = applied in the last 30 days, not the whole old backlog
-function sqBadge(){ var n = sqN(), sc = document.getElementById('scl'), b = sc && sc.querySelector('.sqn');
+function sqBadge(){ var k = 'hire_sqn:' + String((S.me && S.me.email) || '').toLowerCase(), n = sqN() || (SQ.data ? 0 : +store(k)) || 0; if(SQ.data) store(k, String(n)); var sc = document.getElementById('scl'), b = sc && sc.querySelector('.sqn');
   if(sc && String(n || '') !== (b ? b.dataset.n : '')){ if(b) b.remove(); if(n){ var x = document.createElement('b'); x.className = 'sqn'; x.dataset.n = n; x.title = 'Applied in the last 30 days'; x.textContent = Number(n).toLocaleString('en-IN'); sc.appendChild(x); } tabLine(false); }
   var w = document.getElementById('wscr'); if(w) w.innerHTML = '🧾 To screen' + (SQ.data ? ' <b>' + Number(n).toLocaleString('en-IN') + '</b>' : ''); }
 function sqPrefetch(){ if(SQ.data || SQ.loading || !S.token || !(S.ta || S.admin)) return;
@@ -3562,13 +3564,13 @@ function goDash(fromRoute){ hit('dash'); if(S.page !== 'dash') pageTop(); S.page
 function sumKey(){ return 'hire_sum_' + String((S.me && S.me.email) || '').toLowerCase(); }
 function sumRestore(){ if(S.sumRestored) return; S.sumRestored = true; try{ var o = JSON.parse(localStorage.getItem(sumKey()) || 'null'); if(o && o.at > Date.now() - 12 * 3600000){ S.jr = o.jr || {}; if(o.act){ S.act = o.act; S.actAt = o.actAt; } } }catch(e){} }
 function sumSave(){ try{ var jr = {}; Object.keys(S.jr).forEach(function(k){ jr[k] = { at: S.jr[k].at, rows: (S.jr[k].rows || []).map(function(r){ return { id: r.id, Full_Name: r.Full_Name, Candidate_Status: r.Candidate_Status, Updated_On: r.Updated_On, Created_Time: r.Created_Time, Evaluation_Bypass_Reason: r.Evaluation_Bypass_Reason }; }) }; });
-  localStorage.setItem(sumKey(), JSON.stringify({ at: Date.now(), jr: jr, act: S.act, actAt: S.actAt })); }catch(e){ try{ localStorage.removeItem(sumKey()); }catch(e2){} } }
+  localStorage.setItem(sumKey(), JSON.stringify({ at: Date.now(), jr: jr, act: S.act && S.act.part ? null : S.act, actAt: S.actAt })); }catch(e){ try{ localStorage.removeItem(sumKey()); }catch(e2){} } }
 function sumHint(){ return S.sumProg ? '<span class="hint"><span class="spin sm" aria-hidden="true"></span> Refreshing ' + S.sumProg + '</span>' : '<span class="hint">Updated ' + esc(ago(new Date(S.actAt || Date.now()).toISOString()) || 'now') + '</span>'; }
 function loadSum(fresh, then){
   sumRestore();
   var main = document.getElementById('main'), page = S.page, jobs = scopeJobs();
   var need = jobs.filter(function(x){ var c = S.jr[x.id]; return fresh || !c || c.at < Date.now() - 10 * 60000; });
-  var actOk = S.act && !fresh && S.actAt > Date.now() - 5 * 60000;
+  var actOk = S.act && !S.act.part && !fresh && S.actAt > Date.now() - 5 * 60000;
   var have = !!S.act || jobs.some(function(x){ return S.jr[x.id]; });
   // 26 Nov: the first draw animates; redraws while data streams in are quiet (no bars re-growing, no blink) and keep the scroll
   var draw = function(){ if(S.page !== page) return; var m = document.getElementById('main'); if(m){ if(m.dataset.drawn === page) m.classList.add('quiet'); else m.classList.remove('quiet'); }
@@ -3583,11 +3585,16 @@ function loadSum(fresh, then){
   if(have){ draw(); SPL.step(70, 'Showing your last view, refreshing in the background', 'cands', 'run'); SPL.done(); }
   else SPL.step(40, 'Reading interviews (9 weeks) and ' + need.length + ' open roles', 'iv', 'run');
   if(!have) main.innerHTML = jobSelect() + '<div class="hero"><h1>' + (page === 'dash' ? 'Hiring overview' : 'My work') + '</h1><div class="hint" style="margin-top:4px">Reading today’s interviews…</div><div class="ldbar"><i style="width:15%"></i></div></div>';
-  var q = need.slice();
+  var q = need.slice(), failed = [], wait = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
   var one = function(){ var x = q.shift(); if(!x) return Promise.resolve();
-    return post('job', { jobId: x.id, fresh: !!fresh }).then(function(j){ if(j.ok) S.jr[x.id] = { at: Date.now(), rows: j.candidates || [], full: true }; else errs++; }).catch(function(){ errs++; }).then(function(){ done++; prog(); soon(); return one(); }); };
-  var act = actOk ? Promise.resolve() : post('activity', { fresh: !!fresh }).then(function(j){ if(j.ok){ S.act = j; S.actAt = Date.now(); if(SPL.active()){ SPL.step(55, 'Interviews: ' + (j.interviews || []).length + ' in 9 weeks', 'iv', String((j.interviews || []).length)); SPL.step(56, null, 'fb', String((j.feedback || []).length)); } } else S.actErr = j.error; prog(); draw(); });
-  Promise.all([act, one(), one(), one(), one(), one(), one()]).then(function(){ S.sumBusy = false; S.sumProg = ''; S.sumErr = errs ? errs + ' role' + (errs === 1 ? '' : 's') + ' could not be read; numbers may be low.' : ''; sumSave(); clearTimeout(t); draw(); if(SPL.active()){ var nc = 0; Object.keys(S.jr).forEach(function(k){ nc += ((S.jr[k] || {}).rows || []).length; }); SPL.step(100, 'Candidates in process: ' + nc, 'cands', String(nc), 'ok'); } SPL.done(); });
+    return post('job', { jobId: x.id, fresh: !!fresh }).then(function(j){ if(j.ok) S.jr[x.id] = { at: Date.now(), rows: j.candidates || [], full: true }; else failed.push(x); }).catch(function(){ failed.push(x); }).then(function(){ done++; prog(); soon(); return one(); }); };
+  // 22 Dec: an incomplete interview list never replaces a complete one, and is asked for again by itself
+  var actPart = false, askAct = function(f, again){ return post('activity', { fresh: f }).then(function(j){ actPart = !!(j.ok && j.part);
+    if(j.ok && !(j.part && S.act && !S.act.part)){ S.act = j; S.actAt = Date.now(); if(SPL.active()){ SPL.step(55, 'Interviews: ' + (j.interviews || []).length + ' in 9 weeks', 'iv', String((j.interviews || []).length)); SPL.step(56, null, 'fb', String((j.feedback || []).length)); } } else if(!j.ok) S.actErr = j.error; prog(); draw(); if(actPart && !again) return wait(4000).then(function(){ return askAct(true, true); }); }); };
+  var act = actOk ? Promise.resolve() : askAct(!!fresh);
+  // a role Recruit refused (busy) is asked once more, one at a time, before we say it could not be read
+  var again = function(){ var L = failed; failed = []; return !L.length ? null : wait(1500).then(function(){ return L.reduce(function(p, x){ return p.then(function(){ return post('job', { jobId: x.id, fresh: !!fresh }).then(function(j){ if(j.ok) S.jr[x.id] = { at: Date.now(), rows: j.candidates || [], full: true }; else errs++; }).catch(function(){ errs++; }); }); }, Promise.resolve()); }); };
+  Promise.all([act, Promise.all([one(), one(), one(), one(), one(), one()]).then(again)]).then(function(){ S.sumBusy = false; S.sumProg = ''; S.sumErr = actPart ? 'Recruit was busy, so some interviews could not be read; numbers may be low. Press ↻ Refresh in a minute.' : errs ? errs + ' role' + (errs === 1 ? '' : 's') + ' could not be read; numbers may be low.' : ''; sumSave(); clearTimeout(t); draw(); if(SPL.active()){ var nc = 0; Object.keys(S.jr).forEach(function(k){ nc += ((S.jr[k] || {}).rows || []).length; }); SPL.step(100, 'Candidates in process: ' + nc, 'cands', String(nc), 'ok'); } SPL.done(); });
 }
 var tms = function(x){ var d = new Date(x).getTime(); return isNaN(d) ? 0 : d; };
 var roundOf = function(name){ var n = String(name || '').toLowerCase(); for(var k in IVNAME) if(n === IVNAME[k]) return k; return ''; };
