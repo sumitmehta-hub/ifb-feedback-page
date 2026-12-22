@@ -981,6 +981,7 @@ html,body,button,input,select,textarea{word-spacing:.13em}
 .gfm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:0 28px}.gfm .gf-r{flex-wrap:nowrap;border-top:0;border-bottom:1px solid var(--line);border-radius:0;cursor:default;padding:9px 4px}.gfm .gf-r .hint{overflow-wrap:anywhere}.gfm .gf-ta{flex:none}
 @media (min-width:861px){.board{padding-bottom:0}.board .col{max-height:var(--colh,calc(100vh - 330px))}}
 
+.wrec .dd{border-radius:999px;padding:5px 11px 5px 13px;font-size:13px;min-height:32px}.wrec.on .dd{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d);font-weight:700}
 .ivc-l>.ivc-filled,.ivc-l>.ivc-nofill{margin-left:18px;margin-right:18px}
 
 /* inside Recruit (22 Dec): Recruit's own dark bar sits right above, so ours is a light second row: white bar, dark purple text, solid purple pill. Opened on its own the bar stays purple */
@@ -1235,7 +1236,7 @@ function setIvAs(p){
 }
 function viewAsEmail(){ if(S.ivAs) return S.ivAs.email; if(!S.viewAs) return ''; var p = (AV.people || []).filter(function(x){ return x.name === S.viewAs; })[0]; return p ? p.email : ''; }
 function vaJob(id){ return !S.viewAs || (S.jobs || []).some(function(x){ return x.id === id && x.mine; }); }
-function previewBanner(){ if(S.ivAs) return '<div class="pvbar" role="status">🎤 You are seeing the tab exactly as <b>' + esc(S.ivAs.name) + '</b> sees it (read only). <button class="btn sm" id="pvx">Back to my view</button></div>'; return S.viewAs ? '<div class="pvbar" role="status">🔎 Showing <b>' + esc(S.viewAs) + '</b>’s roles only. <button class="btn sm" id="pvx">Show everyone</button></div>' : ''; }
+function previewBanner(){ if(S.ivAs) return '<div class="pvbar" role="status">🎤 You are seeing the tab exactly as <b>' + esc(S.ivAs.name) + '</b> sees it (read only). <button class="btn sm" id="pvx">Back to my view</button></div>'; return S.viewAs && S.page !== 'work' ? '<div class="pvbar" role="status">🔎 Showing <b>' + esc(S.viewAs) + '</b>’s roles only. <button class="btn sm" id="pvx">Show everyone</button></div>' : ''; }
 function jobSelect(){
   return previewBanner() + '<div class="jsel"><select id="jsel" aria-label="Open a job"><option value="">Open a job…</option>' + visibleJobs().map(function(x){ return '<option value="' + esc(x.id) + '"' + (x.id === S.jobId ? ' selected' : '') + '>' + esc(x.title) + ' (' + (x.candidates || 0) + ')</option>'; }).join('') + '</select></div>';
 }
@@ -3709,8 +3710,13 @@ function qCard(id, icon, title, why, items, tone){
   return '<section class="qcard2' + (n ? '' : ' none') + '" id="q-' + id + '" style="--c:' + tone + '"><div class="qh"><h3>' + icon + ' ' + esc(title) + ' <span class="qn">' + n + '</span></h3><span class="hint">' + esc(why) + '</span></div>' +
     (n ? shown.join('') + (n > 6 ? '<button class="btn sm" data-qmore="' + id + '" style="margin-top:6px">' + (open ? 'Show fewer' : 'Show all ' + n) + '</button>' : '') : '<div class="yay"><span>🎉</span>All clear here. Nice work!</div>') + '</section>';
 }
+// Recruiter filter on My work itself (22 Dec, Sumit could not find it behind the Jobs arrow): same people, same setViewAs
+function workRec(){ if(!realAdmin() || S.ivAs) return ''; var ppl = viewAsPeople(); if(!ppl.length) return '';
+  return '<span class="wrec' + (S.viewAs ? ' on' : '') + '"><select id="wrec" aria-label="Filter by recruiter"><option value="">All recruiters</option>' + ppl.map(function(n){ return '<option value="' + esc(n) + '"' + (n === S.viewAs ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></span>'; }
 function viewWork(){
-  var main = document.getElementById('main'); if(!main || S.page !== 'work') return; setTimeout(drawPins, 0); setTimeout(drawGfRes, 0); setTimeout(drawGfMiss, 0);
+  var main = document.getElementById('main'); if(!main || S.page !== 'work') return;
+  // the page redraws while roles load: wait while the recruiter list is open, so it does not close under the pointer
+  clearTimeout(S.wrecT); if(main.querySelector('.wrec .dd[aria-expanded=true]')){ S.wrecT = setTimeout(viewWork, 500); return; } setTimeout(drawPins, 0); setTimeout(drawGfRes, 0); setTimeout(drawGfMiss, 0);
   var D = buildSum(), first = String((S.me && S.me.name) || '').split(' ')[0]; gfMeetAsk(D.ivs, function(){ if(S.page === 'work') viewWork(); });
   var nm2 = function(name, job){ return esc(name) + ' <span class="hint" style="font-weight:600">· ' + esc(job) + '</span>'; };
   var item = function(it){ var p = rowHtml(it, true); return (it.k === 'evalmiss' && it.v ? function(x){ return x.replace('<div class="qrow" ', '<div class="qrow" data-qfill="1" data-qiv="' + esc(it.v.id) + '" '); } : function(x){ return x; })(qRow(it.candId, it.jobId, nm2(it.name, it.job), (/^<span class="mt/.test(p.what) ? p.what : '<span class="mt">' + p.what + '</span>') + '<span class="mt age' + (it.age >= (it.k === 'evalmiss' ? 3 : 7) ? ' hot' : '') + '">' + esc(p.age) + '</span>', p.btn)); };
@@ -3740,8 +3746,8 @@ function viewWork(){
   ['evalmiss','passed','rejected','sched','cold'].forEach(function(k){ wItems[k] = D.todo.filter(function(t){ return t.k === k; }).map(function(it){ var p = rowHtml(it, true); return { ivId: k === 'evalmiss' && it.v ? it.v.id : '', candId: it.candId, jobId: it.jobId, name: it.name, job: it.job, detail: String(p.what).replace(/<span class="mt[^"]*">/g, '<span>').replace(/<\/span><span>/g, '</span> · <span>') + ' · ' + esc(p.age) }; }); });
   var needs = cards.slice(1, 6).reduce(function(a, k){ return a + k[4].length; }, 0);
   main.innerHTML = jobSelect() + '<div class="hero"><div style="display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h1>' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s work 🔎' : first ? 'Hi ' + esc(first) + ' 👋' : 'My work') + '</h1><div class="hint" style="margin-top:4px">' +
-    (needs ? '<b>' + needs + ' thing' + (needs === 1 ? '' : 's') + '</b> need you' : 'Nothing is waiting on you') + ' across ' + (S.onlyMine ? '' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s' : 'your') + ' ' : 'all ') + D.jobs.length + ' open role' + (D.jobs.length === 1 ? '' : 's') + '. Interviews today: ' + D.today.length + '.</div></div>' +
-    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + sumHint() + '<button class="btn sm" id="wrf">↻ Refresh</button>' + '<button class="btn sm primary" id="wscr">🧾 To screen' + (SQ.data ? ' <b>' + Number(sqN()).toLocaleString('en-IN') + '</b>' : '') + '</button><button class="btn sm" id="wdash">📊 Hiring overview</button>' + '</div></div>' +
+    (needs ? '<b>' + needs + ' thing' + (needs === 1 ? '' : 's') + '</b> need ' + (S.viewAs ? 'them' : 'you') : 'Nothing is waiting on ' + (S.viewAs ? 'them' : 'you')) + ' across ' + (S.onlyMine ? '' + (S.viewAs ? esc(S.viewAs.split(' ')[0]) + '’s' : 'your') + ' ' : 'all ') + D.jobs.length + ' open role' + (D.jobs.length === 1 ? '' : 's') + '. Interviews today: ' + D.today.length + '.</div></div>' +
+    '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">' + sumHint() + workRec() + '<button class="btn sm" id="wrf">↻ Refresh</button>' + '<button class="btn sm primary" id="wscr">🧾 To screen' + (SQ.data ? ' <b>' + Number(sqN()).toLocaleString('en-IN') + '</b>' : '') + '</button><button class="btn sm" id="wdash">📊 Hiring overview</button>' + '</div></div>' +
     '<div class="qjump">' + cards.map(function(k){ return '<button type="button" data-drill="' + regDrill('w_' + k[0], k[2], k[3] + (k[0] === 'today' || k[0] === 'evalmiss' || k[0] === 'nomeet' ? ' · click to open the interview' : ' · click a name to open the candidate'), wItems[k[0]], k[5]) + '" class="chip' + (k[4].length ? '' : ' dim') + '">' + k[1] + ' ' + esc(k[2]) + (k[0] === 'evalmiss' ? ' (' + EVAL_DAYS + ' days)' : '') + ' <b>' + k[4].length + '</b></button>'; }).join('') + '</div>' +
     (S.sumErr ? '<div class="hint" style="color:var(--warn);margin-top:6px">' + esc(S.sumErr) + '</div>' : '') + '</div>' +
     (!S.viewAs ? '<div id="pinStrip"></div><div id="gfRes"></div><div id="gfMiss"></div>' : '') +
@@ -3761,6 +3767,7 @@ function viewWork(){
   var wd = document.getElementById('wdash'); if(wd) wd.onclick = function(){ goDash(); };
   var ws = document.getElementById('wscr'); if(ws) ws.onclick = function(){ goScreen(); };
   sqPrefetch(); fbGivePrefetch();
+  var wr = document.getElementById('wrec'); if(wr) wr.onchange = function(){ var n = this.value; setTimeout(function(){ setViewAs(n); }, 0); };
   bindDrills(main.querySelector('.qjump'));
   main.querySelectorAll('[data-qmore]').forEach(function(b){ b.onclick = function(){ S.qOpen = S.qOpen || {}; S.qOpen[b.dataset.qmore] = !S.qOpen[b.dataset.qmore]; viewWork(); }; });
   if(S.wf && S.wf !== 'all'){ var el = document.getElementById('q-' + S.wf); S.wf = ''; if(el) setTimeout(function(){ el.scrollIntoView({ block: 'start' }); }, 50); }
