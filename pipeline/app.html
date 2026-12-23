@@ -1194,6 +1194,9 @@ function drawSide(){ var qm = document.getElementById('main'); if(qm && qm.datas
 // ---------- Recruiter filter (25 Nov, Tabir: "filter, not View as"): admins narrow jobs, My work, Interviews and the
 // overview to one recruiter's roles. Nothing changes on the server and the admin's own buttons keep working.
 var TA_NAME_RX = /^(archita|rashika|sonal sethi|tanushi|tabir|shambhavi)/i;
+// 23 Dec (Sumit): whose job an interview is on, not who pressed Book (an intern books for the others). The booker keeps it if they
+// are a TA on that job; else the first TA on the job; a job with no TA stays with the booker. Recruit gives today's TA only.
+function jobTa(v, recruiters){ var ta = (recruiters || []).filter(function(n){ return TA_NAME_RX.test(n); }); return ta.indexOf(v.by) >= 0 ? v.by : ta[0] || v.by || ''; }
 function realAdmin(){ return S._real ? S._real.admin : S.admin; }
 function viewAsPeople(){ var set = {}; (S.jobs || []).forEach(function(x){ (x.recruiters || []).concat([x.manager || '']).forEach(function(n){ if(n && TA_NAME_RX.test(n)) set[n] = 1; }); });
   ((S.act && S.act.interviews) || []).forEach(function(v){ if(v.by && TA_NAME_RX.test(v.by)) set[v.by] = 1; }); return Object.keys(set).sort(); }
@@ -4156,13 +4159,14 @@ function viewDash(){
     return { x: x, act: act.length, iv14: iv14, up: up, late: late, last: lastD, flag: flag, waiting: waiting, open: x.opened && tms(x.opened) <= now ? Math.floor((now - tms(x.opened)) / DAY) : null }; })   /* a future 'Date opened' shows — */
     .sort(function(a, b){ var o = { red: 0, amber: 1, green: 2 }; return (o[a.flag] - o[b.flag]) || (b.waiting - a.waiting); });
   var risk = health.filter(function(h){ return h.flag === 'red'; }).length;
+  var recOf = {}; (S.jobs || []).forEach(function(x){ recOf[x.id] = x.recruiters; }); DP.ivs.forEach(function(v){ v.ta = jobTa(v, recOf[v.jobId]); });
+  var ivItemBy = function(v){ var o = ivItem(v); if(v.by) o.detail += ' · booked by ' + esc(v.by); return o; };
   // team (30 d): who books interviews and who files evaluations (audit: Sonal, Rashika, Archita, Shambhavi book; Blitz is evaluated by TA)
-  var team = {}, t30 = P ? A0 - 1 : now - 30 * DAY, T = function(n){ return team[n] = team[n] || { roles: 0, act: 0, wait: 0, booked: 0, evals: 0, evalT: [] }; };
+  var team = {}, t30 = P ? A0 - 1 : now - 30 * DAY, T = function(n){ return team[n] = team[n] || { roles: 0, act: 0, wait: 0, onJobs: 0, booked: 0, evals: 0, evalT: [] }; };
   health.forEach(function(h){ (h.x.recruiters.length ? h.x.recruiters : []).forEach(function(n){ var o = T(n); o.roles++; o.act += h.act; o.wait += h.waiting; }); });
-  DP.ivs.forEach(function(v){ if(v.by && tms(v.created) > t30 && tms(v.created) <= A1) T(v.by).booked++; if(v.reviewedBy && v.rv > t30 && v.rv <= A1){ var o = T(v.reviewedBy); o.evals++; if(v.e) o.evalT.push(Math.max(0, (v.rv - v.e) / 3600000)); } });
+  DP.ivs.forEach(function(v){ if(tms(v.created) > t30 && tms(v.created) <= A1){ if(v.by) T(v.by).booked++; if(v.ta) T(v.ta).onJobs++; } if(v.reviewedBy && v.rv > t30 && v.rv <= A1){ var o = T(v.reviewedBy); o.evals++; if(v.e) o.evalT.push(Math.max(0, (v.rv - v.e) / 3600000)); } });
   // TA only (live audit 25 Nov: Assigned Recruiter also holds team leads, and panel members file evaluations); panel people are in the interviewer table
-  var TA_NAMES = /^(archita|rashika|sonal sethi|tanushi|tabir)/i;
-  var teamRows = Object.keys(team).filter(function(n){ var o = team[n]; return TA_NAMES.test(n) || o.booked >= 10; }).map(function(n){ var o = team[n]; return [n, o.roles, o.act, o.wait, o.booked, o.evals, dur(med(o.evalT))]; }).sort(function(a, b){ return (b[4] + b[5]) - (a[4] + a[5]); });
+  var teamRows = Object.keys(team).filter(function(n){ var o = team[n]; return TA_NAME_RX.test(n) || o.booked >= 10; }).map(function(n){ var o = team[n]; return [n, o.roles, o.act, o.wait, o.onJobs, o.booked, o.evals, dur(med(o.evalT))]; }).sort(function(a, b){ return (b[4] + b[6]) - (a[4] + a[6]); });
   // interviewers (30 d)
   var pi = {}; fb30.forEach(function(f){ var o = pi[f.who || '—'] = pi[f.who || '—'] || { n: 0, pend: 0, late: 0, notes: 0, hrs: [] }; o.n++; var h = hrsOf(f); if(h != null) o.hrs.push(h); else if(f.st === 'Note in Recruit') o.notes++; else if(f.st === 'Pending'){ o.pend++; if(now - tms(f.end) > DAY) o.late++; } });
   var medTxt = function(m){ return m === 0 ? 'during the call' : dur(m); };
@@ -4201,13 +4205,14 @@ function viewDash(){
   var grouped = '<div class="gbars" role="table" aria-label="Interviews held and evaluations filed per week">' + weeks.map(function(w, i){ var d = new Date(w);
     return '<div class="gb' + (isCur(i) ? ' cur' : '') + '" data-drill="' + setDrill('wk_' + i, 'Week of ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ': interviews held', wHeld[i] + ' held, ' + wFiled[i] + ' evaluations filed that week', DP.ivs.filter(function(v){ return v.s >= w && v.s < w + 7 * DAY && v.s <= now; }).sort(function(a, b){ return b.s - a.s; }).map(ivItem), '#0f766e') + '" role="row" title="' + esc('Week of ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + (isCur(i) ? ' (so far)' : '') + ': ' + wHeld[i] + ' held, ' + wFiled[i] + ' evaluations filed') + '"><div class="gp"><span><b>' + wHeld[i] + '</b><i class="h" style="height:' + (wHeld[i] ? Math.max(3, 100 * wHeld[i] / gmax) : 0) + '%"></i></span><span><b>' + wFiled[i] + '</b><i class="f" style="height:' + (wFiled[i] ? Math.max(3, 100 * wFiled[i] / gmax) : 0) + '%"></i></span></div><small>' + (isCur(i) ? 'This wk' : d.getDate() + ' ' + d.toLocaleDateString('en-IN', { month: 'short' })) + '</small></div>'; }).join('') + '</div>' +
     '<div class="legend2"><span><i style="background:#6a2bd6"></i>Interviews held</span><span><i style="background:#14b8a6"></i>Evaluations filed</span><span><i style="background:repeating-linear-gradient(135deg,#c9b3f7 0 4px,#ddd0fb 4px 8px)"></i>this week so far</span></div>';
-  // heat map: interviews booked per TA per week (last 8 weeks)
-  var TA_RX = /^(archita|rashika|sonal sethi|tanushi|tabir)/i, bookers = {};
-  DP.ivs.forEach(function(v){ if(v.by && tms(v.created) >= weeks[0] && tms(v.created) <= A1) bookers[v.by] = (bookers[v.by] || 0) + 1; });
-  var heatPeople = Object.keys(bookers).filter(function(n){ return TA_RX.test(n) || bookers[n] >= 10; }).sort(function(a, b){ return bookers[b] - bookers[a]; });
+  // heat map: interviews booked per week (last 8 weeks), by the job's TA (v.ta) or by who booked (v.by)
   var heatCols = weeks.map(function(w, i){ var d = new Date(w); return { s: w, label: isCur(i) ? 'This wk' : d.getDate() + ' ' + d.toLocaleDateString('en-IN', { month: 'short' }) }; });
-  var heatOf = function(p, c){ return DP.ivs.filter(function(v){ var t = tms(v.created); return v.by === p && t >= c.s && t < c.s + 7 * DAY; }); };
-  var heat = heatHtml(heatPeople, heatCols, function(p, c){ return heatOf(p, c).length; }, function(p, c){ return setDrill('ht_' + heatPeople.indexOf(p) + '_' + c.s, p + ': interviews booked, week of ' + c.label, 'booked by ' + p, heatOf(p, c).sort(function(a, b){ return b.s - a.s; }).map(ivItem), '#a3166a'); });
+  var heatBy = function(k){ var n = {};
+    DP.ivs.forEach(function(v){ if(v[k] && tms(v.created) >= weeks[0] && tms(v.created) <= A1) n[v[k]] = (n[v[k]] || 0) + 1; });
+    var ppl = Object.keys(n).filter(function(x){ return TA_NAME_RX.test(x) || n[x] >= 10; }).sort(function(a, b){ return n[b] - n[a]; });
+    var of = function(p, c){ return DP.ivs.filter(function(v){ var t = tms(v.created); return v[k] === p && t >= c.s && t < c.s + 7 * DAY; }); };
+    return ppl.length ? heatHtml(ppl, heatCols, function(p, c){ return of(p, c).length; }, function(p, c){ return setDrill('ht_' + k + ppl.indexOf(p) + '_' + c.s, p + ': interviews booked, week of ' + c.label, k === 'ta' ? 'on jobs where ' + p + ' is the TA' : 'booked by ' + p, of(p, c).sort(function(a, b){ return b.s - a.s; }).map(ivItemBy), '#a3166a'); }) : ''; };
+  var heatTa = heatBy('ta'), heatWho = heatBy('by');
   // empty tables say why (Sumit 29 Nov: a bare "No data." looked broken while interviews were still loading)
   var emptyWhy = !S.act ? (S.actErr ? 'Could not read interviews: ' + S.actErr + '. Use Refresh.' : '<span class="spin sm" aria-hidden="true"></span> Reading interviews…') : P && P.from < FB_SINCE ? 'Nothing here. Panel feedback is tracked from 16 Nov 2026.' : (mineOnly() ? 'Nothing in this view. Switch to All jobs or Recruiter: Everyone to see the whole team.' : P ? 'Nothing in ' + esc(PL) + '.' : 'Nothing in the last 30 days.');
   var tbl = function(id, head, body, num){ return '<div class="tblw"><table class="tbl dtbl" id="' + id + '"><thead><tr>' + head.map(function(h, i){ return '<th' + (i >= num ? ' class="n"' : '') + '>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
@@ -4224,9 +4229,10 @@ function viewDash(){
     return [n, r[1],
       { v: r[2], d: setDrill('tm_a_' + n, n + ': active candidates', 'on roles where ' + n + ' is a recruiter', D.active.filter(function(x){ return jobsOf.indexOf(x.jobId) >= 0; }).map(rowItem), '#1d4ed8') },
       { v: r[3], d: setDrill('tm_w_' + n, n + ': waiting on them', 'next steps on their roles', D.todo.filter(function(t){ return jobsOf.indexOf(t.jobId) >= 0 && t.k !== 'cold'; }).map(todoItem), '#c8102e') },
-      { v: r[4], d: setDrill('tm_b_' + n, n + ': interviews booked', 'last 30 days', DP.ivs.filter(function(v){ return v.by === n && tms(v.created) > t30 && tms(v.created) <= A1; }).sort(function(a, b){ return b.s - a.s; }).map(ivItem), '#1d4ed8') },
-      { v: r[5], d: setDrill('tm_e_' + n, n + ': evaluations filed', 'last 30 days', DP.ivs.filter(function(v){ return v.reviewedBy === n && v.rv > t30 && v.rv <= A1; }).sort(function(a, b){ return b.rv - a.rv; }).map(ivItem), '#15803d') },
-      r[6] === '0 min' ? 'during the call' : r[6]]; });
+      { v: r[4], d: setDrill('tm_j_' + n, n + ': interviews on their jobs', 'last 30 days, whoever booked them', DP.ivs.filter(function(v){ return v.ta === n && tms(v.created) > t30 && tms(v.created) <= A1; }).sort(function(a, b){ return b.s - a.s; }).map(ivItemBy), '#a3166a') },
+      { v: r[5], d: setDrill('tm_b_' + n, n + ': interviews booked', 'last 30 days', DP.ivs.filter(function(v){ return v.by === n && tms(v.created) > t30 && tms(v.created) <= A1; }).sort(function(a, b){ return b.s - a.s; }).map(ivItem), '#1d4ed8') },
+      { v: r[6], d: setDrill('tm_e_' + n, n + ': evaluations filed', 'last 30 days', DP.ivs.filter(function(v){ return v.reviewedBy === n && v.rv > t30 && v.rv <= A1; }).sort(function(a, b){ return b.rv - a.rv; }).map(ivItem), '#15803d') },
+      r[7] === '0 min' ? 'during the call' : r[7]]; });
   piRows = piRows.map(function(r){ var n = r[0], mine = fb30.filter(function(f){ return (f.who || '—') === n; });
     return [n,
       { v: r[1], d: setDrill('pi_a_' + n, n + ': feedback asked', 'last 30 days', mine.map(fbItem), '#9a5200') },
@@ -4255,12 +4261,12 @@ function viewDash(){
     // 30 Nov (Sumit): Screening quality and the weekly interviews vs evaluations chart side by side, tops aligned
     '<div class="dgrid sqrow">' + card('Screening quality', 'Blitz passes in ' + lbl('the last 9 weeks') + ' · did they clear R1?', sqCard, null, !sqAll.length) +
       card('Interviews vs evaluations per week', lbl('last 8 weeks'), grouped + '<p class="why"><b>What it tells you:</b> the hiring rhythm and whether decisions keep up. Teal should track purple; when teal stays shorter, evaluations are piling up (see Evaluation missing in My work).</p>', null, wHeld.concat(wFiled).every(function(n){ return !n; })) + '</div>' +
-    card('TA workload by week', 'interviews booked per person, ' + lbl('last 8 weeks') + ' · darker = more', (heatPeople.length ? heat : '<div class="hint">No bookings found.</div>') + '<p class="why"><b>What it tells you:</b> who carries the scheduling load and how steady it is. One very dark row means the work sits with one person; an empty week can mean leave or a stalled pipeline.</p>', null, !heatPeople.length) +
+    card('TA workload by week', 'interviews booked, ' + lbl('last 8 weeks') + ' · darker = more', '<div class="sqtabs" role="group" aria-label="Count interviews by"><button type="button" data-sqt="ta" aria-pressed="true">By job’s TA</button><button type="button" data-sqt="by" aria-pressed="false">By who booked</button></div><div data-sqp="ta">' + heatTa + '</div><div data-sqp="by" hidden>' + heatWho + '</div>' + '<p class="why"><b>What it tells you:</b> By job’s TA shows whose roles the interviews are for, even when someone else booked them. By who booked shows who did the scheduling. One very dark row means the work sits with one person; an empty week can mean leave or a stalled pipeline.</p>', null, !heatTa && !heatWho) +
     card('Role health', (P ? 'today · ' : '') + 'click a role to open it',
       '<div class="rhleg"><span><i class="flag red"></i>No activity for 14 days, or no active candidates</span><span><i class="flag amber"></i>No interviews in 14 days and none booked, or under 3 active</span><span><i class="flag green"></i>Moving</span></div>' +
       '<div class="tblw"><table class="tbl dtbl rh"><thead><tr><th><span class="sr">Health</span></th><th>Role</th><th>Recruiters</th><th class="n" title="Active candidates">Active</th><th class="n" title="Candidates at R2, R3, vibe check or offer">R2+</th><th class="n" title="Interviews held in the last 14 days">Interviews, 14 days</th><th class="n" title="Interviews booked ahead">Booked</th><th class="n" title="Candidates waiting on the TA team (next step, evaluation, close)">Waiting</th><th class="n" title="Days since the last candidate change or interview">Last activity</th><th class="n" title="Days since the role opened">Open for</th></tr></thead><tbody>' +
       health.map(function(h){ return '<tr data-dj="' + esc(h.x.id) + '" tabindex="0"><td><span class="flag ' + h.flag + '" title="' + h.flag + '"></span></td><td><b>' + esc(h.x.title) + '</b></td><td class="rhr" title="' + esc(h.x.recruiters.join(', ') || h.x.manager || '') + '"><b class="pn">' + esc((h.x.recruiters.length ? h.x.recruiters.slice(0, 2).join(', ') : (h.x.manager || '—'))) + '</b>' + (h.x.recruiters.length > 2 ? ' <span class="hint">+' + (h.x.recruiters.length - 2) + '</span>' : '') + '</td><td class="n">' + h.act + '</td><td class="n">' + h.late + '</td><td class="n">' + h.iv14 + '</td><td class="n">' + h.up + '</td><td class="n">' + (h.waiting ? '<b class="tbad">' + h.waiting + '</b>' : 0) + '</td><td class="n">' + (h.last == null ? '—' : h.last + 'd') + '</td><td class="n">' + (h.open == null ? '—' : h.open + 'd') + '</td></tr>'; }).join('') + '</tbody></table></div>', 'health', !health.length) +
-    '<div>' + card('TA team', lbl('last 30 days') + ' · who books interviews and files evaluations (mostly Blitz), and what is waiting on their roles', tbl('dt', ['Person','Roles','Active candidates','Waiting on them','Interviews booked','Evaluations filed','Median time to evaluate'], teamRows, 1), 'team', !teamRows.length) +
+    '<div>' + card('TA team', lbl('last 30 days') + ' · who books interviews and files evaluations (mostly Blitz), and what is waiting on their roles', tbl('dt', ['Person','Roles','Active candidates','Waiting on them','Interviews on their jobs','Booked by them','Evaluations filed','Median time to evaluate'], teamRows, 1), 'team', !teamRows.length) +
       card('Interviewer feedback pace', lbl('last 30 days') + ' · on time = feedback in the card within 24 h · a note on the candidate is not the evaluation · sorted by most overdue', tbl('dp', ['Interviewer','Asked','Given','As notes','Overdue','Median time','On time'], piRows.slice(0, S.piAll ? 999 : 12), 1) + (piRows.length > 12 && !S.piAll ? '<button class="btn sm" id="piall" style="margin-top:8px">Show all ' + piRows.length + '</button>' : ''), 'pi', !piRows.length) + '</div>';
   if(dHidden.length) main.innerHTML = main.innerHTML.replace('<!--DHIDDEN-->', '<div class="dhid">Nothing to show in this view: ' + dHidden.map(esc).join(' · ') + '</div>');
   bindJobSelect();
@@ -4273,7 +4279,7 @@ function viewDash(){
 
   main.querySelectorAll('[data-csv]').forEach(function(b){ b.onclick = function(){ var k = b.dataset.csv;
     if(k === 'health') csvDownload('role-health', ['Role','Recruiter(s)','Active','R2 and later','Interviews 14 d','Booked ahead','Waiting on TA','Last activity','Open for','Flag'], hRows);
-    else if(k === 'team') csvDownload('team', ['Person','Roles','Active candidates','Waiting on them','Interviews booked','Evaluations filed','Median time to evaluate'], teamRows);
+    else if(k === 'team') csvDownload('team', ['Person','Roles','Active candidates','Waiting on them','Interviews on their jobs','Booked by them','Evaluations filed','Median time to evaluate'], teamRows);
     else csvDownload('interviewer-feedback', ['Interviewer','Asked','Given','As notes','Overdue','Median time','On time'], piRows.map(function(r){ return r.map(function(c){ return c && typeof c === 'object' ? c.v : c; }); })); }; });
 }
 
@@ -4879,7 +4885,7 @@ var closeDrill = function(now){ var o = document.getElementById('mdl'); if(!o) r
 var HELP = [
  { h: 'Pages', items: [
   ['My work', 'Your to-do across your roles: interviews today, evaluations missing, who passed and needs the next round, rejections still open, who to schedule, and candidates going cold. Click a chip at the top for the full list.'],
-  ['Hiring overview', 'How hiring is going: this week against the same point last week, the funnel, pass-through by round, screening quality, workload and role health. Every number opens the people behind it, with Excel download.'],
+  ['Hiring overview', 'How hiring is going: this week against the same point last week, the funnel, pass-through by round, screening quality, workload and role health. TA workload counts an interview for the job’s TA, even when someone else booked it; switch to By who booked to see who did the booking. Every number opens the people behind it, with Excel download.'],
   ['Jobs / a job', 'Every open role, and each role as a board by stage (or a list). Hover a role in the Jobs list and it starts loading.'],
   ['Interviews', 'Yesterday, today and the next 7 days. Pick All, Yesterday, Today, Tomorrow, Next 7 days, or any day.'],
   ['My interviews', 'Interviews where you are on the panel, the evaluations you still owe, and your weekly availability. Interviewers outside the TA team only see this page.']]},
@@ -5065,6 +5071,9 @@ var TA = [
  ,{ id: 'tries', ic: '📵', name: 'Log calls that didn’t connect', isNew: true, where: 'Screening and My work → 📵 on a candidate', go: 'screen', spot: function(){ return document.querySelector('[data-cfc]'); },
    text: 'No answer, busy, switched off: one click logs the call attempt as a note in Recruit, and the row shows “📵 2 tries · last 29 Nov” for the whole team. No more “nr” notes by hand.',
    bul: ['The candidate’s status stays as it is', 'The 📞 Call form now also asks fixed / variable, offers in hand, why they are moving and LinkedIn'] }
+ ,{ id: 'load', ic: '🔥', name: 'Workload by the job’s TA', isNew: true, where: 'Hiring overview → TA workload by week', go: 'dash', spot: function(){ return document.querySelector('[data-sqt="ta"]'); },
+   text: 'An interview now counts for the TA whose job it is, even when someone else booked it. Switch to By who booked to see who did the booking.',
+   bul: ['If the person who booked is a TA on that job, it counts for them', 'The TA team table shows both: Interviews on their jobs and Booked by them'] }
  ,{ id: 'period', ic: '📅', name: 'Overview for any month', isNew: true, where: 'Hiring overview → period picker, top right', go: 'dash', spot: function(){ return document.getElementById('perSel'); },
    text: 'See October, last quarter or your own dates: interviews held, evaluations, funnel, pass-through, team and weekly charts for that time, with the change against the period before.',
    bul: ['Active candidates, offers and role health stay as of today', 'Up to 6 months at a time, within the last year'] }
@@ -5145,10 +5154,10 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow', 'panel', 'refs', 'hmwait', 'recent', 'early', 'whotakes', 'onebar'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow', 'panel', 'refs', 'hmwait', 'recent', 'early', 'whotakes', 'onebar', 'load'];   // items added after the old popup: still shown once to people who used it
 // 22 Dec (Sumit: older items stay): nothing is removed. Every item has its launch date; the list is grouped by month, and the
 // red dot / pop-up only speak up for items under 30 days old, so there is no end date to extend. New item = add its date here.
-var WN_D = { work: '11-26', book: '11-26', remind: '11-26', iv: '11-26', nums: '11-26', sq: '11-26', avail: '11-26', help: '11-26', mine: '11-26', gcal: '11-26', guide: '11-26', myfb: '11-26', screen: '11-28', give: '11-28', call: '11-30', period: '11-30', tries: '11-30', rec: '11-30', vend: '11-30', nextr: '11-30', resume: '11-30', avdates: '11-30', assess: '11-30', fbview: '11-30', ivfilled: '11-30', givefb: '11-30', avlimits: '12-01', nomeet: '12-01', skiprules: '12-01', noshow: '12-02', panel: '12-02', refs: '12-10', hmwait: '12-10', recent: '12-21', early: '12-21', whotakes: '12-22', onebar: '12-22' };
+var WN_D = { work: '11-26', book: '11-26', remind: '11-26', iv: '11-26', nums: '11-26', sq: '11-26', avail: '11-26', help: '11-26', mine: '11-26', gcal: '11-26', guide: '11-26', myfb: '11-26', screen: '11-28', give: '11-28', call: '11-30', period: '11-30', tries: '11-30', rec: '11-30', vend: '11-30', nextr: '11-30', resume: '11-30', avdates: '11-30', assess: '11-30', fbview: '11-30', ivfilled: '11-30', givefb: '11-30', avlimits: '12-01', nomeet: '12-01', skiprules: '12-01', noshow: '12-02', panel: '12-02', refs: '12-10', hmwait: '12-10', recent: '12-21', early: '12-21', whotakes: '12-22', onebar: '12-22', load: '12-23' };
 // GoodFit's item waits here: it is added only once the server says the day GoodFit opened to the TA team
 window.HPNews = { goodfit: function(day, ru){ if(WN_D.goodfit || !/^\d{4}-\d\d-\d\d$/.test(day || '')) return; WN_D.goodfit = day; WN_FRESH.push('goodfit');
   TA.unshift({ id: 'goodfit', ic: '🧪', name: 'GoodFit tests, inside the Pipeline', isNew: true, where: 'Candidate → GoodFit · Screening → tick → Send GoodFit · My work', spot: function(){ return document.getElementById('gfBox'); },
