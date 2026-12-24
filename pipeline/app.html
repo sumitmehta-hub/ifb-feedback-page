@@ -413,7 +413,7 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 .ivc-x{border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;border-radius:8px;min-width:32px;min-height:32px}.ivc-x:hover{background:var(--bad-l);color:var(--bad)}
 .ivc-add{margin-top:10px;padding:10px;border:1.5px dashed var(--brand-line);border-radius:12px;background:var(--brand-ll)}.ivc-add label{font-size:13.75px;font-weight:800;color:var(--brand-d)}
 .ivc-addrow{display:flex;gap:8px;margin-top:6px}.ivc-addrow input{flex:1;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
-.ivc-sug{display:grid;gap:2px;margin-top:4px}.ivc-s{display:grid;grid-template-columns:30px auto 1fr;gap:8px;align-items:center;text-align:left;font:inherit;background:none;border:0;border-radius:8px;padding:5px 6px;cursor:pointer}.ivc-s:hover{background:var(--brand-ll)}.ivc-s b{color:var(--ink);font-size:13.75px}.ivc-s small{color:var(--muted);font-size:13px}.ivc-s .mav{width:28px;height:28px;font-size:12px}
+.ivc-sug{display:grid;gap:2px;margin-top:4px}.ivc-s{display:grid;grid-template-columns:30px auto 1fr;gap:8px;align-items:center;text-align:left;font:inherit;background:none;border:0;border-radius:8px;padding:5px 6px;cursor:pointer}.ivc-s:hover{background:var(--brand-ll)}.ivc-s:disabled{cursor:not-allowed;background:none}.ivc-s:disabled .mav{opacity:.45}.ivc-s .bz{color:var(--warn)}.ivc-s b{color:var(--ink);font-size:13.75px}.ivc-s small{color:var(--muted);font-size:13px}.ivc-s .mav{width:28px;height:28px;font-size:12px}
 .ivc-acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 18px 0}.ivc-norb{margin:8px 18px 0;font-size:13.5px;line-height:1.45}.ivc-form{margin:12px 18px 0}
 @media (max-width:560px){.ivc-pt small{white-space:normal}}
 .ldbar{height:6px;background:var(--brand-ll);border-radius:99px;margin-top:12px;overflow:hidden}.ldbar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .3s}
@@ -4667,7 +4667,7 @@ function openIvCard(ivId, opts){
     return '<div class="nxform ivc-form ivc-sw"><b>👤 Who takes it instead of ' + esc(a.name) + '?</b>' + (sw
       ? '<div class="ivc-swp"><span class="mav" style="--c:' + hueOf(sw.name) + '">' + esc(initials(sw.name)) + '</span><b>' + esc(sw.name) + '</b><button class="btn sm" type="button" id="ivcSwNo">Pick someone else</button></div><div class="nxnote">Recruit and the feedback request move to ' + esc(sw.name) + (iv.event ? ', and everyone gets the updated calendar invite' : '') + '. ' + esc(a.name) + ' and ' + esc(sw.name) + ' are told on Cliq.' + (iv.decider && iv.decider.name === a.name ? ' The final decision moves too: the card shows who has it after saving.' : '') + '</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="ivcSwGo" data-ivact="1">Change interviewer</button><button class="btn" type="button" data-ivform="">Keep ' + esc(a.name) + '</button></div>'
       : '<label>Search a name<input id="ivcSwQ" type="text" autocomplete="off" placeholder="e.g. Tanushi" data-ivact="1"></label><div class="ivc-sug" id="ivcSwL" aria-live="polite"></div><button class="btn" type="button" data-ivform="">Back</button>') + '</div>'; };
-  var sugRow = function(x, i){ return '<button class="ivc-s" data-i="' + i + '" type="button"><span class="mav" style="--c:' + hueOf(x.name) + '">' + esc(initials(x.name)) + '</span><b>' + esc(x.name) + '</b><small>' + esc(x.email) + (x.tag ? ' · ' + esc(x.tag) : '') + '</small></button>'; };
+  var sugRow = function(x, i){ return '<button class="ivc-s" data-i="' + i + '" type="button"' + (x.busy ? ' disabled' : '') + '><span class="mav" style="--c:' + hueOf(x.name) + '">' + esc(initials(x.name)) + '</span><b>' + esc(x.name) + '</b><small>' + (x.busy ? '<span class="bz">⚠ In another interview then: ' + esc(x.busy) + '</span>' : esc(x.email) + (x.tag ? ' · ' + esc(x.tag) : '')) + '</small></button>'; };
   function draw(){
     var d = C.d, iv = d.iv, st = new Date(iv.start), en = new Date(iv.end), mins = Math.round((en - st) / 60000), cancelled = /cancel/i.test(iv.status), past = en < Date.now(), gm = cancelled || past ? null : gfMeet(iv);
     var ROLE = { panel: ['Panel','#8644f0'], added: ['Added','#0f766e'], candidate: ['Candidate','#c2410c'], peopleops: ['People Ops','#6b6385'] };
@@ -4748,10 +4748,12 @@ function openIvCard(ivId, opts){
     p.querySelectorAll('[data-ivform]').forEach(function(b){ b.onclick = function(){ C.form = C.form === b.dataset.ivform ? '' : b.dataset.ivform; C.sw = null; draw(); }; });
     var swq = document.getElementById('ivcSwQ'), swl = document.getElementById('ivcSwL'), swg = document.getElementById('ivcSwGo'), swn = document.getElementById('ivcSwNo');
     if(swq){ var ppl = d.invitees.filter(function(a){ return a.role === 'added'; }).map(function(a){ return { name: a.name, email: a.email, tag: 'already on this interview' }; }).concat(d.people || []);
-      swq.oninput = function(){ var q = swq.value.trim().toLowerCase(), list = ppl.filter(function(x){ return !q || (x.name + ' ' + x.email).toLowerCase().indexOf(q) >= 0; }).slice(0, q ? 8 : 5);
+      swq.oninput = function(){ var q = swq.value.trim().toLowerCase(), list = ppl.filter(function(x){ return !q || (x.name + ' ' + x.email).toLowerCase().indexOf(q) >= 0; }).slice(0, q ? 8 : 5).map(function(x){ return Object.assign({}, x, { busy: (C.busy || {})[x.email] }); });
         swl.innerHTML = list.map(sugRow).join('') || '<div class="hint" style="padding:6px 8px">Nobody in Recruit matches. They need an active Recruit user to take an interview.</div>';
         swl.querySelectorAll('.ivc-s').forEach(function(b){ b.onclick = function(){ C.sw = list[+b.dataset.i]; draw(); var g = document.getElementById('ivcSwGo'); if(g) g.focus(); }; }); };
-      swq.oninput(); swq.focus(); }
+      swq.oninput(); swq.focus();
+      // who has another Recruit interview then: marked when it arrives; the server checks again on save
+      post('ivbusy', { ivId: iv.id }).then(function(r){ C.busy = (r && r.busy) || {}; var q2 = document.getElementById('ivcSwQ'); if(q2) q2.oninput(); }).catch(function(){}); }
     if(swn) swn.onclick = function(){ C.sw = null; draw(); };
     if(swg) swg.onclick = function(){ act(swg, 'ivswap', { from: C.form.slice(3), to: C.sw.email }, function(r){ C.sw = null; return '👤 ' + r.name + ' takes this interview now · ' + r.cal + (r.decider ? ' · ' + r.decider + ' makes the final decision' : ''); }); };
     p.querySelectorAll('[data-ivrm]').forEach(function(b){ b.onclick = function(){ askIv('Remove ' + b.dataset.ivrm + '?', 'Their feedback request is cancelled and they are taken off the calendar invite.', 'Remove', 'bad', function(){ act(b, 'ivremove', { email: b.dataset.ivrm }, function(r){ return '👋 Removed · ' + r.cal; }); }); }; });
@@ -5307,7 +5309,7 @@ TA.unshift({ id: 'onebar', ic: '🧭', name: 'One bar on top, more room for your
    bul: ['The arrow opens the same jobs list with the same filters', 'Want it always there? Click 📌 Keep open in the list', 'Sign out is under your initials on the right'] });
 TA.unshift({ id: 'swap', ic: '👤', name: 'Change the interviewer after booking', isNew: true, where: 'Interview card → Who’s invited → ✕',
    text: 'Booked with the wrong person, or someone is on leave? Press ✕ next to the interviewer and pick who takes it instead. No need to cancel and book again.',
-   bul: ['Recruit, the calendar invite and the feedback request all move to the new person', 'Both people are told on Cliq', 'Works until the interview is over or feedback is in'] });
+   bul: ['Recruit, the calendar invite and the feedback request all move to the new person', 'Both people are told on Cliq', 'Someone who already has another Recruit interview at that time can’t be picked', 'Works until the interview is over or feedback is in'] });
 var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
