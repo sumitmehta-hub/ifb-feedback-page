@@ -4635,7 +4635,7 @@ function openIvCard(ivId, opts){
       var cpn = past ? pnOf(iv) : null; if(cpn) pnKeep(iv.id, cpn, iv.candidate.name, iv.name, iv.candidate.id, iv.job.id);
       if(past) h += '<div class="ivc-acts">' + (cpn && S.ta ? pnBtns(iv.id, cpn, 'card') : '') + (iv.reviewed ? '<span class="chip ok">✓ ' + (iv.pn ? 'Final decision filed in Recruit' : 'Evaluation filed in Recruit') + '</span>' : iv.pn ? '' : '<button class="btn primary" data-remeval="' + esc(iv.id) + '" data-ivact="1">🔔 Remind to fill evaluation</button>') +
         '<a class="btn" href="' + RC + 'Interviews&id=' + esc(iv.id) + '" target="_blank" rel="noopener">✍️ Open the evaluation in Recruit ↗</a>' + reBtn + '</div>' +
-        (iv.noResched ? '<div class="hint ivc-norb">This round is done and evaluated, so it can’t be rescheduled. To meet the candidate again, book the next round from 👤 Open candidate.</div>' : '');
+        (iv.noResched ? '<div class="hint ivc-norb">This round is held and feedback has been given, so it can’t be rescheduled. To meet the candidate again, book the next round from 👤 Open candidate.</div>' : '');
       // 30 Nov (Sumit): Reschedule first, the new Meet invite on the right
       else h += '<div class="ivc-acts">' + reBtn + '<button class="btn bad" data-ivform="cx" data-ivact="1">✖ Cancel interview</button></div>';
       // 30 Nov (Sumit): what the panel filled, right on the card (after the if/else above: QA 30 Nov, it once split them) (Recruit evaluation first, then each person's feedback)
