@@ -1245,7 +1245,7 @@ function setIvAs(p){
   else return;
   hit(p ? 'ivas' : 'ivasoff');
   if(window.HPGC && HPGC.viewChanged) HPGC.viewChanged();   /* 10 Dec: the Google button is about you; hide it while viewing as someone, recheck on return */
-  document.body.classList.toggle('viewer', !S.ta); document.body.classList.toggle('ivonly', !S.ta && !S.admin); document.body.classList.toggle('ivas-on', !!S.ivAs);
+  document.body.classList.toggle('viewer', !S.ta); document.body.classList.toggle('ivonly', !S.ta && !S.admin); document.body.classList.toggle('ivas-on', !!S.ivAs); if(window.hpNavShow) hpNavShow();
   S.qOpen = {}; S.jobId = ''; closeDrawer(true); MYFB.as = ''; AV.who = '';
   if(p){ goMine(); return; }
   var back = S._ivReal && S._ivReal.page; S._ivReal = null;
@@ -5052,8 +5052,9 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
 // in-page Back (Sumit 26 Nov): inside the Recruit tab the browser Back is hidden and could leave Recruit's page, so the
 // button only steps back through pages opened inside the pipeline (each pushState adds one), and hides at the start.
 (function(){
-  var depth = 0, btn = function(){ return document.getElementById('navBack'); }, show = function(){ var b = btn(); if(b){ b.hidden = false; b.disabled = depth <= 0; } };
+  var depth = 0, btn = function(){ return document.getElementById('navBack'); }, show = function(){ var b = btn(); if(b){ b.hidden = false; b.disabled = depth <= 0 && !document.body.classList.contains('ivas-on'); } };
   var push = history.pushState; history.pushState = function(){ depth++; var r = push.apply(history, arguments); show(); return r; };
+  window.hpNavShow = show;   // while viewing as an interviewer the arrow leaves that view, so it stays on
   window.addEventListener('popstate', function(){ if(depth > 0) depth--; show(); });
   document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#navBack')){ if(window.hpLeaveAs && hpLeaveAs()) return; if(depth > 0) history.back(); } });
   document.addEventListener('keydown', function(e){ if(!e.altKey || e.key !== 'ArrowLeft') return; if(window.hpLeaveAs && hpLeaveAs()) e.preventDefault(); else if(depth > 0){ e.preventDefault(); history.back(); } });
