@@ -1280,7 +1280,7 @@ function route(first){
     var lsh = /^[a-f0-9]{32}$/.test(hl.get('sh') || '') ? hl.get('sh') : '';
     // 7 Dec: a candidate shared for review (anyone it was shared with, TA or not): open it read-only over their home page
     if(lsh){ history.replaceState(null, '', base + (S.ta || S.admin ? '#view=work' : '#view=mine')); setTimeout(function(){ openShared(lsh); }, 900); }
-    else if(!S.ta && !S.admin) history.replaceState(null, '', base + '#view=mine');
+    else if(!S.ta && !S.admin){ history.replaceState(null, '', base + '#view=mine'); if(lc) setTimeout(function(){ openIvCand(lc); }, 900); }
     else if(!li && hl.get('ivn')){ history.replaceState(null, '', base + '#view=iv'); var ivq = { name: hl.get('ivn'), job: hl.get('ivj') || '', round: hl.get('ivr') || '' };
       post('ivfind', ivq).then(function(r){ if(!r || !r.ok){ toastMsg('Could not find that interview here'); return; } var t2 = 0; (function waitIv2(){ if(S.page === 'iv' && S.ivs && !document.querySelector('#main .loading')) setTimeout(function(){ openIvCard(r.ivId); }, 300); else if(t2++ < 40) setTimeout(waitIv2, 300); else noIv(); })(); }).catch(noIv); }
     else if(li){ history.replaceState(null, '', base + '#view=iv'); var tries = 0; (function waitIv(){ if(S.page === 'iv' && S.ivs && !document.querySelector('#main .loading')){ setTimeout(function(){ openIvCard(li); }, 300); } else if(tries++ < 40) setTimeout(waitIv, 300); else noIv(); })(); }
@@ -1852,7 +1852,7 @@ function miPaint(j){ var kp = document.getElementById('miKpis'), list = document
       return '<div class="mi-row' + (kind === 'due' ? ' due' : '') + '"' + (kind === 'due' ? ' data-ivrow="' + esc(v.id) + '"' : '') + '>' + when(v) + '<div class="mi-main"><b>' + esc(v.cand) + '</b><span>' + esc(r) + ' · ' + esc(v.job) + (v.owner ? ' · TA: ' + esc(v.owner) : '') + '</span></div><div class="mi-acts">' +
         (kind === 'up' && v.url ? '<a class="btn mb mjoin' + (soon ? ' joinb' : '') + '" href="' + esc(v.url) + '" target="_blank" rel="noopener">🎥 Join</a>' : '') +
         (kind === 'due' ? '<a class="btn mb primary mrec" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener">✍️ Fill evaluation in Recruit</a>' : '<a class="btn mb mq" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener">📋 Questions & details ↗</a>') +
-        '<a class="btn mb mcand" href="' + RC + 'Candidates&id=' + esc(v.candId) + '" target="_blank" rel="noopener">👤 Candidate ↗</a>' +
+        '<button class="btn mb mcand" type="button" data-ivcand="' + esc(v.candId) + '">👤 Open candidate</button>' +
         (/blitz/i.test(r) ? '' : '<button class="btn mb mer" type="button" data-earlier="' + esc(v.id) + '" aria-expanded="false">📚 Earlier rounds</button>') + '</div></div>'; };
     kp.innerHTML = '<div class="mi-k' + (j.pending.length ? ' warn' : ' ok') + '" data-drill="' + regDrill('mi_due', 'Evaluations to fill', 'opens the interview in Recruit to fill it', j.pending.map(miItem), '#9a5200') + '"><b>' + j.pending.length + '</b><span>evaluations to fill</span></div><div class="mi-k" data-drill="' + regDrill('mi_up', 'Coming up', 'next 3 weeks · opens the interview in Recruit', j.upcoming.map(miItem), '#8644f0') + '"><b>' + j.upcoming.length + '</b><span>coming up</span></div><div class="mi-k ok" data-drill="' + regDrill('mi_done', 'Evaluations filed', 'last 30 days · newest first', (j.filed || []).map(miItem), '#1f7a00') + '"><b>' + (j.filed ? j.filed.length : j.done) + '</b><span>evaluations filed</span></div>';
     // 1 Dec (Sumit): empty sections are not drawn; one green / one grey line names them (My feedback joins once loaded)
@@ -1892,13 +1892,13 @@ function drawHm(){ var box = document.getElementById('hmbox'); if(!box) return; 
     box.querySelectorAll('[data-hmopen]').forEach(function(b){ b.onclick = function(){ if(as) openCandidate(b.dataset.hmopen); else openHm(b.dataset.hmopen); }; });
   }).catch(function(){});
 }
-function openHm(id){
+function openHm(id, why){
   S.shared = { hm: id }; S.candId = ''; candTab = 'over';
   dr.hidden = false; document.body.style.overflow = 'hidden';
   var shell = function(inner){ drawer.innerHTML = '<div class="dnav"><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div><div class="db">' + inner + '</div>'; document.getElementById('dx').onclick = function(){ closeDrawer(); }; };
   shell(loading('Opening the candidate…'));
   post('hmcand', { id: id }).then(function(j){ if(!S.shared || S.shared.hm !== id) return;
-    if(!j.ok){ shell('<div class="card err">' + esc(j.error || 'Could not open it.') + '</div>'); return; }
+    if(!j.ok){ shell('<div class="card err">' + esc(why || j.error || 'Could not open it.') + '</div>'); return; }
     var m = j.hm || {}; S.shared.info = { hm: true, by: m.ta || 'the TA team', job: m.job || '', status: m.status || '', since: m.since || '', rounds: true, resume: true };
     S.cj = j; S.candId = j.candidate.id; viewCandidate(); })
     .catch(function(e){ shell('<div class="card err">' + esc(e.message) + '</div>'); });
@@ -1953,6 +1953,22 @@ function miFbBtns(){
 document.addEventListener('click', function(e){ var row = e.target.closest && e.target.closest('.qrow.fbg-row'); if(!row || e.target.closest('a, button, .myfb-form')) return; var b = row.querySelector('[data-myfb]'); if(b) b.click(); });
 document.addEventListener('click', function(e){ var row = e.target.closest && e.target.closest('.mi-row.myfb'); if(!row || e.target.closest('a, button, .myfb-form')) return;
   var b = row.querySelector('[data-myfb], [data-myfbv]'); if(b) b.click(); });
+function erRounds(rounds){ return rounds.length ? rounds.map(function(r){
+      return '<section class="er-r"><h4>' + esc(r.round.replace(/ Interview$/, '')) + ' <span class="hint">' + esc(dayLabel(r.start)) + '</span></h4>' + (r.evals.length ? r.evals.map(function(v){
+        return '<div class="er-e">' + evalPanel(v) + (v.unread ? '<div class="hint">The answers could not be read just now. Close this and open it again.</div>' : '') + '</div>'; }).join('') : '<div class="hint">No evaluation filed for this round yet.</div>') + '</section>'; }).join('') : '<div class="hint">No earlier rounds for this candidate on this role.</div>'; }
+/* 25 Dec (Sumit): an interviewer's own candidate, opened from a Cliq card, the meeting invite or My interviews: profile without pay or TA's notes,
+   earlier rounds, resume. The server checks they are on one of this candidate's interviews */
+function openIvCand(id){ var as = MYFB.as && S.page === 'mine' ? MYFB.as : '';
+  S.shared = { iv: id, as: as }; S.candId = ''; candTab = 'earlier';
+  dr.hidden = false; document.body.style.overflow = 'hidden';
+  var shell = function(inner){ drawer.innerHTML = '<div class="dnav"><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div><div class="db">' + inner + '</div>'; document.getElementById('dx').onclick = function(){ closeDrawer(); }; };
+  shell(loading('Opening the candidate…'));
+  post('ivcand', as ? { id: id, as: as } : { id: id }).then(function(j){ if(!S.shared || S.shared.iv !== id) return;
+    if(!j.ok && j.code === 'notpanel' && !as) return openHm(id, j.error);   // not on the panel: maybe the hiring manager
+    if(!j.ok){ shell('<div class="card err">' + esc(j.error || 'Could not open it.') + '</div>'); return; }
+    S.shared.info = Object.assign({ iv: true, rounds: false, notes: false, resume: !j.iv.limited }, j.iv); S.cj = j; S.candId = j.candidate.id; viewCandidate(); })
+    .catch(function(e){ shell('<div class="card err">' + esc(e.message) + '</div>'); }); }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-ivcand]'); if(!b) return; if((S.ta || S.admin) && !MYFB.as) openCandidate(b.dataset.ivcand); else openIvCand(b.dataset.ivcand); });
 /* 25 Dec (Sumit, for Waqim): the earlier rounds' evaluations and answers, read only, right under the row. It stays open next to the feedback form */
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-earlier]'); if(!b) return; e.preventDefault();
   var id = b.dataset.earlier, box = document.getElementById('er' + id), as = MYFB.as && S.page === 'mine' ? MYFB.as : '';
@@ -1961,9 +1977,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   b.closest('.mi-row').insertAdjacentElement('afterend', box); b.textContent = '▴ Hide earlier rounds'; b.setAttribute('aria-expanded', 'true');
   post('earlier', as ? { ivId: id, as: as } : { ivId: id }).then(function(j){
     if(!j.ok){ box.innerHTML = '<div class="hint">' + esc(j.error || 'Could not open the earlier rounds.') + '</div>'; return; }
-    box.innerHTML = '<div class="er-h"><b>📚 Earlier rounds</b><span class="hint">Read only · latest first · this role only</span></div>' + (j.rounds.length ? j.rounds.map(function(r){
-      return '<section class="er-r"><h4>' + esc(r.round.replace(/ Interview$/, '')) + ' <span class="hint">' + esc(dayLabel(r.start)) + '</span></h4>' + (r.evals.length ? r.evals.map(function(v){
-        return '<div class="er-e">' + evalPanel(v) + (v.unread ? '<div class="hint">The answers could not be read just now. Close this and open it again.</div>' : '') + '</div>'; }).join('') : '<div class="hint">No evaluation filed for this round yet.</div>') + '</section>'; }).join('') : '<div class="hint">No earlier rounds for this candidate on this role.</div>');
+    box.innerHTML = '<div class="er-h"><b>📚 Earlier rounds</b><span class="hint">Read only · latest first · this role only</span></div>' + erRounds(j.rounds);
     var q = box.querySelector('.evq'); if(q) q.open = true;
   }).catch(function(x){ box.innerHTML = '<div class="hint">' + esc(x.message) + '</div>'; }); });
 /* 30 Nov (Sumit): "this section is feedback": View shows what was filled, read only (the feedback and the Recruit evaluation) */
@@ -2460,7 +2474,7 @@ var US_LABEL = { open: 'Opened the Pipeline', 'view:ivpick': 'Picked another int
   'view:goodfit': 'Opened the GoodFit page', 'gf:held': 'Added a held interview', 'gf:match': 'Linked a candidate (Same person)', 'gf:make': 'Created a GoodFit job', 'gf:checkall': 'Checked all jobs', 'gf:keep': 'Marked still in process', 'view:iv': 'Interviews', 'view:mine': 'My interviews', 'view:help': 'Help', 'view:clip': 'How-to clip', 'view:guide': 'Team guide', 'view:whatsnew': "What's new", 'view:remind': 'Before you start', 'view:remind_go': 'Before you start → opened an item', 'view:fromlink': 'Opened from a Recruit link', 'view:screen': 'Screening queue', 'view:ivcard': 'Interview card', 'view:usage': 'Usage', 'gf:send': 'Sent a GoodFit test', 'gf:link': 'Linked or unlinked a job', 'gf:pdf': 'Downloaded a GoodFit report', 'gf:remind': 'Reminded a GoodFit candidate', 'gf:seen': 'Marked a GoodFit result reviewed', 'gf:check': 'Checked a GoodFit test', 'view:recentpick': 'Opened a recent candidate', 'view:pinpick': 'Opened a pinned candidate', 'view:pin': 'Pinned a candidate', 'view:unpin': 'Unpinned a candidate', 'view:slotsug': 'Picked a suggested panel time', 'view:slotwin': 'Picked a time from one person’s hours',
   move: 'Moved a candidate', booklink: 'Sent a booking link', book: 'Booked a round', slots: 'Checked free slots', fileeval: 'Filed an evaluation', skipeval: 'Skipped an evaluation', skipperson: 'Skipped one person’s feedback', ivdm: 'Changed who decides',
   remind: 'Feedback reminder', remindeval: 'Evaluation reminder', fbedit: 'TA corrected feedback', myfbopen: 'Opened own feedback', myfbsave: 'Saved / corrected own feedback', myfbnoshow: 'Marked a no show', panelset: 'Added interviewers to a role', panelnudge: 'Asked an interviewer for hours',
-  'view:gfheld': 'Opened Add held interview', hmcand: 'Opened a candidate as hiring manager', earlier: 'Read earlier rounds', 'view:refs': 'Referrals page', 'view:refscsv': 'Downloaded referrals', 'view:hm': 'Saw Waiting for your decision', 'view:ivas': 'Interviewer view (admin)', 'view:ivasoff': 'Left Interviewer view',
+  'view:gfheld': 'Opened Add held interview', hmcand: 'Opened a candidate as hiring manager', ivcand: 'Opened a candidate as interviewer', earlier: 'Read earlier rounds', 'view:refs': 'Referrals page', 'view:refscsv': 'Downloaded referrals', 'view:hm': 'Saw Waiting for your decision', 'view:ivas': 'Interviewer view (admin)', 'view:ivasoff': 'Left Interviewer view',
   availsave: 'Saved availability', gconnect: 'Connect Google', search: 'Search', ivadd: 'Added an interviewer', ivremove: 'Removed an interviewer', ivswap: 'Changed the interviewer', ivresched: 'Rescheduled', ivcancel: 'Cancelled an interview', ivrec: 'Turned on recording', addnote: 'Added a note', sharecand: 'Shared for review', aiwrite: 'Wrote with AI (✨)', 'view:dictate': 'Talked into a box (🎤)', 'view:micblocked': 'Pressed 🎤 inside Recruit (blocked)',  sharedopen: 'Opened a shared candidate', sharedreply: 'Saved a review on a shared candidate', resume: 'Opened a resume', assessattach: 'Attached an assessment', formbook: 'Booked in Recruit’s form (nudged)', nomeetok: 'Marked No Meet needed' };
 var US_DO = ['gf:send', 'gf:remind', 'gf:seen', 'gf:link', 'gf:match', 'gf:make', 'gf:held', 'gf:keep', 'move', 'booklink', 'book', 'formbook', 'addnote', 'sharecand', 'sharedreply', 'aiwrite', 'fileeval', 'skipeval', 'skipperson', 'ivdm', 'remind', 'remindeval', 'fbedit', 'myfbsave', 'myfbnoshow', 'panelset', 'panelnudge', 'availsave', 'gconnect', 'ivadd', 'ivremove', 'ivswap', 'ivresched', 'ivcancel', 'ivrec'];
 function usLabel(a){ return US_LABEL[a] || a; }
@@ -3240,7 +3254,7 @@ function loadResume(cid, attId){
       .catch(function(){ var el = document.getElementById('resDoc'); if(el) el.innerHTML = '<div class="empty">Could not read this Word file here. Use Download or open it in Recruit.</div>'; });
     box.querySelectorAll('[data-resatt]').forEach(function(b){ b.onclick = function(){ box.innerHTML = '<div class="hint">Loading…</div>'; loadResume(cid, b.dataset.resatt); }; }); };
   if(RES[key]) return draw(RES[key]);
-  (S.shared && S.shared.hm ? post('hmresume', { id: S.shared.hm, attId: attId || '' }) : S.shared ? post('sharedresume', { sh: S.shared.sh, attId: attId || '' }) : post('resume', { id: cid, attId: attId || '' })).then(function(r){ if(r && r.ok){ RES[key] = r; if(!attId && r.cur) RES[cid + '|' + r.cur.id] = r; var ks = Object.keys(RES); if(ks.length > 24){ var o = RES[ks[0]]; if(o && o.cur && o.cur._url && !Object.keys(RES).some(function(k){ return k !== ks[0] && RES[k] === o; })) URL.revokeObjectURL(o.cur._url); delete RES[ks[0]]; } } draw(r); })
+  (S.shared && S.shared.iv ? post('ivresume', { id: S.shared.iv, as: S.shared.as || '', attId: attId || '' }) : S.shared && S.shared.hm ? post('hmresume', { id: S.shared.hm, attId: attId || '' }) : S.shared ? post('sharedresume', { sh: S.shared.sh, attId: attId || '' }) : post('resume', { id: cid, attId: attId || '' })).then(function(r){ if(r && r.ok){ RES[key] = r; if(!attId && r.cur) RES[cid + '|' + r.cur.id] = r; var ks = Object.keys(RES); if(ks.length > 24){ var o = RES[ks[0]]; if(o && o.cur && o.cur._url && !Object.keys(RES).some(function(k){ return k !== ks[0] && RES[k] === o; })) URL.revokeObjectURL(o.cur._url); delete RES[ks[0]]; } } draw(r); })
     .catch(function(e){ draw({ ok: false, error: e.message }); });
 }
 function evalPanel(e){ var bn = botNote(e.comments);
@@ -3311,12 +3325,12 @@ function viewCandidate(){
   var nFb = (j.feedback || []).length, nIv = (j.interviews || []).length;
   var SH = S.shared && S.shared.info ? S.shared.info : null;
   if(!SH) rpNote();   // 21 Dec: recent list for the top search
-  var h = (SH ? '<div class="dnav"><span class="chip br">' + (SH.hm ? '🧑‍⚖️ Waiting for your decision' : '📤 Shared with you') + '</span><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div>' : navBar()) + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
+  var h = (SH ? '<div class="dnav"><span class="chip br">' + (SH.iv ? '🎤 ' + (S.shared.as ? 'Interviewer' : 'You are interviewing') : SH.hm ? '🧑‍⚖️ Waiting for your decision' : '📤 Shared with you') + '</span><span class="sp"></span><button class="btn sm" id="dx" aria-label="Close">✕ Close</button></div>' : navBar()) + '<div class="dh"><span class="cav" aria-hidden="true" style="--jc:' + hueOf(c.Full_Name) + '">' + esc(initials(c.Full_Name)) + '</span><div style="min-width:0;flex:1"><h3 id="dTitle">' + esc(c.Full_Name) + '</h3><div class="hint">' + esc([c.Current_Job_Title, c.Current_Employer].filter(Boolean).join(' · ')) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center">' + (j.jobs || []).map(function(x){ return '<span class="hint" style="font-size:13px">' + esc(x.title) + '</span> ' + chipFor(x.status); }).join(' ') + '</div></div>' +
     (SH ? '' : '<span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start">' + (rpOk() ? pinBtn(c.id) : '') + (S.ta ? '<button class="btn sm" type="button" data-step="1" data-sharec="' + esc(c.id) + '" data-sharej="' + esc(((j.jobs || [])[0] || {}).title || '') + '" title="' + noUnb('Send this candidate to people for a look: assignment / Unberry / Goodfit links, what to check') + '">📤 Share for review</button>' : '') + '<a class="btn sm" href="' + RC + 'Candidates&id=' + esc(c.id) + '" target="_blank" rel="noopener">Open in Recruit ↗</a></span>') + '</div><div id="shareBox"></div>' +
-    (SH && SH.hm ? '<div class="sh-ban">You are the hiring manager on <b>' + esc(SH.job) + '</b>. Status: <b>' + esc(SH.status) + '</b>' + (SH.since ? ' since ' + esc(dt(SH.since)) : '') + ' · TA: <b>' + esc(SH.by) + '</b>. Read-only here: tell ' + esc(String(SH.by).split(/[ ,]/)[0]) + ' your call on Cliq for now.</div>' : SH ? '<div class="sh-ban"><b>' + esc(SH.by) + '</b> shared this candidate with you for a look' + (SH.job ? ' · ' + esc(SH.job) : '') + '. Read-only' + (SH.until ? ', until ' + esc(new Date(SH.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : '') + '.' + (SH.msg ? '<div class="sh-msg">' + escLink(SH.msg) + '</div>' : '') + '</div>' : '');
+    (SH && SH.iv ? '<div class="sh-ban"><b>' + esc(String(SH.round || '').replace(/ Interview$/, '')) + '</b> · ' + esc(SH.job) + (SH.start ? ' · ' + esc(dt(SH.start, true)) : '') + (SH.ta ? ' · TA: <b>' + esc(SH.ta) + '</b>' : '') + '. Read-only here; give your feedback from My interviews.' + (SH.limited ? '<div class="sh-msg">Your Recruit access does not open this profile and resume. Ask the TA team to use Share for review.</div>' : '') + '</div>' : SH && SH.hm ? '<div class="sh-ban">You are the hiring manager on <b>' + esc(SH.job) + '</b>. Status: <b>' + esc(SH.status) + '</b>' + (SH.since ? ' since ' + esc(dt(SH.since)) : '') + ' · TA: <b>' + esc(SH.by) + '</b>. Read-only here: tell ' + esc(String(SH.by).split(/[ ,]/)[0]) + ' your call on Cliq for now.</div>' : SH ? '<div class="sh-ban"><b>' + esc(SH.by) + '</b> shared this candidate with you for a look' + (SH.job ? ' · ' + esc(SH.job) : '') + '. Read-only' + (SH.until ? ', until ' + esc(new Date(SH.until).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })) : '') + '.' + (SH.msg ? '<div class="sh-msg">' + escLink(SH.msg) + '</div>' : '') + '</div>' : '');
   var nNt = (j.cnotes || []).length;
-  var tabs = [['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['notes','📝 Notes' + (nNt ? ' (' + nNt + ')' : '')],['resume','📄 Resume']].concat(SH ? [] : [['hist','History']]).filter(function(t){ return !SH || !((t[0] === 'rounds' && SH.rounds === false) || (t[0] === 'resume' && SH.resume === false)); });
+  var tabs = (SH && SH.iv ? [['earlier','📚 Earlier rounds']] : []).concat([['over','Overview'],['rounds','Rounds' + (nIv ? ' (' + nIv + ')' : '') + (nFb ? ' · ' + nFb + ' feedback' : '')],['notes','📝 Notes' + (nNt ? ' (' + nNt + ')' : '')],['resume','📄 Resume']]).concat(SH ? [] : [['hist','History']]).filter(function(t){ return !SH || !((t[0] === 'rounds' && SH.rounds === false) || (t[0] === 'notes' && SH.notes === false) || (t[0] === 'over' && SH.limited) || (t[0] === 'resume' && SH.resume === false)); });
   if(SH && !tabs.some(function(t){ return t[0] === tab; })) tab = candTab = 'notes';
   h += '<div class="tabs" role="tablist">' + tabs.map(function(t){ return '<button class="tab" role="tab" data-t="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + esc(t[1]) + '</button>'; }).join('') + '</div><div class="db">';
   if(tab === 'over'){
@@ -3330,6 +3344,7 @@ function viewCandidate(){
     var notes = [c.Recruiter_Notes, c.Other_notes, c.Additional_Info].filter(Boolean);
     if(notes.length) h += '<div class="sec">Notes</div>' + notes.map(function(n){ return '<div class="box" style="margin-bottom:8px">' + esc(n) + '</div>'; }).join('');
     h += '</div></div>';
+  } else if(tab === 'earlier'){ h += '<div class="hint">Latest first · this role only</div>' + erRounds(SH.earlier || []);
   } else if(tab === 'rounds'){
     if(j.notes && j.notes.feedback) h += '<div class="box hint" style="margin-bottom:10px">' + esc(j.notes.feedback) + '</div>';
     var ivs = j.interviews || [];
@@ -5271,6 +5286,9 @@ var IV = [
  { id: 'earlier', ic: '📚', name: 'Read the earlier rounds', isNew: true, where: 'My interviews → 📚 Earlier rounds', go: 'mine', spot: function(){ return document.querySelector('[data-earlier]') || document.querySelector('.mi-kpis'); },
    text: 'See what the interviewers before you said about the candidate: rating, decision, comments and every assessment answer, right under your interview.',
    bul: ['Works before the interview and while you fill your feedback', 'Read only, and only for candidates you are interviewing'] },
+ { id: 'ivcand', ic: '👤', name: 'Open your candidate here', isNew: true, where: 'My interviews → 👤 Open candidate', go: 'mine', spot: function(){ return document.querySelector('[data-ivcand]') || document.querySelector('.mi-kpis'); },
+   text: 'The profile, resume and earlier rounds of a candidate you are interviewing, in one place. The candidate link on Cliq cards and in the meeting invite now opens here instead of Recruit.',
+   bul: ['Read only', 'Ask the TA team to use Share for review if you need their notes'] },
  { id: 'avlimits', ic: '⏱', name: 'Gap, booking window and different hours', isNew: true, where: 'My interviews → My availability', go: 'mine', spot: function(){ return document.getElementById('avBuf') || document.getElementById('avbox'); },
    text: 'Three more ways to shape when you can be booked, like Google\'s appointment schedule: keep a gap before and after each interview, say how far ahead you can be booked, and set different hours for a single date.',
    bul: ['Gap between interviews: slots right next to another interview are not offered', 'Book me up to: 7, 14, 30, 60 or 90 days ahead', 'Days off and different hours: pick a date, then Day off or Different hours (shown in green in the preview)'] },
