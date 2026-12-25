@@ -1251,6 +1251,9 @@ function setIvAs(p){
   var back = S._ivReal && S._ivReal.page; S._ivReal = null;
   if(back === 'dash') goDash(); else if(back === 'iv') goInterviews(); else if(back === 'screen') goScreen(); else if(back === 'home') goHome(); else if(back === 'mine') goMine(); else if(back === 'refs') goRefs(); else if(back === 'gf') goGf(); else if(back === 'usage') goUsage(); else if(S.admin && !S.ta) goDash(); else goWork();
 }
+// 25 Dec (Sumit: "back to my view is not working"): the ‹ arrow did nothing while viewing as someone; now it leaves that view
+function leaveAs(){ if(!S.ivAs) return false; if(!dr.hidden) closeDrawer(); else setIvAs(null); return true; }
+window.hpLeaveAs = leaveAs;   // the ‹ arrow's code is in another script scope
 function viewAsEmail(){ if(S.ivAs) return S.ivAs.email; if(!S.viewAs) return ''; var p = (AV.people || []).filter(function(x){ return x.name === S.viewAs; })[0]; return p ? p.email : ''; }
 function vaJob(id){ return !S.viewAs || (S.jobs || []).some(function(x){ return x.id === id && x.mine; }); }
 function previewBanner(){ if(S.ivAs) return '<div class="pvbar" role="status">🎤 You are seeing the tab exactly as <b>' + esc(S.ivAs.name) + '</b> sees it (read only). <button class="btn sm" id="pvx">Back to my view</button></div>'; return S.viewAs && S.page !== 'work' ? '<div class="pvbar" role="status">🔎 Showing <b>' + esc(S.viewAs) + '</b>’s roles only. <button class="btn sm" id="pvx">Show everyone</button></div>' : ''; }
@@ -2032,7 +2035,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
       if(x.sec !== lastSec){ h += '<h4>' + esc(x.sec) + '</h4>'; lastSec = x.sec; }
       h += '<div class="myfb-q" data-qi="' + i + '"><div class="myfb-qt">' + esc(q.text) + '</div><div class="fbstars" role="radiogroup" aria-label="Score">' +
         Array.apply(null, { length: mx }).map(function(_, k){ var v = k + 1; return '<button type="button" role="radio" data-qs="' + v + '" aria-checked="' + (String(v) === String(q.score)) + '">' + v + '</button>'; }).join('') +
-        '</div><input type="text" class="myfb-qc" maxlength="1500" placeholder="Comment (optional)" value="' + esc(q.comment || '') + '"></div>'; });
+        '</div><input type="text" class="myfb-qc" maxlength="1500" placeholder="Comment (optional)" value="' + esc(String(q.comment || '').replace(/\s*\n\s*/g, ' ')) + '"></div>'; });
     h += '<div class="fbf2"><label>Recommendation<select class="myfb-rec"><option value="">Pick one</option>' + MYFB_RECS.map(function(r){ return '<option value="' + r + '"' + (r === f.rec ? ' selected' : '') + '>' + recLbl(r) + '</option>'; }).join('') + '</select></label>' +
       '<div class="fbl">Overall rating' + (qs.length ? ' <span class="hint">(optional, else the average)</span>' : '') + '<div class="fbstars myfb-ov" role="radiogroup" aria-label="Overall rating">' + [1,2,3,4,5].map(function(v){ return '<button type="button" role="radio" data-ov="' + v + '" aria-checked="' + (String(v) === String(f.rating)) + '">' + v + '</button>'; }).join('') + '</div></div></div>' +
       '<label>Overall comments<textarea class="myfb-com" rows="4">' + esc(f.comments || '') + '</textarea></label>' +
@@ -3870,7 +3873,7 @@ function loadSum(fresh, then){
   var draw = function(){ if(S.page !== page) return; var m = document.getElementById('main'); if(m){ if(m.dataset.drawn === page) m.classList.add('quiet'); else m.classList.remove('quiet'); }
     var y = window.scrollY, my = m ? m.scrollTop : 0; then(); if(m){ m.dataset.drawn = page; if(m.classList.contains('quiet')){ if(my) m.scrollTop = my; if(y) window.scrollTo(0, y); } } };
   if(!need.length && actOk){ S.sumProg = ''; draw(); SPL.done(); return; }
-  if(S.sumBusy){ S.sumAgain = true; if(have) draw(); return; }   // a refresh is already running: when it ends, read what this page or filter still needs
+  if(S.sumBusy){ S.sumAgain = true; if(have) draw(); else main.innerHTML = jobSelect() + loading('Reading today’s interviews…'); return; }   // a refresh is already running: when it ends, read what this page or filter still needs
   S.sumBusy = true;
   var done = 0, errs = 0, t = 0;
   var prog = function(){ S.sumProg = need.length ? done + ' of ' + need.length + ' roles' : 'interviews'; if(SPL.active()){ SPL.step(55 + Math.round(40 * done / Math.max(1, need.length)), done && (done === need.length || done % 5 === 0) ? 'Roles read: ' + done + ' of ' + need.length : null, 'cands', 'run'); } };
@@ -5052,8 +5055,8 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   var depth = 0, btn = function(){ return document.getElementById('navBack'); }, show = function(){ var b = btn(); if(b){ b.hidden = false; b.disabled = depth <= 0; } };
   var push = history.pushState; history.pushState = function(){ depth++; var r = push.apply(history, arguments); show(); return r; };
   window.addEventListener('popstate', function(){ if(depth > 0) depth--; show(); });
-  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#navBack') && depth > 0) history.back(); });
-  document.addEventListener('keydown', function(e){ if(e.altKey && e.key === 'ArrowLeft' && depth > 0){ e.preventDefault(); history.back(); } });
+  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('#navBack')){ if(window.hpLeaveAs && hpLeaveAs()) return; if(depth > 0) history.back(); } });
+  document.addEventListener('keydown', function(e){ if(!e.altKey || e.key !== 'ArrowLeft') return; if(window.hpLeaveAs && hpLeaveAs()) e.preventDefault(); else if(depth > 0){ e.preventDefault(); history.back(); } });
   show();
 })();
 
