@@ -1037,7 +1037,7 @@ var RC = 'https://recruit.zoho.in/recruit/leegality/EntityInfo.do?module=';
 // 30 Nov (Sumit): "Give feedback" used to send everyone to the old Interview Feedback web tab whenever anyone on the panel
 // still owed feedback. Now it shows only to the person who owes it, and opens the same in-place form as My work.
 function myFbBtn(ivId){ if(!MYFB.mine){ fbGivePrefetch(); return ''; } var r = MYFB.mine.filter(function(x){ return String(x.ivId) === String(ivId); })[0];
-  return r ? '<button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button>' : ''; }
+  return r ? '<button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(r.rowId) + '">✍️ ' + (fbkGet(r.rowId) ? 'Finish' : 'Give') + ' feedback</button>' : ''; }
 function myFbInject(){ (MYFB.mine || []).forEach(function(r){ if(!r.ivId) return;
   document.querySelectorAll('.ivrow [data-ivcard="' + r.ivId + '"], .round[data-iv="' + r.ivId + '"] [data-ivcard]').forEach(function(b){ if(b.parentNode.querySelector('[data-myfb]')) return; b.insertAdjacentHTML('beforebegin', myFbBtn(r.ivId)); }); }); fbkBtns(); }
 var root = document.getElementById('root');
