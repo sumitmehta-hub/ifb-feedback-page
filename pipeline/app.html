@@ -5349,7 +5349,7 @@ var IV = [
  TA[7],
  TA[8]
 ];
-TA.push(IV[0], IV[1]);
+TA.push.apply(TA, IV.filter(function(x){ return /^(kept|earlier|ivcand|avlimits|givefb)$/.test(x.id) && TA.indexOf(x) < 0; }));   // by name: by position, each new item pushed an older one out
 // 2 Dec (TA ask): a no show takes one click, no ratings (interviewers and TA, who run Blitz rounds too)
 (function(){ var ns = { id: 'noshow', ic: '🚫', name: 'Candidate didn\'t show up? One click', isNew: true, where: 'Give feedback → Candidate didn\'t show up? · Recruit Bot card in Cliq → Didn\'t show up', go: 'mine', spot: function(){ return document.getElementById('myfbbox'); },
   text: 'If the candidate never joined, you no longer pick Rejected and invent a reason. Open Give feedback, choose Candidate didn\'t show up?, add a note if you like and confirm. No ratings.',
