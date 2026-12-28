@@ -336,12 +336,12 @@ function viewForm(){
       var pills = ''; for(var v = 1; v <= q.max; v++) pills += '<button class="pill" type="button" data-q="' + si + '-' + qi + '" data-v="' + v + '" aria-pressed="' + (String(q.score) === String(v)) + '"' + (ro ? ' disabled' : '') + '>' + v + '</button>';
       qnum++;
       h += '<div class="q' + (q.score ? ' scored' : '') + '" id="q' + si + '-' + qi + '"><div class="qn">Question ' + qnum + '</div><div class="qt">' + esc(q.text) + '</div><div class="scale" role="group" aria-label="Score">' + pills + '<span class="of">out of ' + q.max + '</span></div>' +
-        '<textarea class="t" data-c="' + si + '-' + qi + '" placeholder="Comment on this point (optional)"' + (ro ? ' disabled' : '') + '>' + esc(q.comment) + '</textarea></div>';
+        '<textarea class="t" data-c="' + si + '-' + qi + '" maxlength="1500" placeholder="Comment on this point (optional)"' + (ro ? ' disabled' : '') + '>' + esc(q.comment) + '</textarea></div>';
     });
     h += '</div>';
   });
   var recOpts = ['','Strong Hire','Move to next round','On-Hold','Rejected','Strong Reject'];
-  h += '<div class="sec"><h3>Overall</h3></div><div class="card"><label class="f" for="cm" style="margin-top:0">Overall comments <span style="color:var(--bad)">*</span></label><textarea class="t" id="cm" style="min-height:120px" placeholder="What stood out, strengths, concerns"' + (ro ? ' disabled' : '') + '>' + esc(f.comments === 'null' ? '' : f.comments) + '</textarea>' +
+  h += '<div class="sec"><h3>Overall</h3></div><div class="card"><label class="f" for="cm" style="margin-top:0">Overall comments <span style="color:var(--bad)">*</span></label><textarea class="t" id="cm" style="min-height:120px" placeholder="What stood out, strengths, concerns"' + (ro ? ' disabled' : '') + '>' + esc(f.comments === 'null' ? '' : f.comments) + '</textarea>' + (ro ? '' : '<div class="hint" id="cmn"></div>') +
     '<div style="display:flex;gap:14px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><label class="f" for="ov">Overall rating (optional)</label><select class="t" id="ov"' + (ro ? ' disabled' : '') + '><option value="">Average of my scores</option>' + [5,4,3,2,1].map(function(v){ return '<option' + (String(f.rating) === String(v) ? ' selected' : '') + '>' + v + '</option>'; }).join('') + '</select></div>' +
     '<div style="flex:1;min-width:200px"><label class="f" for="rc">Your recommendation (opinion)</label><select class="t" id="rc"' + (ro ? ' disabled' : '') + '>' + recOpts.map(function(o){ return '<option value="' + esc(o) + '"' + (f.rec === o ? ' selected' : '') + '>' + (o || 'No recommendation') + '</option>'; }).join('') + '</select></div></div></div>';
   app.innerHTML = h;
@@ -351,6 +351,8 @@ function viewForm(){
     document.getElementById('q' + k).classList.remove('miss'); document.getElementById('q' + k).classList.add('scored'); upd();
   }; });
   app.querySelectorAll('textarea[data-c]').forEach(function(t){ t.oninput = function(){ var ix = t.dataset.c.split('-'); state.form.sections[ix[0]].questions[ix[1]].comment = t.value; }; });
+  var cmEl = document.getElementById('cm'), cmN = document.getElementById('cmn');
+  if(cmN){ cmEl.oninput = function(){ var n = cmEl.value.trim().length; cmN.textContent = n.toLocaleString('en-IN') + ' of 4,500 characters' + (n > 4500 ? ': shorten it by ' + (n - 4500).toLocaleString('en-IN') : ''); cmN.style.color = n > 4500 ? 'var(--bad)' : ''; }; cmEl.oninput(); }
   bar.hidden = false; document.getElementById('barsave').hidden = ro; document.getElementById('barback').onclick = function(){ loadList(); };
   document.getElementById('barsave').textContent = f.status === 'Submitted' ? 'Update feedback' : 'Save feedback';
   document.getElementById('barsave').onclick = save;
@@ -372,6 +374,7 @@ function save(){
   var cm = document.getElementById('cm').value.trim();
   if(first){ var fq = document.getElementById('q' + first); fq.scrollIntoView({ behavior: RM() ? 'auto' : 'smooth', block:'center' }); setTimeout(function(){ shake(fq); }, RM() ? 0 : 350); toast('Please score every question'); return; }
   if(!cm){ document.getElementById('cm').focus(); shake(document.getElementById('cm')); toast('Please add your overall comments'); return; }
+  if(cm.length > 4500){ document.getElementById('cm').focus(); shake(document.getElementById('cm')); toast('Overall comments are ' + (cm.length - 4500).toLocaleString('en-IN') + ' characters too long. Please shorten them.'); return; }
   var b = document.getElementById('barsave'); b.disabled = true; swapLabel(b, 'Saving…');
   call('save', { rowId: f.rowId, assessmentId: f.assessmentId, answers: answers, comments: cm, overall: document.getElementById('ov').value, rec: document.getElementById('rc').value })
     .then(function(j){ b.disabled = false; if(!j.ok){ swapLabel(b, 'Save feedback'); shake(b); toast(j.error || 'Not saved'); return; } toast(j.edited ? 'Feedback updated in Recruit' : 'Feedback saved in Recruit'); state.tab = 'done'; loadList(); })

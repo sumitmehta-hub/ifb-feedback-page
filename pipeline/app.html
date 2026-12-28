@@ -2021,6 +2021,8 @@ function fbkKey(id){ return 'hp_fb:' + String((S.me && S.me.email) || '').toLowe
 function fbkGet(id){ try{ return JSON.parse(store(fbkKey(id)) || 'null'); }catch(e){ return null; } }
 function fbkRead(fm){ var d = { at: Date.now(), s: {}, c: {}, com: fm.querySelector('.myfb-com').value, rec: fm.querySelector('.myfb-rec').value, ov: ((fm.querySelector('[data-ov][aria-checked="true"]') || {}).dataset || {}).ov || '', why: (fm.querySelector('.myfb-why') || {}).value || '' };
   fm.querySelectorAll('.myfb-q').forEach(function(q){ var on = q.querySelector('[data-qs][aria-checked="true"]'); if(on) d.s[q.dataset.qid] = on.dataset.qs; var c = q.querySelector('.myfb-qc').value; if(c) d.c[q.dataset.qid] = c; }); return d; }
+// Recruit's box holds 6,000; we stop at 4,500. Nothing is cut: typing past it shows how much to shorten
+function comCnt(t, o){ var n = t.value.trim().length; o.textContent = n.toLocaleString('en-IN') + ' of 4,500 characters' + (n > 4500 ? ': shorten it by ' + (n - 4500).toLocaleString('en-IN') : ''); o.style.color = n > 4500 ? 'var(--bad)' : ''; }
 function fbkFill(fm, d){ fm.querySelectorAll('.myfb-q').forEach(function(q){ var id = q.dataset.qid; q.querySelectorAll('[data-qs]').forEach(function(x){ x.setAttribute('aria-checked', String((d.s || {})[id] || '') === x.dataset.qs); }); q.querySelector('.myfb-qc').value = (d.c || {})[id] || ''; });
   fm.querySelector('.myfb-com').value = d.com || ''; fm.querySelector('.myfb-rec').value = d.rec || ''; fm.querySelectorAll('[data-ov]').forEach(function(x){ x.setAttribute('aria-checked', String(d.ov || '') === x.dataset.ov); }); var w = fm.querySelector('.myfb-why'); if(w) w.value = d.why || ''; }
 // the form can't be opened (Recruit down, interview cancelled): show what was typed, so it can still be copied
@@ -2055,7 +2057,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
         '</div><input type="text" class="myfb-qc" maxlength="1500" placeholder="Comment (optional)" value="' + esc(String(q.comment || '').replace(/\s*\n\s*/g, ' ')) + '"></div>'; });
     h += '<div class="fbf2"><label>Recommendation<select class="myfb-rec"><option value="">Pick one</option>' + MYFB_RECS.map(function(r){ return '<option value="' + r + '"' + (r === f.rec ? ' selected' : '') + '>' + recLbl(r) + '</option>'; }).join('') + '</select></label>' +
       '<div class="fbl">Overall rating' + (qs.length ? ' <span class="hint">(optional, else the average)</span>' : '') + '<div class="fbstars myfb-ov" role="radiogroup" aria-label="Overall rating">' + [1,2,3,4,5].map(function(v){ return '<button type="button" role="radio" data-ov="' + v + '" aria-checked="' + (String(v) === String(f.rating)) + '">' + v + '</button>'; }).join('') + '</div></div></div>' +
-      '<label>Overall comments<textarea class="myfb-com" rows="4">' + esc(f.comments || '') + '</textarea></label>' +
+      '<label>Overall comments<textarea class="myfb-com" rows="4">' + esc(f.comments || '') + '</textarea><span class="hint myfb-n"></span></label>' +
       (f.lateEdit ? '<label>Why are you changing it? <span class="hint">(required, the TA team sees it)</span><input type="text" class="myfb-why" maxlength="300" placeholder="e.g. I entered the rating wrongly"></label>' : '') +
       ((f.edits || []).length ? '<div class="fbedits">' + f.edits.map(function(x){ return '<div>✏️ ' + esc(x) + '</div>'; }).join('') + '</div>' : '') +
       '<div class="fbact"><button class="btn primary myfb-save" type="button">' + (f.lateEdit ? 'Save correction' : f.status === 'Pending' ? 'Submit feedback' : 'Save changes') + '</button><button class="btn myfb-cancel" type="button">Cancel</button><span class="hint myfb-out" role="status"></span></div></div>';
@@ -2066,7 +2068,8 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
     var keep = function(){ store(KEY, JSON.stringify(fbkRead(fm))); clearTimeout(FBK.t); FBK.t = setTimeout(push, 4000); };
     if(kept){ fbkFill(fm, kept); store(KEY, JSON.stringify(kept));
       fm.insertAdjacentHTML('afterbegin', '<div class="myfb-kept" role="status">💾 Not submitted yet. We kept what you filled on ' + esc(dt(new Date(kept.at).toISOString(), true)) + '. Check it and submit.</div>'); }
-    fm.addEventListener('input', function(e2){ if(!e2.target.closest('.myfb-ns')) keep(); });
+    var cnt = function(){ comCnt(fm.querySelector('.myfb-com'), fm.querySelector('.myfb-n')); }; cnt();
+    fm.addEventListener('input', function(e2){ cnt(); if(!e2.target.closest('.myfb-ns')) keep(); });
     fm.addEventListener('click', function(e2){ if(e2.target.closest('[data-qs], [data-ov]')) keep(); });
     box.querySelectorAll('.myfb-q').forEach(function(qd){ qd.querySelectorAll('[data-qs]').forEach(function(x){ x.onclick = function(){ qd.querySelectorAll('[data-qs]').forEach(function(y){ y.setAttribute('aria-checked', y === x); }); }; }); });
     box.querySelectorAll('[data-ov]').forEach(function(x){ x.onclick = function(){ var on = x.getAttribute('aria-checked') !== 'true'; box.querySelectorAll('[data-ov]').forEach(function(y){ y.setAttribute('aria-checked', on && y === x); }); ov = on ? x.dataset.ov : ''; }; });
@@ -2318,7 +2321,7 @@ function micGo(btn, el, after){
   var r; try{ r = new AIW.SR(); }catch(e){ return; } r.lang = 'en-IN'; r.continuous = true; r.interimResults = true;
   var base = el.value, fin = '';
   r.onresult = function(ev){ var mid = ''; for(var i = ev.resultIndex; i < ev.results.length; i++){ if(ev.results[i].isFinal) fin += (fin ? ' ' : '') + ev.results[i][0].transcript.trim(); else mid += ev.results[i][0].transcript; }
-    var sep = base && !/\s$/.test(base) ? ' ' : ''; el.value = (base + (fin || mid ? sep : '') + fin + (mid ? (fin ? ' ' : '') + mid : '')).slice(0, +el.getAttribute('maxlength') || 4000); el.dispatchEvent(new Event('input', { bubbles: true })); };
+    var sep = base && !/\s$/.test(base) ? ' ' : ''; el.value = (base + (fin || mid ? sep : '') + fin + (mid ? (fin ? ' ' : '') + mid : '')).slice(0, +el.getAttribute('maxlength') || undefined); el.dispatchEvent(new Event('input', { bubbles: true })); };
   r.onerror = function(ev){ if(ev && /not-allowed|service-not-allowed|audio-capture/.test(ev.error)) toastMsg('The microphone is blocked. Allow it with the 🎤 / 🔒 icon in the address bar, then press 🎤 again.'); };
   r.onend = function(){ btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); if(AIW.rec && AIW.rec.r === r) AIW.rec = null; if(after && fin) after(); };
   try{ r.start(); AIW.rec = { r: r, btn: btn }; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); hit('dictate'); }catch(e){} }
@@ -3242,7 +3245,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   pan.innerHTML = '<div class="fbform"><h4>Edit ' + esc(f.who || 'interviewer') + '\'s feedback</h4>' +
     '<div class="fbf2"><label>Recommendation<select id="fbeRec">' + RECS.map(function(r){ return '<option value="' + r + '"' + (r === f.rec ? ' selected' : '') + '>' + recLbl(r) + '</option>'; }).join('') + '</select></label>' +
     '<label>Rating<div class="fbstars" role="radiogroup" aria-label="Rating">' + [1,2,3,4,5].map(function(n){ return '<button type="button" role="radio" data-fbr="' + n + '" aria-checked="' + (String(n) === String(f.rating)) + '">' + n + '</button>'; }).join('') + '</div></label></div>' +
-    '<label>Comments<textarea id="fbeCom" rows="4">' + esc(clean) + '</textarea></label>' +
+    '<label>Comments<textarea id="fbeCom" rows="4">' + esc(clean) + '</textarea><span class="hint" id="fbeN"></span></label>' +
     '<label>Why is it changing? <span class="hint">(saved with the change)</span><input id="fbeWhy" type="text" maxlength="300" placeholder="e.g. Interviewer asked to correct the rating after review"></label>' +
     '<div class="hint">The Recruit evaluation stays as filed. The change is saved on this feedback, marked as edited, and added as a note on the candidate.</div>' +
     '<div class="fbact"><button class="btn primary" type="button" id="fbeSave">Save correction</button><button class="btn" type="button" id="fbeCancel">Cancel</button><span class="hint" id="fbeOut" role="status"></span></div></div>';
@@ -3250,12 +3253,14 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   // 27 Dec: an unsaved correction is kept on this device too
   if(ed){ rt = ed.rt; q('fbeRec').value = ed.rec; q('fbeCom').value = ed.com; q('fbeWhy').value = ed.why; pan.querySelectorAll('[data-fbr]').forEach(function(y){ y.setAttribute('aria-checked', y.dataset.fbr === rt); });
     pan.firstChild.insertAdjacentHTML('afterbegin', '<div class="myfb-kept" role="status">💾 Not saved yet. We kept what you changed on ' + esc(dt(new Date(ed.at).toISOString(), true)) + '.</div>'); }
+  comCnt(q('fbeCom'), q('fbeN')); q('fbeCom').addEventListener('input', function(){ comCnt(q('fbeCom'), q('fbeN')); });
   var ekeep = function(){ store(EK, JSON.stringify({ at: Date.now(), rt: rt, rec: q('fbeRec').value, com: q('fbeCom').value, why: q('fbeWhy').value })); };
   pan.firstChild.addEventListener('input', ekeep); pan.firstChild.addEventListener('click', function(e2){ if(e2.target.closest('[data-fbr]')) ekeep(); });
   pan.querySelectorAll('[data-fbr]').forEach(function(x){ x.onclick = function(){ rt = x.dataset.fbr; pan.querySelectorAll('[data-fbr]').forEach(function(y){ y.setAttribute('aria-checked', y === x); }); }; });
   document.getElementById('fbeCancel').onclick = function(){ store(EK, null); viewCandidate(); };
   document.getElementById('fbeSave').onclick = function(){ var sv = this, out = document.getElementById('fbeOut'), why = document.getElementById('fbeWhy').value.trim();
     if(why.length < 5){ out.style.color = 'var(--bad)'; out.textContent = 'Write why it is changing.'; document.getElementById('fbeWhy').focus(); return; }
+    if(q('fbeCom').value.trim().length > 4500){ out.style.color = 'var(--bad)'; out.textContent = 'The comments are too long for Recruit. Shorten them a little.'; q('fbeCom').focus(); return; }
     sv.disabled = true; sv.textContent = 'Saving…'; out.textContent = '';
     post('fbedit', { rowId: f.rowId, rec: document.getElementById('fbeRec').value, rating: rt, comments: document.getElementById('fbeCom').value, reason: why }).then(function(r){
       if(!r.ok){ sv.disabled = false; sv.textContent = 'Save correction'; out.style.color = 'var(--bad)'; out.textContent = r.error || 'Could not save'; return; }
