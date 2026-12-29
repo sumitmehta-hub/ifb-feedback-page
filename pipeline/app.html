@@ -1283,7 +1283,10 @@ function route(first){
     window.__hpFromLink = true; hit('fromlink'); var noIv = function(){ toastMsg('Could not open that interview. Pick it from the list.'); }; var lraw = (hl.get('c') || '').trim(), lcode = /^ZR_\d+_CAND$/i.test(lraw) ? lraw : '', lc = /^\d{5,25}$/.test(lraw) ? lraw : '', li = /^\d{5,25}$/.test(hl.get('iv') || '') ? hl.get('iv') : '', base = location.pathname + location.search;
     var lsh = /^[a-f0-9]{32}$/.test(hl.get('sh') || '') ? hl.get('sh') : '';
     // 7 Dec: a candidate shared for review (anyone it was shared with, TA or not): open it read-only over their home page
-    if(lsh){ history.replaceState(null, '', base + (S.ta || S.admin ? '#view=work' : '#view=mine')); setTimeout(function(){ openShared(lsh); }, 900); }
+    var lfb = /^\d{5,25}$/.test(hl.get('fb') || '') ? hl.get('fb') : '';
+    // 30 Dec (Sumit): the reminders open the person's own feedback form (fb = interview id) or My availability (av), TA or not
+    if(lfb || hl.get('av')){ history.replaceState(null, '', base + '#view=mine'); setTimeout(function(){ if(lfb) fbFromLink(lfb); else avFromLink(); }, 0); }
+    else if(lsh){ history.replaceState(null, '', base + (S.ta || S.admin ? '#view=work' : '#view=mine')); setTimeout(function(){ openShared(lsh); }, 900); }
     else if(!S.ta && !S.admin){ history.replaceState(null, '', base + '#view=mine'); if(lc) setTimeout(function(){ openIvCand(lc); }, 900); }
     else if(!li && hl.get('ivn')){ history.replaceState(null, '', base + '#view=iv'); var ivq = { name: hl.get('ivn'), job: hl.get('ivj') || '', round: hl.get('ivr') || '' };
       post('ivfind', ivq).then(function(r){ if(!r || !r.ok){ toastMsg('Could not find that interview here'); return; } var t2 = 0; (function waitIv2(){ if(S.page === 'iv' && S.ivs && !document.querySelector('#main .loading')) setTimeout(function(){ openIvCard(r.ivId); }, 300); else if(t2++ < 40) setTimeout(waitIv2, 300); else noIv(); })(); }).catch(noIv); }
@@ -1818,6 +1821,15 @@ function goMine(fromRoute){ hit('mine'); SPL.done(); if(S.page !== 'mine') pageT
     teamFetch().catch(function(){}).then(function(){ if(S.page === 'mine' && seq === MI.seq) miShell(main, seq); }); return; }
   miShell(main, seq);
 }
+// links from the reminders: wait until the lists above have loaded, so the page does not move away from the spot afterwards
+function mineReady(done, av){ var n = 0; (function w(){ if(S.page !== 'mine') return; var l = document.getElementById('miList'); if((l && !l.querySelector('.loading') && MYFB.loaded && (!av || document.querySelector('#avbox h3'))) || ++n > 60) return done(); setTimeout(w, 250); })(); }
+function spotAt(el){ el.style.scrollMarginTop = '12px'; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600); }
+function avFromLink(){ mineReady(function(){ var el = document.getElementById('avbox'); if(el) spotAt(el); }, true); }
+function fbFromLink(iv){ mineReady(function(){ var due = document.querySelector('.mi-row.due[data-ivrow="' + iv + '"]'), row = due && due.querySelector('[data-myfb], [data-myfbnew]') ? due : document.querySelector('.mi-row.myfb[data-myfbiv="' + iv + '"]') || due;
+  if(!row){ toastMsg('Nothing is waiting for you on that interview'); return; }
+  if(row.offsetParent === null){ var all = row.closest('section').querySelector('.mi-showall'); if(all) all.click(); }
+  // a form that is not there yet (data-myfbnew) is made only when the person presses the button themself
+  spotAt(row); var b = row.querySelector('[data-myfb], [data-myfbv]'); if(b) b.click(); }); }
 var MI = { seq: 0, key: '', j: null, at: 0 };   // the last My interviews answer, in this tab only
 function miForget(){ MI.j = null; MYFB.ask = null; }
 // "None yet: …" names the empty sections; each section reports in its own time
