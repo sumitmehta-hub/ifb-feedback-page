@@ -842,7 +842,7 @@ body.sidec .shell{grid-template-columns:0 1fr}body.sidec .side{visibility:hidden
 .wn-ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);background:var(--bg);font-size:13.5px;color:var(--ink2)}.wn-ft .btn{margin-left:auto}
 .wn-spot{box-shadow:0 0 0 3px var(--brand),0 0 0 8px rgba(134,68,240,.18)!important;transition:box-shadow .3s}
 @media (max-width:700px){.wnb .wnl{display:none}.wnb{padding:6px 9px}.wn-ov{padding:0}.wn-md{max-width:none;max-height:none;height:100dvh;border-radius:0}.wn-hd{padding:18px 48px 14px}.wn-t{font-size:17px}
-  .wn-bd{grid-template-columns:1fr;flex:1;align-content:start}.wn-mo{flex:0 0 auto;align-self:center;padding:0 2px}.wn-ls{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.wn-it{width:auto;flex:0 0 auto;padding:7px 10px}.wn-it .wn-new{display:none}}
+  .wn-bd{grid-template-columns:1fr;grid-template-rows:max-content auto;flex:1;align-content:start}.wn-mo{flex:0 0 auto;align-self:center;padding:0 2px}.wn-ls{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:10px}.wn-it{width:auto;flex:0 0 auto;padding:7px 10px}.wn-it .wn-new{display:none}}
 @media (prefers-reduced-motion:reduce){.wn-pg{display:none}}
 /* My interviews tidy (26 Nov): tiles like the overview's, one line per weekday, limits on one row, Team availability as a button */
 .mi-k{display:flex;flex-direction:column;gap:2px;border-left:1px solid var(--line);border-top:4px solid var(--brand);padding:12px 16px}
@@ -5442,7 +5442,12 @@ var WN_D = { work: '11-26', book: '11-26', remind: '11-26', iv: '11-26', nums: '
 window.HPNews = { goodfit: function(day, ru){ if(WN_D.goodfit || !/^\d{4}-\d\d-\d\d$/.test(day || '')) return; WN_D.goodfit = day; WN_FRESH.push('goodfit');
   TA.unshift({ id: 'goodfit', ic: '🧪', name: 'GoodFit tests, inside the Pipeline', isNew: true, where: 'Candidate → GoodFit · Screening → tick → Send GoodFit · My work', spot: function(){ return document.getElementById('gfBox'); },
     text: 'Send a GoodFit test, see who has started, and read the scores and the reasons without leaving the candidate. Finished tests come to My work by themselves.',
-    bul: ['Optional: jobs that do not use GoodFit work as before'].concat(ru && ru.sent ? ['Sending a test moves the person to Technical Assessment; a finished one moves them to Submitted'] : [], ru && ru.finish ? ['If a test was sent, finish it before the next booking, or write why you go ahead'] : [], ['Several people at once: tick them in Screening'], ru && ru.meet ? ['Interviews held on GoodFit show Join on GoodFit'] : [], ru && ru.miss ? ['My work lists GoodFit interviews that Recruit does not have. Already held? Press Add held interview: the date and time come from GoodFit, and the candidate gets no email'] : [], ['My work lists people rejected in GoodFit but still open in Recruit. Reject them with a reason, or press Still in process']) }); dot(); } };
+    bul: ['Optional: jobs that do not use GoodFit work as before'].concat(ru && ru.sent ? ['Sending a test moves the person to Technical Assessment; a finished one moves them to Submitted'] : [], ru && ru.finish ? ['If a test was sent, finish it before the next booking, or write why you go ahead'] : [], ['Several people at once: tick them in Screening'], ru && ru.meet ? ['Interviews held on GoodFit show Join on GoodFit'] : [], ru && ru.miss ? ['My work lists GoodFit interviews that Recruit does not have. Already held? Press Add held interview: the date and time come from GoodFit, and the candidate gets no email'] : [], ['My work lists people rejected in GoodFit but still open in Recruit. Reject them with a reason, or press Still in process']) });
+  if(ru && ru.meet){ WN_D.gfmoved = '12-29'; WN_FRESH.push('gfmoved');
+    TA.unshift({ id: 'gfmoved', ic: '⏰', name: 'Interview moved in GoodFit? Fix Recruit in one click', isNew: true, where: 'My work · Interviews · the interview card', go: 'iv', spot: function(){ var s = document.querySelector('.ivseg'); return s && (document.querySelector('[data-gfmv]') || s); },
+      text: 'When an interview is rescheduled in GoodFit, its row now says ⚠ Moved in GoodFit, with the new date and time. Press Use GoodFit’s time to correct Recruit.',
+      bul: ['Recruit tells the panel. Nothing changes in GoodFit', 'More than one call it could be? Press Choose the right time and pick it', 'Nothing changes until you press the button', 'Changed the time in Recruit only? It says GoodFit still has the old time, so you can move it there too'] }); }
+  dot(); } };
 function wnDate(f){ var d = WN_D[f.id]; return d ? new Date((d.length > 5 ? d : '2026-' + d) + 'T00:00:00+05:30') : new Date(0); }
 function wnAge(f){ return Date.now() - wnDate(f); }
 function storeOk(){ try{ localStorage.setItem('hp_wn_t', '1'); localStorage.removeItem('hp_wn_t'); return true; }catch(e){ return false; } }
@@ -5471,8 +5476,9 @@ function next(){ if(!play) return; if(idx >= LIST.length - 1){ stop(); return; }
 function stop(){ play = false; if(ov) ov.querySelectorAll('.wn-pg').forEach(function(e){ e.remove(); }); }
 function select(i){ play = false; idx = (i + LIST.length) % LIST.length; draw(); var t = document.getElementById('wn-' + LIST[idx].id); if(t) t.focus(); }
 function showMe(){ var f = LIST[idx]; close(true); try{ if(f.go && window.HP && HP.go[f.go]) HP.go[f.go](); }catch(e){}
-  var tries = 0; (function ring(){ var el = f.spot && f.spot(); if(!el){ if(++tries < 20) return setTimeout(ring, 250); /* 30 Nov QA: never a silent dead click */ try{ HP.toast('Open a candidate first: it is under ' + (f.where || 'the candidate window')); }catch(e){} return; }
-    el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600); })(); }
+  var tries = 0, again = 0; (function ring(){ var el = f.spot && f.spot(); if(!el){ if(++tries < 20) return setTimeout(ring, 250); /* 30 Nov QA: never a silent dead click */ try{ HP.toast('Open a candidate first: it is under ' + (f.where || 'the candidate window')); }catch(e){} return; }
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600);
+    if(!again){ again = 1; tries = 0; var n = 0, iv = setInterval(function(){ if(!el.isConnected){ clearInterval(iv); ring(); } else if(++n > 7) clearInterval(iv); }, 300); } })(); }   // a list that redraws with fresh data drops the highlight: put it back once
 function open(auto){
   var st = state(), fresh = unseen(st), firstTime = !st.seen.length; if(auto){ st.lastAuto = Date.now(); save(st); }
   if(window.HP && HP.hit) HP.hit('whatsnew');
