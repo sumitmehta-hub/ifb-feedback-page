@@ -2025,6 +2025,11 @@ function filledHtml(f, ev){ var h = '';
   if(ev) h += '<div class="sec" style="margin-top:12px">Recruit evaluation</div>' + evalPanel(ev);
   else if(f && f.status === 'Filed in Recruit') h += '<div class="hint" style="margin-top:6px">The evaluation is filed in Recruit; open it there to read it.</div>';
   return h; }
+// one box per feedback row, always right under the row that was clicked: My interviews can show the same interview in Coming up and in My feedback
+function fbBox(b, id){ var box = document.getElementById('myfbf' + id), host = b.closest('.qrow, .mi-row, .sq-row, .ivrow, .round');
+  if(!box && host){ box = document.createElement('div'); box.className = 'myfb-form'; box.id = 'myfbf' + id; box.hidden = true; }
+  if(box && host && host.nextElementSibling !== box){ box.hidden = true; host.insertAdjacentElement('afterend', box); }
+  return box; }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfbnew]'); if(!b) return; e.preventDefault(); if(b.disabled) return;
   var lbl = b.textContent; b.disabled = true; b.textContent = 'Opening…';
   post('myfbensure', { ivId: b.dataset.myfbnew }).then(function(j){ b.disabled = false; b.textContent = lbl;
@@ -2032,7 +2037,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
     b.removeAttribute('data-myfbnew'); b.dataset.myfb = j.rowId; b.click(); })
     .catch(function(e2){ b.disabled = false; b.textContent = lbl; toastMsg(e2.message); }); });
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfbv]'); if(!b) return; e.preventDefault();
-  var id = b.dataset.myfbv, box = document.getElementById('myfbf' + id); if(!box) return;
+  var id = b.dataset.myfbv, box = fbBox(b, id); if(!box) return;
   if(!box.hidden && box.dataset.mode === 'view'){ box.hidden = true; box.innerHTML = ''; box.dataset.mode = ''; b.textContent = '👁 View feedback'; return; }
   document.querySelectorAll('.myfb-form').forEach(function(x){ x.hidden = true; x.innerHTML = ''; x.dataset.mode = ''; });
   document.querySelectorAll('[data-myfbv]').forEach(function(x){ x.textContent = '👁 View feedback'; });
@@ -2064,9 +2069,8 @@ function fbkText(d){ if(!d) return ''; var t = [d.rec ? 'Recommendation: ' + rec
   return t ? '<div class="myfb-kept"><div>What you filled is still kept here:</div><textarea rows="5" readonly aria-label="What you filled">' + esc(t) + '</textarea></div>' : ''; }
 function fbkBtns(){ document.querySelectorAll('button[data-myfb]').forEach(function(b){ if(/Give feedback|Finish feedback/.test(b.textContent)) b.textContent = fbkGet(b.dataset.myfb) ? '✍️ Finish feedback' : '✍️ Give feedback'; }); }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-myfb]'); if(!b) return; e.preventDefault();
-  var id = b.dataset.myfb, box = document.getElementById('myfbf' + id);
+  var id = b.dataset.myfb, box = fbBox(b, id);
   // 28 Nov: the same form also opens from My work and today's interviews: put it right under that row
-  if(!box){ var host = b.closest('.qrow, .mi-row, .sq-row, .ivrow, .round'); if(host){ box = document.createElement('div'); box.className = 'myfb-form'; box.id = 'myfbf' + id; box.hidden = true; host.insertAdjacentElement('afterend', box); } }
   if(!box) return;
   if(!box.hidden && box.dataset.mode !== 'view'){ box.hidden = true; box.innerHTML = ''; return; }
   document.querySelectorAll('.myfb-form').forEach(function(x){ x.hidden = true; x.innerHTML = ''; x.dataset.mode = ''; x.classList.remove('myfb-view'); });
