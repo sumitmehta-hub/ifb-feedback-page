@@ -180,6 +180,8 @@ body.previewing [data-qremind],body.previewing [data-qfile],body.previewing [dat
 @keyframes fanIn{from{opacity:0;transform:perspective(900px) translateY(18px) rotateX(-14deg) translateZ(-40px)}to{opacity:1;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:no-preference){.fbin{animation:rise .3s ease-out}}
+.myfb-live{padding:9px 12px;border-radius:10px;background:var(--brand-ll);color:var(--ink2);font-size:13.75px}
 @keyframes growX{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .hldp{width:min(600px,94vw)!important}.hldb{overflow:auto;padding:4px 18px 18px;display:grid;gap:10px}.hld-w{font-size:15px;background:var(--brand-ll);border-radius:12px;padding:10px 12px}.hld-n{font-size:13.75px;line-height:1.5;color:var(--ink2)}.hld-n.bad{color:var(--bad)}.hld-c{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;cursor:pointer}.hld-c input{margin-top:3px;width:17px;height:17px;accent-color:var(--brand)}.hld-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}.hldb .ivp-h{margin:4px 0 -4px}.hldb .nx-assess{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:700}.hldb .nx-assess select{max-width:100%;min-width:0;font-weight:500}.hldb .sl-sug{z-index:3}.hld-ok{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.5}.hld-t{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff;font-weight:800;animation:hldPop .32s cubic-bezier(.2,1.5,.4,1)}@keyframes hldPop{from{transform:scale(.4);opacity:0}}@media (prefers-reduced-motion:reduce){.hld-t{animation:none}}
 .pnlp{width:min(820px,94vw)}.pnlb{overflow:auto;padding:0 0 4px}.pnl-hd{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:16px 18px 10px;border-bottom:1px solid var(--line)}.pnl-hd h3{margin:0 0 4px;font-size:17px}.pnl-note{margin:10px 18px 0;padding:8px 12px;border-radius:10px;background:var(--brand-ll);color:var(--ink);font-size:13.75px}.pnl-rows{display:grid;gap:2px;padding:8px 18px}.pnl-row{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pnl-row:last-child{border-bottom:0}.pnl-lbl{font-weight:800;color:var(--ink);padding-top:4px}.pnl-who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pnl-who .mav{width:28px;height:28px;font-size:12px}.pnl-rd{display:inline-flex;gap:4px;flex-wrap:wrap}.pnl-sug{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}.pnl-s{cursor:pointer;font:inherit;font-size:13.5px}.pnl-s.on{background:var(--brand);color:#fff;border-color:var(--brand)}.pnl-s b{margin-left:2px}.pnl-q{margin-top:6px;max-width:360px}.pnl-q input{width:100%;font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px}.pnl-team{padding:0 18px 8px}.pnl-ft{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:#fff}.pnl-tell{display:flex;gap:6px;align-items:center;font-size:13.75px;color:var(--ink2)}.pnlcard{padding:10px 14px}.pnl-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pnl-line>.hint{margin-right:6px;cursor:help}.pnl-jc{cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink)}.pnl-jc:hover:not(:disabled){background:var(--brand-ll);border-color:var(--brand)}.pnl-jc:disabled{opacity:.55;cursor:not-allowed}.pnl-more{padding:2px 18px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pnlcard .pnl-jrow{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}@media (max-width:560px){.pnl-row{grid-template-columns:1fr}.pnlcard .pnl-jrow{grid-template-columns:1fr auto}}
@@ -1040,7 +1042,24 @@ var RC = 'https://recruit.zoho.in/recruit/leegality/EntityInfo.do?module=';
 function myFbBtn(ivId){ if(!MYFB.mine){ fbGivePrefetch(); return ''; } var r = MYFB.mine.filter(function(x){ return String(x.ivId) === String(ivId); })[0];
   return r ? '<button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(r.rowId) + '">✍️ ' + (fbkGet(r.rowId) ? 'Finish' : 'Give') + ' feedback</button>' : ''; }
 function myFbInject(){ (MYFB.mine || []).forEach(function(r){ if(!r.ivId) return;
-  document.querySelectorAll('.ivrow [data-ivcard="' + r.ivId + '"], .round[data-iv="' + r.ivId + '"] [data-ivcard]').forEach(function(b){ if(b.parentNode.querySelector('[data-myfb]')) return; b.insertAdjacentHTML('beforebegin', myFbBtn(r.ivId)); }); }); fbkBtns(); }
+  document.querySelectorAll('.ivrow [data-ivcard="' + r.ivId + '"], .round[data-iv="' + r.ivId + '"] [data-ivcard]').forEach(function(b){ if(b.parentNode.querySelector('[data-myfb]')) return; b.insertAdjacentHTML('beforebegin', myFbBtn(r.ivId)); }); }); fbLiveSync(); fbkBtns(); }
+// 31 Dec (Rashika: "how can I fill it while I'm taking the interview?"): Give feedback from the start time, not only after the end. The row is
+// made on the click (myfbensure). Drawn hidden, shown by fbLiveSync at the start time, so nobody has to reload during a call
+function fbLive(v, cls, mine){ var pn = pnOf(v), me = pn && pn.ppl.find(function(x){ return x.email === String((S.me && S.me.email) || '').toLowerCase(); }), nm = String((S.me && S.me.name) || '').toLowerCase().trim();
+  if(!mine && !(nm && (v.panel || []).some(function(x){ return String(x).toLowerCase().trim() === nm; }))) return '';
+  if(/cancel|no.?show/i.test(v.status || '') || (me ? me.st !== 'pending' : v.reviewed)) return '';
+  Promise.resolve().then(fbLiveSync);   // once this drawing is on the page
+  return '<button class="btn ' + cls + ' primary" type="button" data-stop="1" hidden data-fbat="' + new Date(v.start).getTime() + '" data-myfbnew="' + esc(v.id) + '">✍️ Give feedback</button>'; }
+function fbLiveSync(){ var mi = S.page === 'mine', rows = mi ? MYFB.loaded && MYFB.rows : MYFB.all, by = {}; if(!rows) return; rows.forEach(function(r){ if(r.ivId) by[r.ivId] = r; });
+  document.querySelectorAll('[data-fbat][data-myfbnew]').forEach(function(b){ var iv = b.dataset.myfbnew, r = by[iv];
+    // answered already, or the usual button for this interview is next to it
+    if((r && r.status !== 'Pending') || b.parentNode.querySelector('[data-myfb]')) return b.remove();
+    if(mi && MYFB.as){ b.disabled = true; b.removeAttribute('data-myfbnew'); b.title = String(S.viewAs || '').split(' ')[0] + ' sees this button and fills it in their own My interviews'; b.hidden = +b.dataset.fbat > Date.now(); return; }
+    if(r && fbkGet(r.rowId) && !b.disabled) b.textContent = '✍️ Finish feedback';
+    if(b.hidden && +b.dataset.fbat <= Date.now()){ b.hidden = false; b.classList.add('fbin'); } }); }
+setInterval(fbLiveSync, 15000);
+// answered: keep My work and Interviews from offering it again before their lists are read again
+function fbDone(id, iv){ if(MYFB.all) MYFB.all = MYFB.all.filter(function(x){ return x.rowId !== id; }).concat({ rowId: id, ivId: iv || '', status: 'Submitted' }); }
 var root = document.getElementById('root');
 function store(k, v){ try{ if(v === undefined) return localStorage.getItem(k); if(v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){ return null; } }
 var S = { token: store('hire_t') || '', me: null, jobs: null, scope: 'mine', jobId: '', job: null, rows: null, q: '', jq: '', showAll: false, older: false, onlyMine: false, jstat: 'open', admin: false, page: 'home', ivs: null, view: store('hire_view') || 'board', stage: '', sort: { k: 'Updated_On', d: -1 }, visible: [], candId: '', cache: {} };
@@ -1825,10 +1844,11 @@ function goMine(fromRoute){ hit('mine'); SPL.done(); if(S.page !== 'mine') pageT
 function mineReady(done, av){ var n = 0; (function w(){ if(S.page !== 'mine') return; var l = document.getElementById('miList'); if((l && !l.querySelector('.loading') && MYFB.loaded && (!av || document.querySelector('#avbox h3'))) || ++n > 60) return done(); setTimeout(w, 250); })(); }
 function spotAt(el){ el.style.scrollMarginTop = '12px'; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('wn-spot'); setTimeout(function(){ el.classList.remove('wn-spot'); }, 2600); }
 function avFromLink(){ mineReady(function(){ var el = document.getElementById('avbox'); if(el) spotAt(el); }, true); }
-function fbFromLink(iv){ mineReady(function(){ var due = document.querySelector('.mi-row.due[data-ivrow="' + iv + '"]'), row = due && due.querySelector('[data-myfb], [data-myfbnew]') ? due : document.querySelector('.mi-row.myfb[data-myfbiv="' + iv + '"]') || due;
+function fbFromLink(iv){ mineReady(function(){ var due = document.querySelector('.mi-row.due[data-ivrow="' + iv + '"], .mi-row[data-ivup="' + iv + '"]'), row = due && due.querySelector('[data-myfb], [data-myfbnew]:not([hidden])') ? due : document.querySelector('.mi-row.myfb[data-myfbiv="' + iv + '"]') || due;
   if(!row){ toastMsg('Nothing is waiting for you on that interview'); return; }
   if(row.offsetParent === null){ var all = row.closest('section').querySelector('.mi-showall'); if(all) all.click(); }
   // a form that is not there yet (data-myfbnew) is made only when the person presses the button themself
+  if(row.querySelector('[data-myfbnew][hidden]')) toastMsg('Give feedback opens here when the interview starts');
   spotAt(row); var b = row.querySelector('[data-myfb], [data-myfbv]'); if(b) b.click(); }); }
 var MI = { seq: 0, key: '', j: null, at: 0 };   // the last My interviews answer, in this tab only
 function miForget(){ MI.j = null; MYFB.ask = null; }
@@ -1866,8 +1886,8 @@ function miPaint(j){ var kp = document.getElementById('miKpis'), list = document
     var miItem = function(v){ return { href: RC + 'Interviews&id=' + v.id, candId: v.candId, jobId: v.jobId, name: v.cand, job: v.job, detail: esc(String(v.round || '').replace(/ Interview$/, '')) + ' · ' + esc(dayLabel(v.start)) + ' ' + esc(timeOf(v.start)) + (v.reviewed ? ' · <b class="tok">filed</b>' : '') }; };
     var when = function(v){ var d = new Date(v.start); return '<div class="mi-when"><b>' + esc(d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: IZ })) + '</b><span>' + esc(timeOf(v.start)) + (v.end ? ' → ' + esc(timeOf(v.end)) : '') + '</span></div>'; };
     var row = function(v, kind){ var r = String(v.round).replace(/ Interview$/, ''), soon = kind === 'up' && new Date(v.start).getTime() - Date.now() < 15 * 60000;
-      return '<div class="mi-row' + (kind === 'due' ? ' due' : '') + '"' + (kind === 'due' ? ' data-ivrow="' + esc(v.id) + '"' : '') + '>' + when(v) + '<div class="mi-main"><b>' + esc(v.cand) + '</b><span>' + esc(r) + ' · ' + esc(v.job) + (v.owner ? ' · TA: ' + esc(v.owner) : '') + '</span></div><div class="mi-acts">' +
-        (kind === 'up' && v.url ? '<a class="btn mb mjoin' + (soon ? ' joinb' : '') + '" href="' + esc(v.url) + '" target="_blank" rel="noopener">🎥 Join</a>' : '') +
+      return '<div class="mi-row' + (kind === 'due' ? ' due' : '') + '"' + (kind === 'due' ? ' data-ivrow="' + esc(v.id) + '"' : ' data-ivup="' + esc(v.id) + '"') + '>' + when(v) + '<div class="mi-main"><b>' + esc(v.cand) + '</b><span>' + esc(r) + ' · ' + esc(v.job) + (v.owner ? ' · TA: ' + esc(v.owner) : '') + '</span></div><div class="mi-acts">' +
+        (kind === 'up' && v.url ? '<a class="btn mb mjoin' + (soon ? ' joinb' : '') + '" href="' + esc(v.url) + '" target="_blank" rel="noopener">🎥 Join</a>' : '') + (kind === 'up' ? fbLive(v, 'mb', true) : '') +
         (kind === 'due' ? '<a class="btn mb primary mrec" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener">✍️ Fill evaluation in Recruit</a>' : '<a class="btn mb mq" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener">📋 Questions & details ↗</a>') +
         '<button class="btn mb mcand" type="button" data-ivcand="' + esc(v.candId) + '">👤 Open candidate</button>' +
         (/blitz/i.test(r) ? '' : '<button class="btn mb mer" type="button" data-earlier="' + esc(v.id) + '" aria-expanded="false">📚 Earlier rounds</button>') + '</div></div>'; };
@@ -1920,7 +1940,7 @@ function openHm(id, why){
     S.cj = j; S.candId = j.candidate.id; viewCandidate(); })
     .catch(function(e){ shell('<div class="card err">' + esc(e.message) + '</div>'); });
 }
-var MYFB = { rows: [], open: '', mine: null, mineAt: 0, ask: null };
+var MYFB = { rows: [], open: '', mine: null, mineAt: 0, ask: null, all: null };
 // the page and the reminder both need this list: one request, shared for 20 s and dropped by miForget as soon as something is saved
 function myfbAsk(as){ var c = MYFB.ask; if(c && c.as === as && c.at > Date.now() - 20000) return c.p; c = MYFB.ask = { as: as, at: Date.now(), p: post('myfb', as ? { as: as } : {}) };
   var drop = function(){ if(MYFB.ask === c) MYFB.ask = null; }; c.p.then(function(j){ if(!j || !j.ok) drop(); }, drop); return c.p; }
@@ -1929,7 +1949,7 @@ function fbGivePrefetch(){ if(MYFB.loading || (MYFB.mineAt && Date.now() - MYFB.
   var gone = function(){ MYFB.failed = true; var h = document.querySelector('.fbgive.wmh'); if(h) h.remove(); };
   myfbAsk('').then(function(j){ MYFB.loading = false; MYFB.mineAt = Date.now(); if(!j || !j.ok) return gone(); MYFB.failed = false;
     var was = MYFB.mine ? JSON.stringify(MYFB.mine) : 'not loaded', now = Date.now();
-    MYFB.mine = (j.rows || []).filter(function(r){ return r.status === 'Pending' && r.end && new Date(r.end).getTime() < now; }).sort(function(a, b){ return String(b.end).localeCompare(String(a.end)); });
+    MYFB.all = j.rows || []; MYFB.mine = MYFB.all.filter(function(r){ return r.status === 'Pending' && r.end && new Date(r.end).getTime() < now; }).sort(function(a, b){ return String(b.end).localeCompare(String(a.end)); });
     myFbInject(); if(JSON.stringify(MYFB.mine) !== was && S.page === 'work' && !document.querySelector('.myfb-form:not([hidden])')) viewWork(); }).catch(function(){ MYFB.loading = false; gone(); }); }
 var MYFB_RECS = ['Strong Hire', 'Move to next round', 'On-Hold', 'Rejected', 'Strong Reject'];
 function myfbStat(r){ return r.status === 'Pending' ? '<span class="chip br rwarn">To fill</span>' : r.status === 'Filed in Recruit' ? '<span class="chip br">Filled in Recruit</span>' : r.status === 'Note in Recruit' ? '<span class="chip br rwarn">Note, not filed</span>' : r.status === 'Cancelled' ? '<span class="chip">Cancelled</span>' : '<span class="chip br rok">Submitted</span>'; }
@@ -1965,7 +1985,7 @@ function miFbBtns(){
       document.querySelectorAll('.mi-row.due[data-ivrow="' + r.ivId + '"]').forEach(function(row){ if(row.querySelector('[data-myfb], .ns-done')) return;
         var rec = row.querySelector('.mrec'); if(rec){ rec.classList.remove('primary', 'mrec'); rec.classList.add('mq'); rec.textContent = 'Fill in Recruit ↗'; }
         var acts = row.querySelector('.mi-acts'); if(acts) acts.insertAdjacentHTML('afterbegin', roV ? '<button class="btn mb primary" type="button" disabled title="' + esc(whoV) + ' sees this button and fills it in their own My interviews">✍️ Give feedback</button>' : '<button class="btn mb primary" type="button" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button>'); }); });
-    fbkBtns();
+    fbLiveSync(); fbkBtns();
 }
 /* 30 Nov (Sumit): the whole My feedback row is clickable: your own row opens the form, someone else's (Recruiter filter) opens the interview */
 document.addEventListener('click', function(e){ var row = e.target.closest && e.target.closest('.qrow.fbg-row'); if(!row || e.target.closest('a, button, .myfb-form')) return; var b = row.querySelector('[data-myfb]'); if(b) b.click(); });
@@ -2060,6 +2080,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
     if(!f.canEdit){ box.innerHTML = '<div class="hint">' + (f.rec === 'No Show' ? 'Marked as No Show: the candidate didn\'t show up, so no feedback is needed.' : 'This feedback can\'t be changed (the interview was cancelled or you were removed from it).') + '</div>' + fbkText(kept); return; }
     var qs = []; (f.sections || []).forEach(function(sec){ (sec.questions || []).forEach(function(q){ qs.push({ sec: sec.title, q: q }); }); });
     var h = '<div class="fbform">' + (f.lateEdit ? '<div class="myfb-late">🔒 The evaluation is already filed in Recruit. You can still correct your feedback: say why, and the TA team gets the change and it\'s noted on the candidate.</div>' : '');
+    if(f.status === 'Pending' && new Date(f.end || 0).getTime() > Date.now()) h += '<div class="myfb-live">💾 Saved as you type. Submit when the call is over.</div>';
     // 2 Dec (TA ask): the candidate didn't show up: no ratings, one confirm (ifb_page_api "noshow")
     if(f.status === 'Pending' && !f.lateEdit) h += '<details class="myfb-ns"><summary>Candidate didn\'t show up?</summary><p class="hint">No ratings needed. The candidate moves to this round\'s No Show status, the interview is cancelled in Recruit and the TA team is told.</p>' +
       '<label>Anything to add? <span class="hint">(optional)</span><input type="text" class="myfb-nsn" maxlength="300" placeholder="e.g. waited 15 min, no reply on call"></label><div class="fbact"><button class="btn myfb-nsgo" type="button">Confirm no show</button><span class="hint myfb-nsout" role="status"></span></div></details>';
@@ -2081,7 +2102,8 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
       post('myfbkeep', { rowId: id, draft: JSON.parse(d) }).then(function(r){ if(r.ok) sent = d; }).catch(function(){}).then(function(){ busy = false; }); };
     var keep = function(){ store(KEY, JSON.stringify(fbkRead(fm))); clearTimeout(FBK.t); FBK.t = setTimeout(push, 4000); };
     if(kept){ fbkFill(fm, kept); store(KEY, JSON.stringify(kept));
-      fm.insertAdjacentHTML('afterbegin', '<div class="myfb-kept" role="status">💾 Not submitted yet. We kept what you filled on ' + esc(dt(new Date(kept.at).toISOString(), true)) + '. Check it and submit.</div>'); }
+      var lv = fm.querySelector('.myfb-live'); if(lv) lv.remove();
+      fm.insertAdjacentHTML('afterbegin', '<div class="myfb-kept" role="status">💾 Not submitted yet. We kept what you filled on ' + esc(dt(new Date(kept.at).toISOString(), true)) + (lv ? '. Submit when the call is over.' : '. Check it and submit.') + '</div>'); }
     var cnt = function(){ comCnt(fm.querySelector('.myfb-com'), fm.querySelector('.myfb-n')); }; cnt();
     fm.addEventListener('input', function(e2){ cnt(); if(!e2.target.closest('.myfb-ns')) keep(); });
     fm.addEventListener('click', function(e2){ if(e2.target.closest('[data-qs], [data-ov]')) keep(); });
@@ -2095,7 +2117,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
         if(!r.ok){ nsGo.disabled = false; nsGo.textContent = 'Confirm no show'; nsOut.style.color = 'var(--bad)'; nsOut.textContent = r.error || 'Could not save.'; return; }
         toastMsg(r.already ? 'Already marked as No Show' : r.moved ? '🚫 Marked as No Show: status is now ' + r.to : '🚫 Marked as No Show. The TA team has been told.'); drawMyFb();
         document.querySelectorAll('[data-myfb="' + id + '"]').forEach(function(x){ if(!x.closest('#myfbBody')){ x.outerHTML = '<span class="chip ns-done">🚫 No show</span>'; } });
-        if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; });
+        if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; }); fbDone(id, f.ivId);
         box.hidden = true; box.innerHTML = ''; })
       .catch(function(er){ nsGo.disabled = false; nsGo.textContent = 'Confirm no show'; nsOut.style.color = 'var(--bad)'; nsOut.textContent = er.message; }); };
     box.querySelector('.myfb-save').onclick = function(){ var sv = this, out = box.querySelector('.myfb-out'), bad = function(m, el){ out.style.color = 'var(--bad)'; out.textContent = m; if(el) el.focus(); shake(el || out); };
@@ -2118,7 +2140,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
         toastMsg(r.late ? '✏️ Correction saved. The TA team can see it' + (r.noted ? ', and it\'s noted on the candidate' : '') : '✅ Feedback saved in Recruit'); drawMyFb();
           // My work / today's interviews: mark it done in place and drop it from the to-give list
           document.querySelectorAll('[data-myfb="' + id + '"]').forEach(function(x){ if(!x.closest('#myfbBody')){ x.outerHTML = '<span class="chip ok">✓ Feedback saved</span>'; } });
-          if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; });
+          if(MYFB.mine) MYFB.mine = MYFB.mine.filter(function(x){ return x.rowId !== id; }); fbDone(id, f.ivId);
           box.hidden = true; box.innerHTML = ''; })
         .catch(function(er){ sv.disabled = false; sv.textContent = 'Save'; push(); bad((er instanceof TypeError ? 'No connection.' : er.message) + ' What you filled is kept.'); }); };
   }).catch(function(er){ box.innerHTML = '<div class="hint" style="color:var(--bad)">' + esc(er.message) + '</div>' + fbkText(fbkGet(id)); });
@@ -2958,7 +2980,7 @@ function viewInterviews(){
     return '<div class="ivrow st-' + st.k + (isPast ? ' past' : '') + '" tabindex="0" data-c="' + esc(v.candId) + '" data-j="' + esc(v.jobId) + '" data-iv="' + esc(v.id) + '" title="Open the interview"><div class="tm">' + esc(timeOf(v.start)) + '<small>' + esc(dayLabel(v.start)) + '</small></div>' +
       '<div style="min-width:0"><div class="who"><button type="button" class="ivcand" data-stop="1" data-opencand="' + esc(v.candId) + '" data-j="' + esc(v.jobId) + '" title="Open the candidate">' + esc(v.cand) + '</button> <span class="chip br" style="margin-left:4px">' + esc(String(v.round).replace(/ Interview$/,'')) + '</span>' + (v.status ? ' <span class="chip">' + esc(recLbl(v.status)) + '</span>' : '') + '</div>' +
       '<div class="sub">' + esc(v.job) + (v.panel.length ? ' · Panel: <b class="pn">' + esc(v.panel.join(', ')) + '</b>' : ' · <span style="color:var(--warn)">no interviewer set</span>') + (v.owner ? ' · Owner: <b class="pn">' + esc(v.owner) + '</b>' : '') + '</div></div>' +
-      '<div class="acts">' + fb + (noMeet(v) ? MEET_CHIP + MEET_BTN(v.id) : '') + gfMeetBtn(v) + (v.url && !/cancel/i.test(v.status || '') && !isPast ? '<a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-stop="1">Join ↗</a>' : '') + (isPast ? myFbBtn(v.id) : '') + '<button class="btn sm" data-ivcard="' + esc(v.id) + '" data-stop="1"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Manage</button><a class="btn sm" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener" data-stop="1">Open in Recruit ↗</a></div></div>';
+      '<div class="acts">' + fb + (noMeet(v) ? MEET_CHIP + MEET_BTN(v.id) : '') + gfMeetBtn(v) + (v.url && !/cancel/i.test(v.status || '') && !isPast ? '<a class="btn sm primary" href="' + esc(v.url) + '" target="_blank" rel="noopener" data-stop="1">Join ↗</a>' : '') + (isPast ? myFbBtn(v.id) : '') + fbLive(v, 'sm') + '<button class="btn sm" data-ivcard="' + esc(v.id) + '" data-stop="1"><svg class="bi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg> Manage</button><a class="btn sm" href="' + RC + 'Interviews&id=' + esc(v.id) + '" target="_blank" rel="noopener" data-stop="1">Open in Recruit ↗</a></div></div>';
   };
   var groupBy = function(arr, isPast){ var out = '', last = null; arr.forEach(function(v){ var k = dayKey(v.start); if(k !== last){ out += '<div class="ivday">' + esc(dayLabel(v.start)) + '</div>'; last = k; } out += row(v, isPast); }); return out; };
   main.innerHTML = jobSelect() +
@@ -4127,7 +4149,7 @@ function viewWork(){
   var giveRows = (MYFB.mine || []).map(function(r){ var d = r.end ? new Date(r.end) : null;
     return '<div class="qrow fbg-row"><div style="min-width:0"><div class="who">' + esc(r.candidate || 'Candidate') + '</div><div class="sub">' + esc(String(r.round || '').replace(/ Interview$/, '')) + (d ? ' · ended ' + esc(dayLabel(r.end)) + ' ' + esc(timeOf(r.end)) : '') + '</div></div><div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(r.rowId) + '">✍️ Give feedback</button></div></div>'; });
   var myPend = {}; (MYFB.mine || []).forEach(function(r){ if(r.ivId) myPend[r.ivId] = r.rowId; });
-  today = D.today.map(function(v, i){ var rid = myPend[v.id]; return rid && v.e < D.now ? today[i].replace('<div class="acts">', '<div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(rid) + '">✍️ Give feedback</button>') : today[i]; });
+  today = D.today.map(function(v, i){ var rid = myPend[v.id]; return rid && v.e < D.now ? today[i].replace('<div class="acts">', '<div class="acts"><button class="btn sm primary" type="button" data-stop="1" data-myfb="' + esc(rid) + '">✍️ Give feedback</button>') : today[i].replace('<div class="acts">', '<div class="acts">' + fbLive(v, 'sm')); });
   today = today.map(function(x){ return x.replace(/^<!--QIV(\d+)-->(<div class="qrow" )/, '$2data-qiv="$1" '); });
   var nmList = D.ivs.filter(function(v){ return noMeet(v) || (gfMoved(v) && v.s > D.now - 3 * DAY && !v.rv); }).sort(function(a, b){ return a.s - b.s; });
   // QA 1 Dec: the name first (it was cut off behind the day and time); the card title already says there is no link, so no chip
@@ -5175,7 +5197,7 @@ var HELP = [
   ['📵 Couldn’t reach', 'On Screening and My work rows. Pick No answer, Busy, Switched off, Asked to call later or Wrong number (plus an optional line). It adds a “Call attempt” note in Recruit and the row shows how many tries in the last 30 days and the last one. The status does not change.'],
   ['📞 Call', 'Notes the first call: current and expected CTC (in lakhs), notice period, experience, company, city and work location, plus anything else. Saved on the candidate in Recruit and as a “Screening call” note. Save & Qualify or Save & Not a fit does the next step too. 💰 6.5 L → 9 L on a row is current → expected CTC.']]},
  { h: 'My work lists', items: [
-  ['Your feedback to give', 'Interviews you were on (Blitz included) where your feedback is still pending. Give feedback opens the form right there; it goes into Recruit like the Cliq card.'],
+  ['Your feedback to give', 'Interviews you were on (Blitz included) where your feedback is still pending. Give feedback opens the form right there; it goes into Recruit like the Cliq card. For an interview happening now, the button is on its row in Interviews today from the start time.'],
   ['Evaluation missing', 'Interviews held in the last ' + EVAL_DAYS + ' days with no evaluation in Recruit. 🔔 Remind sends the panel a Cliq card; File evaluation files it from the panel feedback already in; Skip opens 24 h after the interview and needs a reason from the list, the story (25+ characters) and a tick that the panel was reminded.'],
   ['Passed, book next round', 'The evaluation says move on (last ' + PASS_DAYS + ' days) but nothing is booked yet. Schedule opens the candidate with the booking form ready.'],
   ['Rejected, still open', 'The evaluation says reject but the candidate status is still open. Close as rejected opens the rejection form.'],
@@ -5424,6 +5446,9 @@ TA.unshift({ id: 'refs', ic: '🤝', name: 'Referrals in one place', isNew: true
 (function(){ var hw = { id: 'hmwait', ic: '🧑‍⚖️', name: 'Waiting for your decision', isNew: true, where: 'My interviews → Waiting for your decision', go: 'mine', spot: function(){ return byHead('Waiting for'); },
    text: 'If you are the hiring manager of a role, candidates waiting for your call are listed here, longest waiting first. Open one to see the profile, resume, rounds and notes.',
    bul: ['Only shows when you are the hiring manager on a role', 'Tell the TA team your call on Cliq for now'] }; IV.unshift(hw); })();
+(function(){ var fl = { id: 'fblive', ic: '✍️', name: 'Fill feedback during the call', isNew: true, where: 'My interviews → Coming up · My work → Interviews today', go: 'mine', spot: function(){ return document.querySelector('.mi-row[data-ivup]') || document.querySelector('.mi-kpis'); },
+   text: 'Give feedback now shows as soon as the interview starts. Open it next to the call and score as you go.',
+   bul: ['What you type is saved as you go', 'Submit when the call is over'] }; IV.unshift(fl); TA.unshift(fl); })();
 // 21 Dec (usage review): recent + pinned candidates and the earliest common panel time; newest first
 TA.unshift({ id: 'recent', ic: '📌', name: 'Recent and pinned candidates', isNew: true, where: 'Top search box: click it or press /', spot: function(){ return document.getElementById('gs'); },
    text: 'Click the search box with nothing typed to see the candidates you opened last and the ones you pinned. One click opens them, no typing. Pin the ones you are working on with 📌 Pin on the candidate.',
@@ -5448,10 +5473,10 @@ var LIST = TA, idx = 0, play = false, ret = null, ov = null;
 // 30 Nov (Sumit: "What's new opening every time?"): it used to reset for everyone on every new item and come back 3 days
 // after closing. Now it remembers the items each person has seen: it opens by itself only for unseen items (newest first),
 // at most once a day, and never by itself when this browser blocks storage (it can't remember, so it would nag).
-var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow', 'panel', 'refs', 'hmwait', 'recent', 'early', 'whotakes', 'onebar', 'load', 'rebook', 'swap', 'vibe', 'kept'];   // items added after the old popup: still shown once to people who used it
+var WN_KEY2 = 'hp_whatsnew2', WN_FRESH = ['period', 'tries', 'rec', 'vend', 'nextr', 'resume', 'avdates', 'assess', 'ivfilled', 'fbview', 'givefb', 'avlimits', 'nomeet', 'skiprules', 'noshow', 'panel', 'refs', 'hmwait', 'recent', 'early', 'whotakes', 'onebar', 'load', 'rebook', 'swap', 'vibe', 'kept', 'fblive'];   // items added after the old popup: still shown once to people who used it
 // 22 Dec (Sumit: older items stay): nothing is removed. Every item has its launch date; the list is grouped by month, and the
 // red dot / pop-up only speak up for items under 30 days old, so there is no end date to extend. New item = add its date here.
-var WN_D = { work: '11-26', book: '11-26', remind: '11-26', iv: '11-26', nums: '11-26', sq: '11-26', avail: '11-26', help: '11-26', mine: '11-26', gcal: '11-26', guide: '11-26', myfb: '11-26', screen: '11-28', give: '11-28', call: '11-30', period: '11-30', tries: '11-30', rec: '11-30', vend: '11-30', nextr: '11-30', resume: '11-30', avdates: '11-30', assess: '11-30', fbview: '11-30', ivfilled: '11-30', givefb: '11-30', avlimits: '12-01', nomeet: '12-01', skiprules: '12-01', noshow: '12-02', panel: '12-02', refs: '12-10', hmwait: '12-10', recent: '12-21', early: '12-21', whotakes: '12-22', onebar: '12-22', load: '12-23', rebook: '12-24', swap: '12-24', vibe: '12-25', kept: '12-27' };
+var WN_D = { work: '11-26', book: '11-26', remind: '11-26', iv: '11-26', nums: '11-26', sq: '11-26', avail: '11-26', help: '11-26', mine: '11-26', gcal: '11-26', guide: '11-26', myfb: '11-26', screen: '11-28', give: '11-28', call: '11-30', period: '11-30', tries: '11-30', rec: '11-30', vend: '11-30', nextr: '11-30', resume: '11-30', avdates: '11-30', assess: '11-30', fbview: '11-30', ivfilled: '11-30', givefb: '11-30', avlimits: '12-01', nomeet: '12-01', skiprules: '12-01', noshow: '12-02', panel: '12-02', refs: '12-10', hmwait: '12-10', recent: '12-21', early: '12-21', whotakes: '12-22', onebar: '12-22', load: '12-23', rebook: '12-24', swap: '12-24', vibe: '12-25', kept: '12-27', fblive: '12-31' };
 // GoodFit's item waits here: it is added only once the server says the day GoodFit opened to the TA team
 window.HPNews = { goodfit: function(day, ru){ if(WN_D.goodfit || !/^\d{4}-\d\d-\d\d$/.test(day || '')) return; WN_D.goodfit = day; WN_FRESH.push('goodfit');
   TA.unshift({ id: 'goodfit', ic: '🧪', name: 'GoodFit tests, inside the Pipeline', isNew: true, where: 'Candidate → GoodFit · Screening → tick → Send GoodFit · My work', spot: function(){ return document.getElementById('gfBox'); },
